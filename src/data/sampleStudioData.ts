@@ -1,0 +1,542 @@
+import { SAMPLE_SHOOTS } from '@/data/sampleShoots';
+import type {
+  BookingSlot,
+  ClientGallery,
+  ColorPreset,
+  Contract,
+  CrmLead,
+  DigitalAlbum,
+  DigitalInvitation,
+  FaceCluster,
+  PortfolioConfig,
+  PrintProduct,
+  Quotation,
+  StaffMember,
+  TransferJob,
+  WatermarkPreset,
+  WorkflowRule,
+} from '@/types/studio';
+
+const portraitShoot = SAMPLE_SHOOTS[0];
+const streetShoot = SAMPLE_SHOOTS[1];
+const fieldShoot = SAMPLE_SHOOTS[2];
+
+const portraitFrames = portraitShoot?.frames ?? [];
+const streetFrames = streetShoot?.frames ?? [];
+const fieldFrames = fieldShoot?.frames ?? [];
+
+export const SAMPLE_GALLERIES: ClientGallery[] = [
+  {
+    id: 'gal-arjun-meera',
+    shootId: portraitShoot?.id ?? 'shoot-portrait-burst',
+    title: 'Ananya & Kabir — Studio Editorial',
+    clientName: 'Ananya Kapoor',
+    eventDate: '2026-12-07',
+    coverSrc: portraitFrames[0]?.thumbSrc ?? '/burst/burst_01_keeper.jpg',
+    frameIds: portraitFrames.map((f) => f.id),
+    selectedFrameIds: portraitFrames.slice(0, 4).map((f) => f.id),
+    accessMode: 'pin',
+    pinCode: '2026',
+    selectionLimit: 8,
+    allowRawSelection: true,
+    allowDownloads: true,
+    watermarkEnabled: false,
+    expiresAt: '2027-02-01',
+    viewsCount: 148,
+    downloadsCount: 42,
+    qrSlug: 'stillroom.studio/g/ananya-kabir',
+    videoReelTitle: 'Studio Highlights Reel (4K · 01:45)',
+    comments: [
+      {
+        id: 'cmt-1',
+        frameId: portraitFrames[0]?.id ?? 'pb-01',
+        author: 'Ananya Kapoor',
+        text: 'Love the eye light here — please include this as our album cover!',
+        createdAt: '2h ago',
+      },
+    ],
+    status: 'proofing',
+  },
+  {
+    id: 'gal-midtown-lookbook',
+    shootId: streetShoot?.id ?? 'shoot-street-walk',
+    title: 'Midtown Evening Lookbook',
+    clientName: 'Rohan Malhotra · Kaza Apparel',
+    eventDate: '2026-12-03',
+    coverSrc: streetFrames[0]?.thumbSrc ?? '/gallery/koma_09.webp',
+    frameIds: streetFrames.map((f) => f.id),
+    selectedFrameIds: streetFrames.slice(0, 3).map((f) => f.id),
+    accessMode: 'public',
+    pinCode: '',
+    selectionLimit: 12,
+    allowRawSelection: false,
+    allowDownloads: true,
+    watermarkEnabled: true,
+    expiresAt: '2027-01-15',
+    viewsCount: 92,
+    downloadsCount: 64,
+    qrSlug: 'stillroom.studio/g/midtown-lookbook',
+    comments: [],
+    status: 'delivered',
+  },
+  {
+    id: 'gal-botanical-archive',
+    shootId: fieldShoot?.id ?? 'shoot-field-wildlife',
+    title: 'Botanical & Field Collection',
+    clientName: 'Tara Deshmukh',
+    eventDate: '2026-11-28',
+    coverSrc: fieldFrames[0]?.thumbSrc ?? '/gallery/koma_10.webp',
+    frameIds: fieldFrames.map((f) => f.id),
+    selectedFrameIds: fieldFrames.slice(0, 5).map((f) => f.id),
+    accessMode: 'pin',
+    pinCode: '4410',
+    selectionLimit: 10,
+    allowRawSelection: true,
+    allowDownloads: false,
+    watermarkEnabled: true,
+    expiresAt: '2027-03-01',
+    viewsCount: 61,
+    downloadsCount: 0,
+    qrSlug: 'stillroom.studio/g/botanical-archive',
+    comments: [],
+    status: 'approved',
+  },
+];
+
+export const SAMPLE_FACE_CLUSTERS: FaceCluster[] = [
+  {
+    id: 'fc-1',
+    shootId: portraitShoot?.id ?? 'shoot-portrait-burst',
+    personLabel: 'Ananya (Lead Subject)',
+    roleTag: 'VIP / Client',
+    avatarSrc: portraitFrames[0]?.thumbSrc ?? '/burst/burst_01_keeper.jpg',
+    frameIds: portraitFrames.slice(0, 6).map((f) => f.id),
+    confidence: 98,
+  },
+  {
+    id: 'fc-2',
+    shootId: portraitShoot?.id ?? 'shoot-portrait-burst',
+    personLabel: 'Kabir (Co-Subject)',
+    roleTag: 'VIP / Client',
+    avatarSrc: portraitFrames[5]?.thumbSrc ?? '/gallery/koma_09.webp',
+    frameIds: portraitFrames.slice(4, 9).map((f) => f.id),
+    confidence: 95,
+  },
+  {
+    id: 'fc-3',
+    shootId: streetShoot?.id ?? 'shoot-street-walk',
+    personLabel: 'Rohan M.',
+    roleTag: 'Model',
+    avatarSrc: streetFrames[0]?.thumbSrc ?? '/gallery/koma_10.webp',
+    frameIds: streetFrames.slice(0, 4).map((f) => f.id),
+    confidence: 94,
+  },
+];
+
+export const SAMPLE_PRINT_PRODUCTS: PrintProduct[] = [
+  {
+    id: 'prod-1',
+    name: 'Museum Archival Print (12×18")',
+    category: 'print',
+    dimensions: '12 × 18 in · Hahnemühle Photo Rag',
+    costInr: 650,
+    priceInr: 2200,
+    active: true,
+  },
+  {
+    id: 'prod-2',
+    name: 'Italian Layflat Wedding Album (40 Spreads)',
+    category: 'album',
+    dimensions: '12 × 15 in · Raw Linen Cover',
+    costInr: 7800,
+    priceInr: 24500,
+    active: true,
+  },
+  {
+    id: 'prod-3',
+    name: 'Gallery Framed Canvas (24×36")',
+    category: 'canvas',
+    dimensions: '24 × 36 in · Teak Float Frame',
+    costInr: 3200,
+    priceInr: 9500,
+    active: true,
+  },
+  {
+    id: 'prod-4',
+    name: 'Full-Res Unwatermarked Digital Pack',
+    category: 'digital',
+    dimensions: 'Original RAW + 16-bit JPEG',
+    costInr: 0,
+    priceInr: 4999,
+    active: true,
+  },
+];
+
+export const SAMPLE_WATERMARK_PRESETS: WatermarkPreset[] = [
+  {
+    id: 'wm-1',
+    name: 'Editorial Corner Mark',
+    text: 'STILLROOM © 2026',
+    opacity: 45,
+    position: 'bottom-right',
+    scale: 16,
+  },
+  {
+    id: 'wm-2',
+    name: 'Proofing Center Shield',
+    text: 'PROOF · DO NOT SCREENSHOT',
+    opacity: 32,
+    position: 'center',
+    scale: 26,
+  },
+];
+
+export const SAMPLE_TRANSFER_JOBS: TransferJob[] = [
+  {
+    id: 'job-1',
+    targetName: 'Studio NAS · Archive Raid',
+    protocol: 'SFTP',
+    host: 'nas.stillroom.local:22',
+    filesCount: 412,
+    totalMb: 14200,
+    progress: 100,
+    status: 'completed',
+  },
+  {
+    id: 'job-2',
+    targetName: 'Client CDN · Mumbai Edge',
+    protocol: 'Cloud R2',
+    host: 'r2.stillroom.studio/ananya-kabir',
+    filesCount: 86,
+    totalMb: 640,
+    progress: 72,
+    status: 'uploading',
+  },
+];
+
+export const SAMPLE_ALBUMS: DigitalAlbum[] = [
+  {
+    id: 'alb-1',
+    title: 'Ananya & Kabir — Signature Layflat',
+    clientName: 'Ananya Kapoor',
+    galleryId: 'gal-arjun-meera',
+    coverStyle: 'linen',
+    isPasswordProtected: true,
+    approvedByClient: false,
+    spreads: [
+      {
+        id: 'sp-1',
+        title: 'Opening Portrait',
+        layout: 'full-bleed',
+        frameIds: [portraitFrames[0]?.id ?? 'pb-01'],
+        caption: 'Chapter I — Quiet Morning Light',
+      },
+      {
+        id: 'sp-2',
+        title: 'Diptych Sequence',
+        layout: 'split-2',
+        frameIds: [
+          portraitFrames[3]?.id ?? 'pb-04',
+          portraitFrames[5]?.id ?? 'pb-06',
+        ],
+        caption: 'Between frames, unfiltered stillness.',
+      },
+      {
+        id: 'sp-3',
+        title: 'Editorial Trio',
+        layout: 'editorial-3',
+        frameIds: [
+          portraitFrames[6]?.id ?? 'pb-07',
+          portraitFrames[7]?.id ?? 'pb-08',
+          portraitFrames[8]?.id ?? 'pb-09',
+        ],
+        caption: 'Evening tones & final selects.',
+      },
+    ],
+  },
+];
+
+export const SAMPLE_INVITATIONS: DigitalInvitation[] = [
+  {
+    id: 'inv-1',
+    eventTitle: 'Ananya & Kabir — Sangeet & Reception',
+    hosts: 'Kapoor & Mehta Families',
+    eventDate: '2027-01-24 · 19:00 IST',
+    venue: 'Taj Lands End, Bandra West, Mumbai',
+    dressCode: 'Ivory & Champagne Evening Wear',
+    template: 'editorial',
+    rsvpEnabled: true,
+    rsvpYesCount: 164,
+    rsvpPendingCount: 28,
+    shareSlug: 'stillroom.studio/invite/ananya-kabir',
+    heroSrc: '/gallery/koma_11.webp',
+  },
+];
+
+export const SAMPLE_PORTFOLIO: PortfolioConfig = {
+  studioName: 'StillRoom',
+  tagline: 'Editorial weddings, quiet portraits & tactile film storytelling.',
+  location: 'Mumbai · Bengaluru · Available Worldwide',
+  themePreset: 'daylight',
+  featuredGalleryIds: ['gal-arjun-meera', 'gal-midtown-lookbook'],
+  contactEmail: 'hello@stillroom.studio',
+  instagramHandle: '@stillroom.studio',
+  acceptingBookings: true,
+};
+
+export const SAMPLE_BOOKING_SLOTS: BookingSlot[] = [
+  {
+    id: 'slot-1',
+    title: 'Golden Hour Portrait Mini-Session',
+    sessionType: 'Mini-Session',
+    dateLabel: 'Sat, Dec 19',
+    timeLabel: '16:30 – 17:15',
+    durationMin: 45,
+    depositInr: 4500,
+    status: 'confirmed',
+    clientName: 'Neha & Vikram',
+  },
+  {
+    id: 'slot-2',
+    title: 'Wedding Coverage Discovery Call',
+    sessionType: 'Pre-Wedding Consult',
+    dateLabel: 'Sun, Dec 20',
+    timeLabel: '11:00 – 11:45',
+    durationMin: 45,
+    depositInr: 0,
+    status: 'available',
+  },
+  {
+    id: 'slot-3',
+    title: 'Editorial Lookbook Studio Block',
+    sessionType: 'Portrait Studio',
+    dateLabel: 'Tue, Dec 22',
+    timeLabel: '14:00 – 16:00',
+    durationMin: 120,
+    depositInr: 12000,
+    status: 'reserved',
+    clientName: 'Kaza Apparel',
+  },
+];
+
+export const SAMPLE_LEADS: CrmLead[] = [
+  {
+    id: 'lead-1',
+    clientName: 'Rhea & Siddharth',
+    email: 'rhea.sharma@example.com',
+    phone: '+91 98201 44120',
+    eventType: '2-Day Destination Wedding',
+    eventDate: '2027-02-14',
+    budgetInr: 280000,
+    stage: 'quoted',
+    source: 'Instagram',
+    assignedCrewIds: ['staff-1', 'staff-3'],
+  },
+  {
+    id: 'lead-2',
+    clientName: 'Ananya & Kabir',
+    email: 'ananya.k@example.com',
+    phone: '+91 98192 88211',
+    eventType: 'Studio Editorial + Reception',
+    eventDate: '2027-01-24',
+    budgetInr: 185000,
+    stage: 'booked',
+    source: 'Referral',
+    assignedCrewIds: ['staff-1', 'staff-2'],
+  },
+  {
+    id: 'lead-3',
+    clientName: 'Zoya Boutique',
+    email: 'bookings@zoyaboutique.in',
+    phone: '+91 99001 12883',
+    eventType: 'Winter Campaign Lookbook',
+    eventDate: '2027-01-09',
+    budgetInr: 95000,
+    stage: 'inquiry',
+    source: 'Portfolio Site',
+    assignedCrewIds: ['staff-1'],
+  },
+  {
+    id: 'lead-4',
+    clientName: 'Rohan Malhotra',
+    email: 'rohan@studiok.in',
+    phone: '+91 97654 22190',
+    eventType: 'Midtown Street Lookbook',
+    eventDate: '2026-12-03',
+    budgetInr: 72000,
+    stage: 'delivered',
+    source: 'Direct',
+    assignedCrewIds: ['staff-1', 'staff-2'],
+  },
+];
+
+export const SAMPLE_QUOTATIONS: Quotation[] = [
+  {
+    id: 'qt-1',
+    leadId: 'lead-1',
+    quoteNumber: 'SR-2026-041',
+    clientName: 'Rhea & Siddharth',
+    title: 'Udaipur 2-Day Wedding Photography + Cinema',
+    items: [
+      { id: 'qi-1', description: 'Lead Photographer + Second Shooter (2 Days)', qty: 1, unitPriceInr: 165000 },
+      { id: 'qi-2', description: '4K Highlight Film + Drone Aerials', qty: 1, unitPriceInr: 85000 },
+      { id: 'qi-3', description: 'Italian Layflat Signature Album (40 Spreads)', qty: 1, unitPriceInr: 24500 },
+    ],
+    discountInr: 10000,
+    taxPercent: 18,
+    paidInr: 0,
+    status: 'sent',
+    createdAt: '2026-12-10',
+  },
+  {
+    id: 'qt-2',
+    leadId: 'lead-2',
+    quoteNumber: 'SR-2026-038',
+    clientName: 'Ananya & Kabir',
+    title: 'Studio Editorial & Reception Package',
+    items: [
+      { id: 'qi-4', description: 'Editorial Portrait Session + AI Face-Match Gallery', qty: 1, unitPriceInr: 95000 },
+      { id: 'qi-5', description: 'Reception Coverage (8 Hours, 2 Photographers)', qty: 1, unitPriceInr: 68000 },
+    ],
+    discountInr: 5000,
+    taxPercent: 18,
+    paidInr: 95000,
+    status: 'accepted',
+    createdAt: '2026-12-01',
+  },
+];
+
+export const SAMPLE_CONTRACTS: Contract[] = [
+  {
+    id: 'ctr-1',
+    title: 'Wedding Photography & Image Rights Agreement',
+    clientName: 'Rhea & Siddharth',
+    eventDate: '2027-02-14',
+    totalValueInr: 312110,
+    clauses: [
+      '1. Retainer: A 40% non-refundable booking retainer secures the event dates exclusively.',
+      '2. Delivery Timeline: Curated AI-culled preview within 72 hours; full gallery within 21 days.',
+      '3. Copyright & Usage: StillRoom retains copyright; client receives full personal print & share rights.',
+      '4. Overtime & Travel: Additional hours billed at ₹12,000/hr; outstation travel & stay arranged by client.',
+    ],
+    status: 'pending',
+  },
+  {
+    id: 'ctr-2',
+    title: 'Studio Editorial & Reception Agreement',
+    clientName: 'Ananya & Kabir',
+    eventDate: '2027-01-24',
+    totalValueInr: 186440,
+    clauses: [
+      '1. Scope: Full-day editorial portrait and reception coverage with AI guest selfie delivery.',
+      '2. Proofing: Client shortlists up to 40 album spreads inside the StillRoom Client Portal.',
+    ],
+    status: 'signed',
+    signedAt: '2026-12-02 · 18:14 IST',
+  },
+];
+
+export const SAMPLE_STAFF: StaffMember[] = [
+  {
+    id: 'staff-1',
+    name: 'Aarav Mehta',
+    role: 'Lead Photographer',
+    email: 'aarav@stillroom.studio',
+    permissions: ['culling', 'delivery', 'business', 'finance'],
+    activeShootsCount: 4,
+  },
+  {
+    id: 'staff-2',
+    name: 'Diya Nair',
+    role: 'Senior Editor',
+    email: 'diya@stillroom.studio',
+    permissions: ['culling', 'delivery'],
+    activeShootsCount: 6,
+  },
+  {
+    id: 'staff-3',
+    name: 'Kabir Joshi',
+    role: 'Second Shooter',
+    email: 'kabir@stillroom.studio',
+    permissions: ['culling'],
+    activeShootsCount: 3,
+  },
+  {
+    id: 'staff-4',
+    name: 'Meera Iyer',
+    role: 'Studio Manager',
+    email: 'meera@stillroom.studio',
+    permissions: ['delivery', 'business', 'finance'],
+    activeShootsCount: 5,
+  },
+];
+
+export const SAMPLE_WORKFLOW_RULES: WorkflowRule[] = [
+  {
+    id: 'wf-1',
+    name: 'Gallery Ready + QR Blast',
+    trigger: 'Client Gallery status changes to Proofing',
+    channel: 'Email + WhatsApp',
+    templatePreview: 'Hi Ananya Kapoor, your curated gallery is live! Open with PIN 2026 or scan the QR.',
+    enabled: true,
+    runsCount: 34,
+  },
+  {
+    id: 'wf-2',
+    name: 'Guest Selfie Face-Match Invite',
+    trigger: '2 hours after Event Face Clusters finish indexing',
+    channel: 'WhatsApp',
+    templatePreview: 'Tap the link, take a quick selfie, and download all your photos from Ananya & Kabir — Reception.',
+    enabled: true,
+    runsCount: 18,
+  },
+  {
+    id: 'wf-3',
+    name: 'Quote Follow-up Nudge',
+    trigger: '48 hours after Quotation is sent without acceptance',
+    channel: 'Email',
+    templatePreview: 'Checking in on your Destination Wedding quote — let us know if you would like to customize deliverables.',
+    enabled: false,
+    runsCount: 11,
+  },
+  {
+    id: 'wf-4',
+    name: 'Album Proofing Reminder',
+    trigger: '5 days before Album Print Cutoff',
+    channel: 'Email + WhatsApp',
+    templatePreview: 'You have shortlisted 24 of 40 spreads. Finalize your picks to lock print production.',
+    enabled: true,
+    runsCount: 9,
+  },
+];
+
+export const SAMPLE_COLOR_PRESETS: ColorPreset[] = [
+  {
+    id: 'lut-1',
+    name: 'StillRoom Clean Daylight',
+    category: 'Editorial',
+    cssFilter: 'contrast(1.04) saturate(1.06) brightness(1.02)',
+    description: 'Neutral skin tones with crisp micro-contrast.',
+  },
+  {
+    id: 'lut-2',
+    name: 'Udaipur Warm Film',
+    category: 'Wedding',
+    cssFilter: 'sepia(0.14) saturate(1.18) contrast(1.05) brightness(1.03)',
+    description: 'Golden highlights with soft, romantic warmth.',
+  },
+  {
+    id: 'lut-3',
+    name: 'Kodak Portra 400 Emulation',
+    category: 'Film',
+    cssFilter: 'contrast(0.96) saturate(1.12) sepia(0.08) brightness(1.04)',
+    description: 'Lifted shadows and creamy pastel midtones.',
+  },
+  {
+    id: 'lut-4',
+    name: 'Tri-X High-Contrast B&W',
+    category: 'Monochrome',
+    cssFilter: 'grayscale(1) contrast(1.22) brightness(1.02)',
+    description: 'Timeless documentary monochrome grain feel.',
+  },
+];

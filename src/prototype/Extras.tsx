@@ -1,0 +1,296 @@
+import { useState } from "react";
+import {
+  ArrowRight,
+  Heart,
+  MessageSquare,
+  Plus,
+  Trash2,
+  ScanFace,
+} from "lucide-react";
+import { SampleCode, usePreview } from "./preview";
+import { formatInr } from "@/lib/studioMath";
+import type { StaffMember } from "@/types/studio";
+
+export function EventBooth() {
+  const preview = usePreview()!;
+  const [title, setTitle] = useState(preview.project);
+  const [stage, setStage] = useState(0),
+    [cover, setCover] = useState(0),
+    [hearts, like] = useState<number[]>([]);
+  const [wishes, setWishes] = useState([
+      "To many more sunsets together! — Rhea",
+    ]),
+    [text, write] = useState("");
+  return (
+    <div className="booth">
+      <section className="soft-card">
+        <div className="os-overline">Event designer</div>
+        <h2>Guest experience</h2>
+        <label>
+          Event title
+          <input
+            maxLength={38}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+        </label>
+        <h4>Cover photo</h4>
+        <div className="covers">
+          {Array.from({ length: Math.min(4, preview.photos.length) }, (_, i) =>
+            Math.floor((i * preview.photos.length) / 4),
+          ).map((n) => (
+            <button
+              key={n}
+              aria-label={"Cover frame " + (n + 1)}
+              onClick={() => setCover(n)}
+              aria-pressed={cover === n}
+            >
+              <img src={preview.photos[n]} />
+            </button>
+          ))}
+        </div>
+        <h4>Preview as a guest</h4>
+        <div className="os-menu">
+          {[
+            "Welcome & event QR",
+            "Selfie match",
+            "Personal gallery",
+            "Guest wishes",
+          ].map((v, i) => (
+            <button
+              key={v}
+              aria-pressed={i === stage}
+              onClick={() => setStage(i)}
+            >
+              0{i + 1}　{v}
+              <small>
+                <ArrowRight />
+              </small>
+            </button>
+          ))}
+        </div>
+        <p>Sample event · No camera access, uploads or live links.</p>
+      </section>
+      <section
+        className="event-view"
+        style={{
+          backgroundImage:
+            "linear-gradient(#12172140,#10131c99),url(" +
+            preview.photos[cover] +
+            ")",
+        }}
+      >
+        <div key={stage}>
+          <small>{preview.brand}</small>
+          <h2>{title || "Our event"}</h2>
+          {stage === 0 ? (
+            <>
+              <SampleCode />
+              <p>Find your photos from the celebration.</p>
+              <button onClick={() => setStage(1)}>
+                Try guest view <ArrowRight />
+              </button>
+            </>
+          ) : stage === 1 ? (
+            <>
+              <img
+                className="selfie"
+                src="/burst/burst_01_keeper.jpg"
+                alt="Sample portrait"
+              />
+              <p>Try guest matching with a sample portrait set.</p>
+              <button onClick={() => setStage(2)}>
+                <ScanFace />
+                Find my photos
+              </button>
+            </>
+          ) : stage === 2 ? (
+            <>
+              <p>
+                Sample gallery · {hearts.length}{" "}
+                {hearts.length === 1 ? "favorite" : "favorites"}
+              </p>
+              <div className="guest-grid">
+                {[0, 3, 4].map((n, i) => (
+                  <button
+                    key={i}
+                    aria-label={"Favorite frame " + (i + 1)}
+                    aria-pressed={hearts.includes(i)}
+                    onClick={() =>
+                      like(
+                        hearts.includes(i)
+                          ? hearts.filter((h) => h !== i)
+                          : [...hearts, i],
+                      )
+                    }
+                  >
+                    <img
+                      alt=""
+                      src={
+                        "/burst/burst_0" +
+                        (n + 1) +
+                        ["_keeper", "_blink", "_blur", "_glance", "_near_dup"][
+                          n
+                        ] +
+                        ".jpg"
+                      }
+                    />
+                    <Heart fill={hearts.includes(i) ? "#ff796d" : "#0005"} />
+                  </button>
+                ))}
+              </div>
+              <button onClick={() => setStage(3)}>
+                <MessageSquare />
+                Leave a wish
+              </button>
+            </>
+          ) : (
+            <>
+              <div className="wishes">
+                {wishes.map((v, i) => (
+                  <p key={i}>{v}</p>
+                ))}
+              </div>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (text.trim()) {
+                    setWishes([text, ...wishes]);
+                    write("");
+                  }
+                }}
+              >
+                <input
+                  maxLength={90}
+                  placeholder="Write a wish…"
+                  value={text}
+                  onChange={(e) => write(e.target.value)}
+                />
+                <button disabled={!text.trim()}>
+                  Add to preview <Plus />
+                </button>
+              </form>
+            </>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+export function WorkBoard({ staff }: { staff: StaffMember[] }) {
+  const [tasks, update] = useState([
+    "Review ceremony keepers",
+    "Prepare album proof",
+    "Check print dimensions",
+    "Confirm portrait booking",
+  ]);
+  const [done, toggle] = useState([0]),
+    [task, setTask] = useState(""),
+    [cost, amount] = useState(""),
+    [item, setItem] = useState("");
+  const [expenses, change] = useState<[string, number][]>([
+    ["Studio rental", 12000],
+    ["Second photographer", 8400],
+    ["Album test print", 1250],
+  ]);
+  return (
+    <div className="os-board">
+      <section className="soft-card">
+        <div className="os-overline">
+          December · {done.length} of {tasks.length} complete
+        </div>
+        <h2>Production tasks</h2>
+        <progress max={tasks.length} value={done.length} />
+        {tasks.map((v, i) => (
+          <div key={i}>
+            <label>
+              <input
+                type="checkbox"
+                checked={done.includes(i)}
+                onChange={() =>
+                  toggle(
+                    done.includes(i)
+                      ? done.filter((n) => n !== i)
+                      : [...done, i],
+                  )
+                }
+              />
+              {v}
+            </label>
+            <select
+              aria-label={"Assign " + v}
+              defaultValue={staff[i % staff.length]?.name}
+            >
+              {staff.map((p) => (
+                <option key={p.id}>{p.name}</option>
+              ))}
+            </select>
+          </div>
+        ))}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (task.trim()) {
+              update([...tasks, task]);
+              setTask("");
+            }
+          }}
+        >
+          <input
+            placeholder="New task"
+            value={task}
+            onChange={(e) => setTask(e.target.value)}
+          />
+          <button disabled={!task.trim()}>
+            <Plus />
+            Add task
+          </button>
+        </form>
+      </section>
+      <section className="soft-card">
+        <div className="os-overline">December · Expense log</div>
+        <h2>{formatInr(expenses.reduce((s, v) => s + v[1], 0))} spent</h2>
+        {expenses.map(([label, n], i) => (
+          <div key={i}>
+            <span>{label}</span>
+            <b>{formatInr(n)}</b>
+            <button
+              aria-label={"Remove " + label}
+              onClick={() => change(expenses.filter((_, idx) => idx !== i))}
+            >
+              <Trash2 />
+            </button>
+          </div>
+        ))}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (item.trim() && +cost > 0) {
+              change([...expenses, [item, +cost]]);
+              amount("");
+              setItem("");
+            }
+          }}
+        >
+          <input
+            placeholder="Expense"
+            value={item}
+            onChange={(e) => setItem(e.target.value)}
+          />
+          <input
+            type="number"
+            min="1"
+            placeholder="₹"
+            value={cost}
+            onChange={(e) => amount(e.target.value)}
+          />
+          <button disabled={!item.trim() || !(+cost > 0)}>
+            <Plus />
+            Log
+          </button>
+        </form>
+      </section>
+    </div>
+  );
+}
