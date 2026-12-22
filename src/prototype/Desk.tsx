@@ -174,6 +174,14 @@ export function Desk({
       rails.forEach(rail => rail.removeEventListener("scroll", onScroll));
     };
   }, [page, tab, standalone]);
+  function navigateWorkspace(i: number) {
+    const destination = sections[i];
+    if (destination === "Home") go("Today");
+    else if (destination === "Delivery" && p.goals[0] === 2) go(destination, "event");
+    else if (destination === "Studio" && p.goals[0] === 3) go(destination, "albums");
+    else go(destination);
+  }
+  const checklist = ["Review remaining frames", "Prepare gallery", "Approve album"];
   const [tasks, complete] = useWorkspaceState<Record<string, boolean>>("desk.tasks", {});
 
   return (
@@ -213,19 +221,7 @@ export function Desk({
               <button
                 key={name}
                 aria-current={area === i ? "page" : undefined}
-                onClick={() =>
-                  go(
-                    i ? name : "Today",
-                    [
-                      "",
-                      "",
-                      p.goals[0] === 2 ? "event" : "galleries",
-                      p.goals[0] === 3 ? "albums" : "booking",
-                      "pipeline",
-                      "",
-                    ][i],
-                  )
-                }
+                onClick={() => navigateWorkspace(i)}
               >
                 {area === i && <CursorPill group="main-nav" />}
                 {icon(name)}
@@ -233,6 +229,19 @@ export function Desk({
               </button>
             ))}
           </nav>
+          <div className="compact-navigation">
+            <select aria-label="Workspace" value={page === "Project" ? -1 : area}
+              onChange={(event) => navigateWorkspace(Number(event.target.value))}>
+              {page === "Project" && <option value={-1} disabled>Project</option>}
+              {sections.map((name, i) => <option value={i} key={name}><Label name={name} plain /></option>)}
+            </select>
+            {menu.length > 0 && (
+              <select aria-label={page + " tools"} value={tab}
+                onChange={(event) => go(page, event.target.value)}>
+                {menu.map(([label, , tool]) => <option value={tool} key={tool}>{label}</option>)}
+              </select>
+            )}
+          </div>
           <div className="legacy-actions">
             <button
               title="Quick search"
@@ -291,13 +300,15 @@ export function Desk({
         {standalone ? null : page === "Project" ? (
           <main className="paperdesk shoot-detail">
             <button className="back-rolls" onClick={() => go("Culling")}>
-              ← Recent shoots
+              ← Shoot library
             </button>
             <div className="titleline">
               <h1>{a.name}</h1>
               <button onClick={() => exporter(a)}>Export</button>
               <button className="solid" onClick={() => review(a)}>
-                Review frames <ArrowRight />
+                {t.review + t.unflagged
+                  ? "Review " + (t.review + t.unflagged) + (t.review + t.unflagged === 1 ? " frame" : " frames")
+                  : "View selection"} <ArrowRight />
               </button>
             </div>
             <div className="projectfilters">
@@ -391,12 +402,8 @@ export function Desk({
                   {a.createdAt.slice(0, 10)} · {a.genre}
                 </button>
                 <p>{a.cameraSummary}</p>
-                <h3>Tasks</h3>
-                {[
-                  "Review remaining frames",
-                  "Prepare gallery",
-                  "Approve album",
-                ].map((v) => (
+                <h3>Tasks <small role="status">{checklist.filter(v => tasks[a.id + v]).length} of {checklist.length} done</small></h3>
+                {checklist.map((v) => (
                   <label key={v}>
                     <input
                       type="checkbox"
@@ -416,7 +423,7 @@ export function Desk({
           </main>
         ) : page === "Edit" ? null : (
           <>
-            {(area === 2 || tab === "albums") && (
+            {(["lab", "event", "store", "albums"].includes(tab)) && (
               <div className="projectchoice">
                 <select
                   aria-label="Active project"
@@ -446,7 +453,9 @@ export function Desk({
                     </button>
                   </div>
                 ) : (
-                  <span>{picks.length} {picks.length === 1 ? "keeper" : "keepers"}</span>
+                  <span>{tab === "albums"
+                    ? picks.length + (picks.length === 1 ? " keeper" : " keepers")
+                    : "Preview photos"}</span>
                 )}
                 {shortlist > 0 && tab === "galleries" && (
                   <button
@@ -486,6 +495,11 @@ export function Editor({
     v = looks[frame.id] || original;
   const [split, slide] = useWorkspaceState(a.id+".split", 35),
     [wm, watermark] = useWorkspaceState(a.id+".wm", false);
+  const [comparison, compare] = useState("Split");
+  function showChanges() {
+    if (comparison === "Original") compare("Edited");
+  }
+  const divider = comparison === "Original" ? 100 : comparison === "Edited" ? 0 : split;
   const [backup, save] = useState<Record<string, number[]> | null>(null);
   const picks = keepers(a);
   const presets = [
@@ -503,7 +517,7 @@ export function Editor({
       </header>
       <div className="editstage" key={frame.id}>
         <img src={frame.src} alt={"Original " + frame.filename} />
-        <div style={{ clipPath: "inset(0 0 0 " + split + "%)" }}>
+        <div style={{ clipPath: "inset(0 0 0 " + divider + "%)" }}>
           <img
             alt={"Edited " + frame.filename}
             src={frame.src}
@@ -513,27 +527,36 @@ export function Editor({
           />
           {wm && <strong>{brand}</strong>}
         </div>
-        <i style={{ left: split + "%" }}>
-          <span>‹ ›</span>
-        </i>
-        <small className="before-tag">Original</small>
-        <small className="after-tag">Edited</small>
-        <input
-          aria-label="Before and after"
-          type="range"
-          value={split}
-          onChange={(e) => slide(+e.target.value)}
-        />
+        {comparison === "Split" && <>
+          <i style={{ left: split + "%" }}>
+            <span>‹ ›</span>
+          </i>
+          <small className="before-tag">Original</small>
+          <small className="after-tag">Edited</small>
+          <input
+            aria-label="Before and after"
+            type="range"
+            value={split}
+            onChange={(e) => slide(+e.target.value)}
+          />
+        </>}
       </div>
-      <aside>
+      <aside onChangeCapture={showChanges}>
         <div className="edit-meta">
-          <small>{frame.filename}</small>
+          <small aria-live="polite">{idx + 1}/{a.frames.length} · {frame.filename}</small>
           <button
             disabled={v.every((n) => !n)}
-            onClick={() => apply([frame.id], original)}
+            onClick={() => { showChanges(); apply([frame.id], original); }}
           >
             Reset
           </button>
+        </div>
+        <div className="comparison" role="group" aria-label="Photo comparison">
+          {["Original", "Split", "Edited"].map(mode => (
+            <button key={mode} aria-pressed={comparison === mode} onClick={() => compare(mode)}>
+              {mode}
+            </button>
+          ))}
         </div>
         <h3>Presets</h3>
         <div>
@@ -541,10 +564,10 @@ export function Editor({
             <button
               key={i}
               aria-pressed={p.every((n, j) => n === v[j])}
-              onClick={() => apply([frame.id], p)}
+              onClick={() => { showChanges(); apply([frame.id], p); }}
             >
               <img alt="" style={treatment(p)} src={frame.src} />
-              {["Original", "Golden", "Silver", "Soft"][i]}
+              {["No preset", "Golden", "Silver", "Soft"][i]}
             </button>
           ))}
         </div>
@@ -603,6 +626,9 @@ export function Editor({
           >
             Apply look to {picks.length} {picks.length === 1 ? "keeper" : "keepers"}
           </button>
+        )}
+        {backup && (
+          <p className="edit-result" role="status">Look applied to {Object.keys(backup).length} {Object.keys(backup).length === 1 ? "keeper" : "keepers"}</p>
         )}
         {backup && (
           <button

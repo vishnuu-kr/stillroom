@@ -1,0 +1,145 @@
+.os {
+  --studio-paper: #f6f5f1;
+  --studio-ink: #221f1a;
+  --studio-quiet: #65615a;
+  --studio-stroke: #29241a20;
+  --studio-shadow: 0 2px 5px #29241a08, 0 12px 32px #29241a09;
+  --studio-radius: 20px;
+  --studio-photo-radius: 14px;
+  --studio-motion: cubic-bezier(.2, .7, .25, 1);
+  --shadow: var(--studio-shadow);
+}
+[data-theme=dark] .os {
+  --studio-paper: #17181c;
+  --studio-ink: #f2efe9;
+  --studio-quiet: #b9b5ac;
+  --studio-stroke: #f2efe928;
+  --studio-shadow: 0 4px 18px #0003;
+}
+.os ::selection { background: #e5d3ac; color: #201d18; }
+
+.os :is(.studio-home, .cull-v2) {
+  background: var(--studio-paper);
+  color: var(--studio-ink);
+  --line: var(--studio-stroke);
+  --muted: var(--studio-quiet);
+
+  > .sky {
+    height: 385px;
+    background:
+      linear-gradient(180deg, #1a283dd0 0%, #21375274 46%, var(--studio-paper) 99%),
+      url("/home/meadow.png") center 40% / cover;
+    filter: saturate(.7);
+  }
+  > header {
+    width: min(94%, 1336px);
+    padding-inline: 0;
+    height: 82px;
+  }
+  > main { width: min(92%, 1100px); }
+  > header > nav {
+    border-color: #ffffff42;
+    background: #182334a8;
+    box-shadow: 0 3px 14px #17223626;
+    backdrop-filter: blur(10px);
+    button { font-weight: 650; }
+    button[aria-current=page] { background: #fffdf7; color: #222831; }
+  }
+
+  :is(.resume-shoot, .home-grid > article, .home-grid > aside, #planner, #designer, #workbench, .board) {
+    border-radius: var(--studio-radius);
+    box-shadow: var(--studio-shadow);
+  }
+  :is(.home-grid > article, .resume-shoot) {
+    background: var(--panel, #fffdf8);
+  }
+  :is(#designer .art, #designer .empty-cover, #feature, .profile-photo, .mosaic, .shoot-card .cover) {
+    border-radius: var(--studio-photo-radius);
+  }
+  :is(.meta, .line, .slot, .entry, .config, .prefs) { font-variant-numeric: tabular-nums; }
+  :is(.row h2, .bar h2, .info h2, .home-grid h2) {
+    line-height: 1.2;
+    letter-spacing: -.034em;
+  }
+  .workspace-heading {
+    .workspace-links button {
+      background: #192637ec;
+      border-color: #ffffff56;
+      &:hover { background: #28374b; }
+    }
+  }
+  :is(.home-grid .head button, .bar button, #tune, #shortcuts button, #tools button, .quick-actions button) {
+    min-height: 42px;
+  }
+  @media (max-width: 940px) {
+    > header { width: 92%; height: 70px; }
+    > header > nav {
+      bottom: max(10px, env(safe-area-inset-bottom));
+      background: #19212bf0;
+    }
+    > main { margin-bottom: calc(104px + env(safe-area-inset-bottom)); }
+  }
+  @media (max-width: 730px) {
+    > .sky { height: 322px; }
+    > .workspace-heading { min-height: 0; }
+    .workspace-heading h1 { line-height: 1.04; }
+    .workspace-heading .workspace-links button { min-width: 0; white-space: normal; line-height: 1.25; }
+    .workspace-heading:not(:has(.workspace-links)) { min-height: 93px; }
+  }
+}
+
+[data-theme=dark] .os :is(.studio-home, .cull-v2):not(.settings-v2) > .sky {
+  filter: brightness(.72) saturate(.65);
+  mask-image: linear-gradient(black 52%, transparent);
+}
+.os:has(.desk.classic) {
+  --workspace-base: var(--studio-paper);
+  background:
+    linear-gradient(180deg, #202e46b0 0, #2a3b5370 46px, var(--workspace-base) 172px),
+    url("/home/meadow.png") center 32% / cover no-repeat,
+    var(--workspace-base);
+  background-size: 100% 180px, 100% 180px, auto;
+  background-repeat: no-repeat;
+}
+.os .desk.classic :is(.legacy-topbar, .subrow, .projectchoice, .legacy-module-page, .paperdesk) {
+  scroll-margin-top: 16px;
+}
+.os .desk.classic .os-view .legacy-module-page {
+  .soft-card { box-shadow: var(--studio-shadow); border-radius: 17px; }
+  :is(.tool-heading, .quote-summary) :is(h1, h2, h3) { text-wrap: balance; }
+  :is(.tool-hint, .checklist-text, .quote-line, .record-list p, .studio-editor) { line-height: 1.5; }
+}
+
+.os :is(dialog.os-sheet, .studio-home dialog, .cull-v2 dialog):not(.detail) {
+  border-radius: var(--studio-radius);
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+.os dialog.os-sheet > h2 { line-height: 1.14; margin-block: 0 14px; padding-inline-end: 30px; }
+.os dialog.os-sheet :is(input, textarea, select) { font-size: max(14px, 1em); }
+.os dialog.os-sheet [role=alert] { line-height: 1.45; }
+.os :is(.studio-home, .cull-v2, .os-sheet, .legacy-module-page, .editdesk, .portrait-tour, .sample-review) {
+  :is(button, input, select, textarea) {
+    transition-timing-function: var(--studio-motion);
+  }
+  button:focus-visible { outline-offset: 2px; }
+  button:disabled { filter: none; transform: none; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .os :is(.studio-home, .cull-v2) button:hover:not(:disabled) {
+    transform: none;
+    filter: brightness(.94);
+  }
+  .os :is(.studio-home, .cull-v2) button:active:not(:disabled) {
+    transform: scale(.987);
+  }
+}
+@media (max-width: 730px) {
+  .os :is(.studio-home, .cull-v2, .classic, .os-sheet, dialog.pilot) {
+    :is(input:not([type=range], [type=checkbox], [type=radio]), select, textarea) { font-size: 16px; }
+  }
+  .os .desk.classic .os-view .legacy-module-page { padding-bottom: max(40px, env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .os :is(.os-view, .event-view > div, .viewer-overlay img) { animation: none; }
+}

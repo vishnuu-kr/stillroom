@@ -15,8 +15,10 @@ export function InvitationsView({
   onUpdateInvitation,
   onOpenQr,
 }: InvitationsViewProps) {
+  const [showPreview, setShowPreview] = useState(false);
   const preview = usePreview(),
     [type, font] = useState("Editorial");
+  const [simulated, simulate] = useState(0);
   const invite = invitations[0];
   if (!invite) return <EmptyState title="No invitations yet" hint="Choose a session in the calendar to preview its invitation." />;
 
@@ -56,27 +58,20 @@ export function InvitationsView({
           className="inline-flex h-9 items-center gap-2 rounded-full bg-[#111214] dark:bg-[#F5F5F4] text-white dark:text-[#111214] px-4 text-[12.5px] font-semibold"
         >
           <QrCode className="h-4 w-4" />
-          Invite QR Code
+          Preview QR
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="tool-filter mobile-mode" role="group" aria-label="Editor view">
+        <button aria-pressed={!showPreview} onClick={() => setShowPreview(false)}>Edit</button>
+        <button aria-pressed={showPreview} onClick={() => setShowPreview(true)}>Preview</button>
+      </div>
+      <div data-preview={showPreview} className="studio-editor grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-5 soft-card rounded-[22px] p-5 space-y-4">
           <div>
             <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#787C86]">
               Event Title
             </label>
-            {preview && (
-              <select
-                aria-label="Invitation typography"
-                className="studio-well p-2 mb-2"
-                value={type}
-                onChange={(e) => font(e.target.value)}
-              >
-                <option>Editorial</option>
-                <option>Modern</option>
-              </select>
-            )}
             <input
               type="text"
               aria-label="Event title"
@@ -122,7 +117,7 @@ export function InvitationsView({
             <div className="mt-1.5 grid grid-cols-3 gap-2">
               {(["editorial", "heritage", "minimal"] as const).map((tpl) => (
                 <button
-                  key={tpl}
+                  key={tpl} aria-pressed={invite.template === tpl}
                   type="button"
                   onClick={() =>
                     onUpdateInvitation(invite.id, { template: tpl })
@@ -139,6 +134,18 @@ export function InvitationsView({
             </div>
           </div>
           <div>
+            <p className="text-xs mb-2 font-semibold">Title typeface</p>
+            {preview && (
+              <select
+                aria-label="Invitation typography"
+                className="studio-well p-2 mb-2"
+                value={type}
+                onChange={(e) => font(e.target.value)}
+              >
+                <option>Editorial</option>
+                <option>Modern</option>
+              </select>
+            )}
             <p className="text-xs mb-2 font-semibold">Cover photograph</p>
             <div className="covers">
               {[1, 22, 4, 0].map((n) => (
@@ -160,16 +167,10 @@ export function InvitationsView({
           <div className="rounded-2xl studio-well p-3.5 flex items-center justify-between">
             <span className="inline-flex items-center gap-2 text-[12.5px] font-semibold">
               <Users className="h-4 w-4 text-emerald-600" weight="duotone" />
-              RSVP Momentum
+              Guest replies
             </span>
             <span className="font-mono text-[12px] font-bold">
-              {Math.round(
-                (invite.rsvpYesCount /
-                  Math.max(1, invite.rsvpYesCount + invite.rsvpPendingCount)) *
-                  100,
-              )}
-              % ({invite.rsvpYesCount}/
-              {invite.rsvpYesCount + invite.rsvpPendingCount})
+              {invite.rsvpYesCount} yes · {invite.rsvpPendingCount} pending
             </span>
           </div>
         </div>
@@ -223,15 +224,26 @@ export function InvitationsView({
                 <div className="pt-2">
                   <button
                     type="button"
-                    onClick={() =>
+                    disabled={!invite.rsvpPendingCount}
+                    onClick={() => {
+                      simulate(simulated + 1);
                       onUpdateInvitation(invite.id, {
                         rsvpYesCount: invite.rsvpYesCount + 1,
-                      })
-                    }
+                        rsvpPendingCount: invite.rsvpPendingCount - 1,
+                      });
+                    }}
                     className="inline-flex h-10 items-center rounded-full bg-amber-500 text-[#111214] px-6 text-[13px] font-bold hover:opacity-90 transition-opacity"
                   >
-                    Simulate Guest RSVP (+1)
+                    {invite.rsvpPendingCount ? "Simulate a yes" : "All guests replied"}
                   </button>
+                  <p className="mt-3 text-sm" role="status">{invite.rsvpYesCount} yes · {invite.rsvpPendingCount} pending</p>
+                  {simulated > 0 && <button className="tool-link" onClick={() => {
+                    onUpdateInvitation(invite.id, {
+                      rsvpYesCount: invite.rsvpYesCount - 1,
+                      rsvpPendingCount: invite.rsvpPendingCount + 1,
+                    });
+                    simulate(simulated - 1);
+                  }}>Undo simulated reply</button>}
                 </div>
               )}
             </div>

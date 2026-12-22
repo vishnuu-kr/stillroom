@@ -363,3 +363,5 @@
 }
 
 .portrait-tour .tour-brand { display: inline-flex; align-items: center; gap: 8px; }
+
+.portrait-tour .pick .cta:disabled { opacity: .52; cursor: default; transform: none; }

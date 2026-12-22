@@ -106,6 +106,7 @@ export function ShotListGearView() {
     preview ? INITIAL_GEAR : readChecklist("stillroom-gear-list", INITIAL_GEAR),
   );
   const [saveFailed, setSaveFailed] = useState(false);
+  const [openOnly, filter] = useState(false);
   const [newShot, setNewShot] = useState("");
   const [newGear, setNewGear] = useState("");
 
@@ -219,6 +220,10 @@ export function ShotListGearView() {
           Checklist changes could not be saved on this device.
         </p>
       )}
+      <div className="tool-filter" role="group" aria-label="Checklist status">
+        <button aria-pressed={!openOnly} onClick={() => filter(false)}>All {totalItems}</button>
+        <button aria-pressed={openOnly} onClick={() => filter(true)}>Remaining {totalItems - totalDone}</button>
+      </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div className="soft-card rounded-[22px] p-5 space-y-4">
           <div className="flex items-center justify-between">
@@ -232,9 +237,10 @@ export function ShotListGearView() {
           </div>
 
           <div className="space-y-2">
-            {shots.map((item) => (
+            {openOnly && shotDone === shots.length && <p role="status">All checked</p>}
+            {shots.filter(item => !openOnly || !item.checked).map((item) => (
               <button
-                key={item.id}
+                key={item.id} aria-pressed={item.checked}
                 type="button"
                 onClick={() => toggleItem(shots, setShots, item.id)}
                 className="w-full text-left rounded-xl studio-well px-3.5 py-2.5 flex items-center justify-between gap-3 hover:border-black/15 transition-colors"
@@ -249,8 +255,8 @@ export function ShotListGearView() {
                     <Square className="h-4 w-4 shrink-0 text-[#787C86]" />
                   )}
                   <span
-                    className={`text-[12.5px] truncate ${
-                      item.checked ? "line-through opacity-55" : "font-medium"
+                    className={`checklist-text text-[13px] ${
+                      item.checked ? "line-through opacity-80" : "font-medium"
                     }`}
                   >
                     {item.label}
@@ -266,7 +272,7 @@ export function ShotListGearView() {
           <div className="flex gap-2">
             <input
               type="text"
-              value={newShot}
+              aria-label="New shot" value={newShot}
               onChange={(e) => setNewShot(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && addShot()}
               placeholder="Add must-have shot…"
@@ -274,7 +280,7 @@ export function ShotListGearView() {
             />
             <button
               type="button"
-              onClick={addShot}
+              disabled={!newShot.trim()} onClick={addShot}
               className="inline-flex h-9 items-center gap-1 rounded-full bg-[#111214] dark:bg-[#F5F5F4] text-white dark:text-[#111214] px-3.5 text-[12px] font-semibold"
             >
               <Plus className="h-3.5 w-3.5" weight="bold" />
@@ -298,10 +304,12 @@ export function ShotListGearView() {
           </div>
 
           <div className="space-y-2">
-            {gear.map((item) => (
+            {openOnly && gearDone === gear.length && <p role="status">All checked</p>}
+            {gear.filter(item => !openOnly || !item.checked).map((item) => (
               <button
                 key={item.id}
                 type="button"
+                aria-pressed={item.checked}
                 onClick={() => toggleItem(gear, setGear, item.id)}
                 className="w-full text-left rounded-xl studio-well px-3.5 py-2.5 flex items-center justify-between gap-3 hover:border-black/15 transition-colors"
               >
@@ -315,8 +323,8 @@ export function ShotListGearView() {
                     <Square className="h-4 w-4 shrink-0 text-[#787C86]" />
                   )}
                   <span
-                    className={`text-[12.5px] truncate ${
-                      item.checked ? "line-through opacity-55" : "font-medium"
+                    className={`checklist-text text-[13px] ${
+                      item.checked ? "line-through opacity-80" : "font-medium"
                     }`}
                   >
                     {item.label}
@@ -332,7 +340,7 @@ export function ShotListGearView() {
           <div className="flex gap-2">
             <input
               type="text"
-              value={newGear}
+              aria-label="New gear item" value={newGear}
               onChange={(e) => setNewGear(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && addGear()}
               placeholder="Add lens, card, or battery…"
@@ -340,7 +348,7 @@ export function ShotListGearView() {
             />
             <button
               type="button"
-              onClick={addGear}
+              disabled={!newGear.trim()} onClick={addGear}
               className="inline-flex h-9 items-center gap-1 rounded-full bg-[#111214] dark:bg-[#F5F5F4] text-white dark:text-[#111214] px-3.5 text-[12px] font-semibold"
             >
               <Plus className="h-3.5 w-3.5" weight="bold" />

@@ -1,3 +1,5 @@
+import { WorkspaceHeading } from "./WorkspaceHeading";
+import { Search, ListTodo } from "lucide-react";
 import { Mark as StudioMark } from "./Identity";
 import { MoreMenu } from "./MoreMenu";
 import { EmptyState, NoResults } from "./EmptyState";
@@ -438,22 +440,21 @@ export function Business({ p, studio, pipeline, go, show }: Props) {
       </header>
       <div className="sky" />
       <main>
-        <div className="home-hero hero">
-          <span>{filter < 0 ? "All stages" : labels[filter]} · {rows.length} of {leads.length} {leads.length === 1 ? "client" : "clients"}</span>
-          <h1>
-            Client <em>pipeline.</em>
-            <img className="mascot" src="/business/manager.png" alt="" />
-            <svg className="spark" aria-hidden="true" viewBox="0 0 30 30">
-              <path d="M20 18l-5-10m-1 15L4 20m21-4 2-9" />
-            </svg>
-          </h1>
-        </div>
+        <WorkspaceHeading
+          title={<>Client <em>pipeline.</em></>}
+          detail={<> {filter < 0 ? "All stages" : labels[filter]} · {rows.length} of {leads.length} {leads.length === 1 ? "client" : "clients"}</>}
+          art="/business/manager.png"
+          actions={[
+            ["Find client", Search, () => setPanel("Find a client")],
+            ["Tasks (" + tasks.length + ")", ListTodo, () => setPanel("Tasks & expenses")],
+          ]}
+        />
 
         <section id="planner">
           <div id="directory">
             <div className="line">
               <h2>
-                Clients <span id="count">{rows.length}</span>
+                Clients <span id="count" aria-live="polite">{rows.length}</span>
               </h2>
               <button id="add" onClick={() => setPanel("New inquiry")}>
                 <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -462,7 +463,7 @@ export function Business({ p, studio, pipeline, go, show }: Props) {
                 <Label name="New inquiry"/>
               </button>
             </div>
-            <div id="tabs">
+            <div id="tabs" role="group" aria-label="Filter clients by stage">
               {["All", ...labels].map((name, i) => (
                 <button
                   key={name}
@@ -474,6 +475,7 @@ export function Business({ p, studio, pipeline, go, show }: Props) {
                   }}
                 >
                   {name}
+                  <b>{i ? leads.filter(l => l.stage === stages[i - 1]).length : leads.length}</b>
                 </button>
               ))}
             </div>
@@ -481,7 +483,7 @@ export function Business({ p, studio, pipeline, go, show }: Props) {
               {rows.length ? (
                 rows.map(row)
               ) : (
-                <EmptyState title={filter < 0 ? "No clients yet" : "No clients here"}>
+                <EmptyState title={filter < 0 ? "No clients yet" : "No clients in " + labels[filter]}>
                   {filter < 0 ? (
                     <button className="sr-reset" onClick={() => setPanel("New inquiry")}>New inquiry</button>
                   ) : (

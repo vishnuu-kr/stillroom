@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StillRoom • Studio elements</title>
+<style>
+@font-face{font-family:Jakarta;src:url("../../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2");font-weight:200 800}
+@font-face{font-family:Newsreader;src:url("../../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-italic.woff2");font-style:italic;font-weight:200 800}
+:root{
+ --taste-ground:#f7f7f3;
+ --taste-ink:#1c1c1e;
+ --taste-ink-soft:#656668;
+ --taste-line:#e9e9e5;
+ --taste-sky:#00476c;
+ --taste-accent:#ffd087;
+ --taste-sans:Jakarta,sans-serif;
+ --taste-serif:Newsreader,serif;
+ --taste-radius:27px;
+}
+</style><script src="canvas.js"></script></head><body>
+<!--
+TASTE · STILLROOM
+Source: StillRoom workspace CSS and the 16 supplied references interpreted in docs/stillroom-refinement.md
+Feels: a bright window over a quiet worktable
+Rules:
+ - Pair 700 Jakarta at −0.05em with italic 420 Newsreader at −0.038em.
+ - Keep the sky above the first task with a transparent fade over the last 30%.
+ - Use 27px corners on the resume surface and a full capsule for actions.
+ - Reserve 350ms for one gesture on activation. The hit area stays still.
+Swaps: Local variable fonts from StillRoom. The scenery study uses original CSS shapes.
+Avoid: countdowns, tinted proofs, persistent motion
+-->
+<template id="palette" data-name="Palette · paper and skylight" data-w="560">
+<style>:host{display:block;background:white;padding:26px;font:13px/2 var(--taste-sans)}div{height:95px;border-radius:14px;background:linear-gradient(90deg,var(--taste-ground) 45%,var(--taste-sky) 45% 76%,var(--taste-ink) 76% 92%,var(--taste-accent) 92%)}</style>
+<div></div>Paper #f7f7f3　 Sky #00476c　 Ink #1c1c1e　 Gold #ffd087
+</template>
+<template id="fonts" data-name="Fonts · title pairing" data-w="450">
+<style>:host{display:block;background:var(--taste-ground);padding:25px;font:14px var(--taste-sans)}b,i{display:block;font-size:44px;letter-spacing:-.05em}i{font:italic 420 48px var(--taste-serif);margin-top:18px}</style>
+<b>Open skies</b>Plus Jakarta Sans · 700<i>Golden hour</i>Newsreader italic · 420
+</template>
+<template id="scale" data-name="Type scale · studio" data-w="420">
+<style>:host{display:block;background:white;padding:28px;color:var(--taste-ink-soft);font:12px/18px var(--taste-sans)}div{color:var(--taste-ink);font:700 32px/40px var(--taste-sans);letter-spacing:-.045em}p{color:var(--taste-ink);font:500 14px/20px var(--taste-sans);margin:18px 0 0}</style>
+<div>Sunday portraits</div>Offer · 700 · 32/40 · −0.045em<p>Three frames left to review</p>Detail · 500 · 14/20 · 0em
+</template>
+<template id="signature" data-name="Signature · light over paper" data-w="650">
+<style>:host{display:block;background:var(--taste-ground);text-align:center;color:white;font:700 54px/1.1 var(--taste-sans);letter-spacing:-.05em}
+div{padding:75px 10px 110px;background:linear-gradient(transparent 64%,var(--taste-ground)),radial-gradient(ellipse 55% 40% at 100% 98%,#a2a343 70%,transparent 71%),radial-gradient(ellipse 50% 40% at 0 94%,#6a813a 65%,transparent 66%),radial-gradient(ellipse at 98% 30%,#ffddaabb,transparent 42%),linear-gradient(var(--taste-sky),#62b9ff 65%,white)}i{font:italic 420 60px var(--taste-serif);letter-spacing:-.038em}</style>
+<div>After the <i>rain.</i></div>
+</template>
+<template id="action" data-name="Button · review" data-w="300">
+<style>:host{display:grid;place-items:center;padding:28px;background:var(--taste-ground)}button{font:650 14px var(--taste-sans);border:0;border-radius:32px;padding:16px 30px;background:var(--taste-ink);color:white;cursor:pointer}button:hover{background:#333}button:active{background:var(--taste-sky)}button:focus-visible{outline:3px solid #dc7900;outline-offset:3px}</style>
+<button>Review 3 frames　→</button>
+</template>
+<template id="application" data-name="Application · finished roll" data-w="400">
+<style>:host{display:block;background:var(--taste-ground);padding:20px;font:14px var(--taste-sans);color:var(--taste-ink-soft)}article{background:white;border-radius:var(--taste-radius);padding:25px;box-shadow:0 5px 20px #102a4910}strong{font-size:22px;letter-spacing:-.034em;display:block;color:var(--taste-ink);margin-bottom:8px}span{float:right;border-radius:50%;background:var(--taste-accent);padding:9px 13px;color:var(--taste-ink)}</style>
+<article><span>✓</span><strong>First roll complete</strong>12 keepers ready for a gallery</article>
+</template>
+</body></html>

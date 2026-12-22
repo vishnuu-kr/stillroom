@@ -362,7 +362,7 @@ export function JobBackup() {
     }
   }
   return (
-    <section className="job-backup">
+    <section className="job-backup" id="workspace-backup" tabIndex={-1}>
       <div>
         <JobIcon kind="Backup" />
         <h2>Job backup</h2>

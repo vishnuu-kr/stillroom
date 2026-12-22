@@ -226,6 +226,15 @@ export function dateOf(slot: BookingSlot) {
     .indexOf(mon);
   return new Date(year ? Number(year) : m === 0 ? 2027 : 2026, m, Number(day));
 }
+export function sessionStart(slot: BookingSlot) {
+  const [hour, minute] = slot.timeLabel.slice(0, 5).split(":").map(Number);
+  return dateOf(slot).setHours(hour, minute);
+}
+
+export function isUpcoming(slot: BookingSlot, now: number) {
+  return !expired(slot, now) && sessionStart(slot) + slot.durationMin * 60000 > now;
+}
+
 export function paid(j: Journal) {
   return j.entries.reduce(
     (a, r) => a + (r.reverses ? -r.paise : r.paise),
@@ -537,8 +546,8 @@ export function calendarFile(q: Quotation) {
   });
 }
 
-export const expired = (s: BookingSlot) =>
-  s.status === "reserved" && !!s.expires && Date.parse(s.expires) <= Date.now();
+export const expired = (s: BookingSlot, now = Date.now()) =>
+  s.status === "reserved" && !!s.expires && Date.parse(s.expires) <= now;
 export function finish(time: string, min: number) {
   const [h, m] = time.slice(0, 5).split(":").map(Number),
     n = h * 60 + m + min;

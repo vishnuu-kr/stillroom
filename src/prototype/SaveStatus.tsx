@@ -29,7 +29,7 @@ export function SaveStatus(){
     setProtected(granted);
     tell(granted?"":"Storage protection wasn’t granted. Keep a backup separately.");
   }
-  return <section className="local-status">
+  return <section className="local-status" id="workspace-storage" tabIndex={-1}>
     <strong role="status">{state==="saved"?"Saved on this device":state==="saving"?"Saving locally…":"Unsaved changes"}</strong>
     <p>StillRoom saves your workspace in this browser, including imported gallery photos. Clearing site data or ending a private session removes it.</p>
     {protectedStorage?<small>Browser storage protection enabled</small>:typeof navigator.storage?.persist==="function" && <button type="button" onClick={protect}>Request storage protection</button>}

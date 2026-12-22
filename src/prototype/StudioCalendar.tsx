@@ -1,3 +1,5 @@
+import { WorkspaceHeading } from "./WorkspaceHeading";
+import { CalendarPlus, List } from "lucide-react";
 import { Mark as StudioMark } from "./Identity";
 import { MoreMenu } from "./MoreMenu";
 import { EmptyState, NoResults } from "./EmptyState";
@@ -5,7 +7,7 @@ import { useWorkspaceState } from "./workspace";
 import {Label,Appointments,ShootDay} from "./Pilot";
 import {StudioOps,Mark} from "./Operations";
 import {HoldFields} from "./Workflow";
-import {expired,finish} from "./jobModel";
+import {dayKey,expired,finish,isUpcoming} from "./jobModel";
 import {dateOf, conflicts, nextGap} from "./jobModel";
 import {useJobs} from "./JobHub";
 import { calendarFile } from "./studioExports";
@@ -157,10 +159,11 @@ function Sheet({
 }
 export function useCalendarState() {
   const [focus, select] = useWorkspaceState<{ id: string; date?: number }>("calendar.focus", {
-    id: "slot-1",
+    id: "",
   });
   const [checks, update] = useWorkspaceState<Record<string, string[]>>("calendar.checks", {});
-  return { focus, select, checks, update };
+  const [creating, setCreating] = useState(false);
+  return { focus, select, checks, update, creating, setCreating };
 }
 
 type Props = {
@@ -182,6 +185,12 @@ export function StudioCalendar({ slots, calendar, save, go, show, p }: Props) {
     return ()=>clearTimeout(timer)
   })
   const [panel, setPanel] = useState<Panel | null>(null);
+  useLayoutEffect(() => {
+    if (calendar.creating) {
+      setPanel("Add booking");
+      calendar.setCreating(false);
+    }
+  }, [calendar.creating, calendar.setCreating]);
   const [query, search] = useState("");
   const [error, setError] = useState("");
   const close = () => {
@@ -195,9 +204,10 @@ export function StudioCalendar({ slots, calendar, save, go, show, p }: Props) {
       (a, b) =>
         +a.date - +b.date || a.slot.timeLabel.localeCompare(b.slot.timeLabel),
     );
+  const today = new Date().setHours(0, 0, 0, 0);
   const day =
     ordered.find((a) => a.slot.id === focus.id)?.date ??
-    new Date(focus.date ?? +new Date(2026, 11, 19));
+    new Date(focus.date ?? today);
   const sessions = ordered.filter((a) => +a.date === +day).map((a) => a.slot);
   const slot = sessions.find((s) => s.id === focus.id) ?? sessions[0];
   const title = slot && (titles[slot.id] || slot.title);
@@ -208,7 +218,8 @@ export function StudioCalendar({ slots, calendar, save, go, show, p }: Props) {
   const cells =
     Math.ceil((offset + new Date(year, m + 1, 0).getDate()) / 7) * 7;
   const bookings = ordered.filter(({ slot }) => slot.status !== "available"&&!expired(slot));
-  const upcoming = ordered.filter((a) => a.date > day);
+  const now = Date.now();
+  const upcoming = ordered.filter(({ slot }) => isUpcoming(slot, now));
   const matches = (panel === "Upcoming sessions" ? upcoming : ordered).filter(
     ({ slot, date }) =>
       [
@@ -266,7 +277,7 @@ export function StudioCalendar({ slots, calendar, save, go, show, p }: Props) {
           title: kind,
           clientName,
           sessionType: "Portrait Studio",
-          dateLabel: shortDate(day),
+          dateLabel: shortDate(new Date(String(fields.get("date")) + "T00:00:00")),
           timeLabel: String(fields.get("time")),
           durationMin: Number(fields.get("duration") || 60),
           buffer: Number(fields.get("buffer") || 0),
@@ -340,16 +351,15 @@ export function StudioCalendar({ slots, calendar, save, go, show, p }: Props) {
       </header>
       <div className="sky" />
       <main>
-        <div className="home-hero hero">
-          <span>{longDate(day)}</span>
-          <h1>
-            Studio <em>calendar.</em>
-            <img className="mascot" src="/studio/planner.png" alt="" />
-            <svg className="spark" aria-hidden="true" viewBox="0 0 30 30">
-              <path d="M20 18l-5-10m-1 15L4 20m21-4 2-9" />
-            </svg>
-          </h1>
-        </div>
+        <WorkspaceHeading
+          title={<>Studio <em>calendar.</em></>}
+          detail={shortDate(day) + " · " + sessions.length + (sessions.length === 1 ? " session" : " sessions")}
+          art="/studio/planner.png"
+          actions={[
+            ["Agenda", List, () => setPanel("Studio agenda")],
+            ["Add booking", CalendarPlus, () => setPanel("Add booking")],
+          ]}
+        />
         <section id="planner">
           <div id="month">
             <div className="line">
@@ -397,6 +407,7 @@ export function StudioCalendar({ slots, calendar, save, go, show, p }: Props) {
                     aria-label={
                       longDate(d) + (match ? ", " + (expired(match)?"Expired":states[match.status]) : "")
                     }
+                    aria-current={+d === today ? "date" : undefined}
                     aria-pressed={+day === +d}
                     onClick={() => choose(d)}
                   >
@@ -505,7 +516,7 @@ export function StudioCalendar({ slots, calendar, save, go, show, p }: Props) {
           {upcoming.length ? (
             upcoming.slice(0, 3).map(entry)
           ) : (
-            <EmptyState kind="calendar" title="No later sessions" hint="Select a day above to plan your next shoot." />
+            <EmptyState kind="calendar" title="No upcoming sessions" hint="Add a booking to plan your next shoot." />
           )}
         </section>
         <Appointments/><button className="ops-launch" onClick={()=>setPanel("Studio resources")}><Mark type="gear"/>Studio resources</button>
@@ -526,7 +537,7 @@ export function StudioCalendar({ slots, calendar, save, go, show, p }: Props) {
             <MoreMenu go={go} />
           ) : panel === "Reserve slot" || panel === "Add booking" ? (
             <>
-              <p>{longDate(day)}</p>
+              {panel === "Reserve slot" && <p>{shortDate(day)}</p>}
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -550,6 +561,10 @@ export function StudioCalendar({ slots, calendar, save, go, show, p }: Props) {
                   </div>
                 ) : (
                   <>
+                    <label>
+                      Date
+                      <input type="date" name="date" required defaultValue={dayKey(day)} />
+                    </label>
                     <label>
                       Session
                       <input

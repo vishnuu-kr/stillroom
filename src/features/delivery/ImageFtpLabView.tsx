@@ -40,6 +40,7 @@ export function ImageFtpLabView({
   >(watermarkPresets[0]?.position ?? "bottom-right");
   const [wmScale, setWmScale] = useState(watermarkPresets[0]?.scale ?? 18);
 
+  const [transfers, showTransfers] = useState(false);
   const [jpeg, setJpeg] = useState(false);
   const [maxWidthPx, setMaxWidthPx] = useState(2400);
   const [jpegQuality, setJpegQuality] = useState(86);
@@ -60,8 +61,9 @@ export function ImageFtpLabView({
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => {
-      canvas.width = 720;
-      canvas.height = 480;
+      const scale = Math.min(720 / img.naturalWidth, 540 / img.naturalHeight);
+      canvas.width = Math.round(img.naturalWidth * scale);
+      canvas.height = Math.round(img.naturalHeight * scale);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
@@ -91,7 +93,8 @@ export function ImageFtpLabView({
       ctx.restore();
     };
     img.src = sampleFrame.thumbSrc;
-  }, [sampleFrame, wmText, wmOpacity, wmPosition, wmScale]);
+    return () => { img.onload = null; };
+  }, [transfers, sampleFrame, wmText, wmOpacity, wmPosition, wmScale]);
 
   const estimatedMbPerFile = (
     (maxWidthPx / 6000) *
@@ -111,14 +114,21 @@ export function ImageFtpLabView({
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <header className="tool-heading">
+        <h1>Watermark <em>&amp; FTP</em></h1>
+        <div className="tool-filter" role="group" aria-label="Lab tools">
+          <button aria-pressed={!transfers} onClick={() => showTransfers(false)}>Image settings</button>
+          <button aria-pressed={transfers} onClick={() => showTransfers(true)}>Transfers ({transferJobs.length})</button>
+        </div>
+      </header>
+      {!transfers && <div className="lab-grid grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Live Canvas Watermark + Interactive Before/After Grade Split */}
         <div className="lg:col-span-7 space-y-5">
           <div className="soft-card rounded-[22px] p-5">
             <div className="flex items-center justify-between mb-3">
               <span className="inline-flex items-center gap-1.5 text-[13.5px] font-bold">
                 <Stack className="h-4 w-4 text-[#0284C7]" weight="duotone" />
-                Live Watermark Canvas
+                Watermark preview
               </span>
               <span className="font-mono text-[11px] text-[#787C86]">
                 {sampleFrame?.filename ?? "Sample Frame"}
@@ -229,7 +239,7 @@ export function ImageFtpLabView({
                 <button
                   key={pos}
                   type="button"
-                  onClick={() => setWmPosition(pos)}
+                  aria-pressed={wmPosition === pos} onClick={() => setWmPosition(pos)}
                   className={`h-8 rounded-full text-[11.5px] font-semibold border capitalize ${
                     wmPosition === pos
                       ? "bg-[#111214] text-white border-transparent dark:bg-[#F5F5F4] dark:text-[#111214]"
@@ -314,7 +324,7 @@ export function ImageFtpLabView({
             </p>
             <button
               className="studio-secondary mt-3"
-              onClick={() => setJpeg(!jpeg)}
+              aria-expanded={jpeg} onClick={() => setJpeg(!jpeg)}
             >
               {jpeg ? "Hide JPEG preview" : "Preview RAW to JPEG"}
             </button>
@@ -335,9 +345,9 @@ export function ImageFtpLabView({
             )}
           </div>
         </div>
-      </div>
+      </div>}
 
-      {/* FTP / Cloud Transfer Queue */}
+      {transfers && <>
       <div className="soft-card rounded-[22px] p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-[14px] font-bold">
@@ -345,25 +355,28 @@ export function ImageFtpLabView({
               className="h-4.5 w-4.5 text-[#0284C7]"
               weight="duotone"
             />
-            SFTP &amp; Cloud Transfer Preview
+            Sample transfer queue
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="transfer-inputs">
+            <label>Batch name
             <input
               type="text"
               aria-label="Sample batch name"
               value={ftpTarget}
               onChange={(e) => setFtpTarget(e.target.value)}
               className="h-8.5 rounded-full border border-black/[0.1] dark:border-white/[0.12] bg-[#F8F8F6] dark:bg-[#181A20] px-3 text-[12px]"
-            />
+            /></label>
+            <label>Destination host
             <input
               type="text"
               aria-label="Sample destination host"
               value={ftpHost}
               onChange={(e) => setFtpHost(e.target.value)}
               className="h-8.5 rounded-full border border-black/[0.1] dark:border-white/[0.12] bg-[#F8F8F6] dark:bg-[#181A20] px-3 font-mono text-[11.5px]"
-            />
+            /></label>
             <button
               type="button"
+              disabled={!ftpHost.trim() || !ftpTarget.trim()}
               onClick={() =>
                 onAddTransferJob({
                   targetName: ftpTarget || "Custom FTP Batch",
@@ -421,6 +434,7 @@ export function ImageFtpLabView({
           ))}
         </div>
       </div>
+      </>}
     </div>
   );
 }

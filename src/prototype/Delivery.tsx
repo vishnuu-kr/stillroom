@@ -1,3 +1,5 @@
+import { WorkspaceHeading } from "./WorkspaceHeading";
+import { ListChecks, Share2 } from "lucide-react";
 import { Mark as StudioMark } from "./Identity";
 import { MoreMenu } from "./MoreMenu";
 import { EmptyState, NoResults } from "./EmptyState";
@@ -377,16 +379,15 @@ export function Delivery({
       </header>
       <div className="sky" />
       <main>
-        <div className="home-hero hero">
-          <span>{!frames.length ? "Awaiting selections" : approved ? "Selection approved" : "Gallery preview"} · {date}</span>
-          <h1>
-            Client <em>galleries.</em>
-            <img className="mascot" src="/delivery/postman.png" alt="" />
-            <svg aria-hidden="true" className="spark" viewBox="0 0 30 30">
-              <path d="M20 18l-5-10m-1 15L4 20m21-4 2-9" />
-            </svg>
-          </h1>
-        </div>
+        <WorkspaceHeading
+          title={<>Client <em>galleries.</em></>}
+          detail={<> { !frames.length ? "Awaiting selections" : approved ? "Selection approved" : "Gallery preview"} · {date}</>}
+          art="/delivery/postman.png"
+          actions={[
+            ["Client selections", ListChecks, () => setPanel("Client selections")],
+            ["Sharing", Share2, () => go("Delivery", "manage")],
+          ]}
+        />
         <section id="designer">
           {frames.length ? (
             cover(true)
@@ -426,7 +427,7 @@ export function Delivery({
               <>
                 <div>
                   <div className="between">
-                    <span className="label">Cover photo</span>
+                    <span className="label" aria-live="polite">Cover photo · {index + 1} of {frames.length}</span>
                     <button
                       id="tune"
                       onClick={() => setPanel("Cover settings")}
@@ -453,7 +454,7 @@ export function Delivery({
                     ))}
                   </div>
                 </div>
-                <div id="layouts">
+                <div id="layouts" role="group" aria-label="Cover layout">
                   {layouts.map((v, i) => (
                     <button
                       key={v}
@@ -471,6 +472,10 @@ export function Delivery({
                     </button>
                   ))}
                 </div>
+                <p className="layout-note" role="status">
+                  {["One photo fills the cover.", "Photo and title sit side by side.", "The cover pairs this photo with the next one."][layout]}
+                  {frames.length < 2 && " Duo needs two photos."}
+                </p>
                 <button className="primary" onClick={preview}>
                   Client preview {icon("arrow")}
                 </button>

@@ -32,6 +32,13 @@ export function GalleriesHub({
   onOpenPreview,
   onOpenQr,
 }: GalleriesHubProps) {
+  const [query, search] = useState("");
+  const [proofingOnly, filter] = useState(false);
+  const [created, announce] = useState("");
+  const matches = galleries.filter(g =>
+    (!proofingOnly || g.status === 'proofing') &&
+    [g.title, g.clientName].join(" ").toLowerCase().includes(query.trim().toLowerCase())
+  );
   const [createOpen, setCreateOpen] = useState(false);
   const [selectedShootId, setSelectedShootId] = useState(shoots[0]?.id ?? '');
   const [title, setTitle] = useState('');
@@ -59,6 +66,10 @@ export function GalleriesHub({
       setGalleryError('Use four digits for the preview PIN, or leave it blank.');
       return;
     }
+    if (!Number.isInteger(selectionLimit) || selectionLimit < 1 || selectionLimit > 500) {
+      setGalleryError('Enter a selection limit between 1 and 500.');
+      return;
+    }
     const frameIds = picks.map((f) => f.id);
 
     onCreateGallery(selectedShoot, {
@@ -69,6 +80,11 @@ export function GalleriesHub({
       allowRawSelection: allowRaw,
       frameIds,
     });
+    announce('Local preview created for ' + (title.trim() || selectedShoot.name) + '.');
+    search("");
+    filter(false);
+    setPinCode("");
+    setSelectionLimit(25);
     setCreateOpen(false);
     setGalleryError('');
     setTitle('');
@@ -87,40 +103,42 @@ export function GalleriesHub({
 
   return (
     <div className="space-y-5">
-      {/* Quiet 1-line Telemetry + Action */}
+      <header className="tool-heading">
+        <h1>Gallery <em>sharing</em></h1>
+        <span>{totalSelected} shortlisted · {totalViews} views</span>
+      </header>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="font-mono text-[12px] text-[#555860] dark:text-zinc-400 tabular-nums">
-          <strong className="text-[#111214] dark:text-[#F5F5F4]">{galleries.length}</strong> galleries ·{' '}
-          <strong className="text-[#0284C7] dark:text-sky-400">{proofingCount}</strong> proofing open ·{' '}
-          <strong className="text-[#111214] dark:text-[#F5F5F4]">{totalSelected}</strong> shortlisted ·{' '}
-          <strong className="text-emerald-700 dark:text-emerald-400">{totalViews}</strong> views
-        </p>
-
+        <div className="tool-filter" role="group" aria-label="Gallery status">
+          <button aria-pressed={!proofingOnly} onClick={() => filter(false)}>All {galleries.length}</button>
+          <button aria-pressed={proofingOnly} onClick={() => filter(true)}>Proofing {proofingCount}</button>
+        </div>
+        <input className="tool-search" type="search" aria-label="Search galleries" placeholder="Gallery or client" value={query} onChange={e => search(e.target.value)} />
         <button
           type="button"
-          onClick={() => setCreateOpen((v) => !v)}
+          aria-expanded={createOpen} onClick={() => { announce(""); setGalleryError(""); setCreateOpen(v => !v); }}
           className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#111214] dark:bg-[#F5F5F4] text-white dark:text-[#111214] px-4 text-[12.5px] font-semibold hover:opacity-90 transition-opacity"
         >
           <Plus className="h-3.5 w-3.5" weight="bold" />
-          <span>New Gallery</span>
+          <span>{createOpen ? "Close form" : "New gallery"}</span>
         </button>
       </div>
 
+      {created && <p className="tool-feedback" role="status">{created}</p>}
       {createOpen && selectedShoot && (
         <div className="soft-card rounded-[22px] p-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
               <label className="block text-[11.5px] font-semibold text-[#555860] dark:text-zinc-400">
-                Source Culled Shoot
+                Source shoot
               </label>
               <select
-                value={selectedShoot.id}
+                aria-label="Source shoot" value={selectedShoot.id}
                 onChange={(e) => setSelectedShootId(e.target.value)}
                 className="mt-1.5 w-full h-10 rounded-xl border border-black/[0.1] dark:border-white/[0.12] bg-[#F8F8F6] dark:bg-[#181A20] px-3 text-[13px]"
               >
                 {shoots.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.name} ({s.frames.length} frames)
+                    {s.name} ({s.frames.filter(f => resolveEffectiveVerdict(f, s.strictness) === 'pick').length} keepers)
                   </option>
                 ))}
               </select>
@@ -131,7 +149,7 @@ export function GalleriesHub({
               </label>
               <input
                 type="text"
-                value={title}
+                aria-label="Gallery title" value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Priya & Dev Reception"
                 className="mt-1.5 w-full h-10 rounded-xl border border-black/[0.1] dark:border-white/[0.12] bg-[#F8F8F6] dark:bg-[#181A20] px-3 text-[13px]"
@@ -143,7 +161,7 @@ export function GalleriesHub({
               </label>
               <input
                 type="text"
-                value={clientName}
+                aria-label="Client name" value={clientName}
                 onChange={(e) => setClientName(e.target.value)}
                 placeholder="e.g. Priya Sharma"
                 className="mt-1.5 w-full h-10 rounded-xl border border-black/[0.1] dark:border-white/[0.12] bg-[#F8F8F6] dark:bg-[#181A20] px-3 text-[13px]"
@@ -155,7 +173,7 @@ export function GalleriesHub({
               </label>
               <input
                 type="text"
-                value={pinCode}
+                aria-label="Access PIN" value={pinCode}
                 onChange={(e) => setPinCode(e.target.value)}
                 placeholder="2026"
                 className="mt-1.5 w-full h-10 rounded-xl border border-black/[0.1] dark:border-white/[0.12] bg-[#F8F8F6] dark:bg-[#181A20] px-3 font-mono text-[13px]"
@@ -169,8 +187,8 @@ export function GalleriesHub({
                 type="number"
                 min={1}
                 max={500}
-                value={selectionLimit}
-                onChange={(e) => setSelectionLimit(Number(e.target.value) || 10)}
+                aria-label="Selection limit" value={Number.isNaN(selectionLimit) ? "" : selectionLimit}
+                onChange={(e) => setSelectionLimit(e.target.valueAsNumber)}
                 className="mt-1.5 w-full h-10 rounded-xl border border-black/[0.1] dark:border-white/[0.12] bg-[#F8F8F6] dark:bg-[#181A20] px-3 font-mono text-[13px]"
               />
             </div>
@@ -206,11 +224,14 @@ export function GalleriesHub({
         </div>
       )}
 
+      {!!galleries.length && !matches.length && <EmptyState title="No matching galleries">
+        <button className="tool-action" onClick={() => {search(""); filter(false);}}>Clear filters</button>
+      </EmptyState>}
       {/* Gallery Grid — fits cleanly above the fold */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {!galleries.length && <EmptyState kind="photos" title="No galleries yet"
           hint="Choose New Gallery to create one from your keepers." />}
-        {galleries.map((gal) => {
+        {matches.map((gal) => {
           const pct = Math.min(
             100,
             Math.round((gal.selectedFrameIds.length / Math.max(1, gal.selectionLimit)) * 100),
@@ -233,7 +254,7 @@ export function GalleriesHub({
                     ) : (
                       <Lock className="h-3 w-3 text-amber-300" weight="bold" />
                     )}
-                    {gal.accessMode === 'public' ? 'Public' : `PIN ${gal.pinCode}`}
+                    {gal.accessMode === 'public' ? 'Public' : `PIN protected`}
                   </span>
                 </div>
                 <span className="absolute top-3 right-3 rounded-full bg-white/94 dark:bg-[#131519]/92 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase text-[#111214] dark:text-white">
@@ -253,7 +274,7 @@ export function GalleriesHub({
                   <div className="mt-3.5">
                     <div className="flex items-center justify-between text-[11.5px] font-medium">
                       <span className="text-[#555860] dark:text-zinc-400">
-                        Proofing ({pct}%)
+                        Shortlist ({pct}%)
                       </span>
                       <span className="font-mono font-semibold text-[#111214] dark:text-white tabular-nums">
                         {gal.selectedFrameIds.length} / {gal.selectionLimit}

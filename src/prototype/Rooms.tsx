@@ -1,3 +1,5 @@
+import { WorkspaceHeading } from "./WorkspaceHeading";
+import { History, Palette } from "lucide-react";
 import { Mark as StudioMark } from "./Identity";
 import { MoreMenu } from "./MoreMenu";
 import { EmptyState, NoResults } from "./EmptyState";
@@ -541,7 +543,7 @@ export function Automations({
           {tile(examples[w.id]?.[4] ?? 4)}
           <span className="text">
             <strong>{w.name}</strong>
-            <small>{w.channel}</small>
+            <small>{w.enabled ? "Enabled" : "Paused"} · {w.channel}</small>
           </span>
         </button>
         {searching ? (
@@ -551,7 +553,10 @@ export function Automations({
             role="switch"
             aria-label={"Toggle " + w.name}
             aria-checked={w.enabled}
-            onClick={() => toggle(w.id)}
+            onClick={() => {
+              session.pick(w.id);
+              toggle(w.id);
+            }}
           >
             <span />
           </button>
@@ -605,25 +610,21 @@ export function Automations({
       </header>
       <div className="sky" />
       <main>
-        <div className="home-hero hero">
-          <span>{rules.filter(r => r.enabled).length} of {rules.length} enabled · Preview only</span>
-          <h1>
-            Studio <em>workflows.</em>
-            <img className="mascot" src="/automations/wizard.png" alt="" />
-            <svg className="spark" aria-hidden="true" viewBox="0 0 30 30">
-              <path d="M20 18l-5-10m-1 15L4 20m21-4 2-9" />
-            </svg>
-          </h1>
-        </div>
+        <WorkspaceHeading
+          title={<>Studio <em>workflows.</em></>}
+          detail={<> {rules.filter(r => r.enabled).length} of {rules.length} enabled · Preview only</>}
+          art="/automations/wizard.png"
+          actions={[
+            ["Recent tests", History, () => setPanel("Recent tests")],
+            ["Color lab", Palette, () => lab(session.preferred || presets[1]?.id || presets[0].id)],
+          ]}
+        />
 
         <section id="workbench">
           <div id="library">
             <div className="line">
               <h2>
-                Workflows{" "}
-                <span id="total">
-                  {rules.filter((r) => r.enabled).length} active
-                </span>
+                Workflows <span id="total">{rules.length}</span>
               </h2>
               <button id="add" onClick={() => setPanel("New workflow")}>
                 {icon("plus")}New workflow
@@ -640,7 +641,7 @@ export function Automations({
                 <b className={rule.enabled ? "dot" : "dot paused"} />
                 {rule.enabled ? "Enabled" : "Paused"}
               </span>
-              <small>{rule.channel}</small>
+              <small>{rule.trigger} · {rule.channel}</small>
               <h3>{rule.name}</h3>
               <div>Preview only · Nothing is sent</div>
               <button
@@ -656,10 +657,10 @@ export function Automations({
           <h2><Label name="How it works"/></h2>
           <button onClick={edit}>{icon("pencil")}Edit workflow</button>
         </div>
-        <Rehearsal/>
         <section id="process">
           <Steps rule={rule} edit={edit} />
         </section>
+        <Rehearsal/>
         <div className="row">
           <h2>Color lab</h2>
           <button

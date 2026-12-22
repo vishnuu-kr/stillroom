@@ -124,11 +124,7 @@ export function Welcome({
 }) {
   const [step, setStep] = useState<"hello" | "pick" | "done">("hello");
   const frames = [shoot.frames[1], shoot.frames[0]];
-  const [selection, select] = useState(
-    frames[0].manualVerdict === "pick" && frames[1].manualVerdict !== "pick"
-      ? 0
-      : 1,
-  );
+  const [selection, select] = useState<number | null>(null);
   const letter = selection === 0 ? "A" : "B";
   const action = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -214,11 +210,11 @@ export function Welcome({
                     ))}
                   </div>
                   <p>Choose a portrait. Both originals stay in the shoot.</p>
-                  <button className="cta" onClick={() => setStep("done")}>
-                    Keep frame {letter}
+                  <button className="cta" disabled={selection === null} onClick={() => setStep("done")}>
+                    {selection === null ? "Select a frame" : "Keep frame " + letter}
                   </button>
                 </>
-              ) : (
+              ) : selection !== null && (
                 <>
                   <figure>
                     <img
@@ -231,7 +227,7 @@ export function Welcome({
                     Your first <em>keeper.</em>
                   </h1>
                   <p>
-                    You kept frame {letter}.
+                    Frame {letter} is your choice.
                     <br />
                     You can change your pick in review.
                   </p>
@@ -239,7 +235,7 @@ export function Welcome({
                     className="cta"
                     onClick={() => finish(frames[selection].id)}
                   >
-                    Go to shoots
+                    Save pick and go to shoots
                   </button>
                 </>
               )}

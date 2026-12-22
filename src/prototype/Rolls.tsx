@@ -1,8 +1,9 @@
+import { WorkspaceHeading } from "./WorkspaceHeading";
 import { Mark as StudioMark } from "./Identity";
 import { MoreMenu } from "./MoreMenu";
 import { EmptyState } from "./EmptyState";
 import {Label} from "./Pilot";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   computeShootTelemetry,
   contactFrames,
@@ -82,10 +83,6 @@ export function shootTitle(s: ShootProject) {
     .replace(" · Blink & Focus Check", "")
     .replace(/ Street Walk$| Archive Roll$/, "");
 }
-function pending(s: ShootProject) {
-  const t = computeShootTelemetry(s);
-  return t.review + t.unflagged;
-}
 function covers(s: ShootProject) {
   const frames = s.frames;
   if (frames[0]?.src.includes("/burst/") && frames.length >= 4)
@@ -111,6 +108,12 @@ const filters = [
   "Ready to export",
   "Exported",
 ] as const;
+const compactFilters = {
+  "All shoots": "All",
+  "Needs review": "Review",
+  "Ready to export": "Ready",
+  Exported: "Exported",
+};
 const labels = {
   pick: "Keeper",
   reject: "Culled",
@@ -153,23 +156,29 @@ export function Rolls({
   const [genre, setGenre] = useState(c.genre);
   const [strict, setStrict] = useState(c.strict);
   const input = useRef<HTMLInputElement>(null);
-  const list = shoots.filter((s) => {
-    if (
-      ![s.name, s.cameraSummary, s.genre]
-        .join(" ")
-        .toLowerCase()
-        .includes(term.trim().toLowerCase())
-    )
-      return false;
-    if (filter === "Needs review") return pending(s) > 0;
-    if (filter === "Exported") return s.status === "exported";
-    if (filter === "Ready to export")
-      return !pending(s) && s.status !== "exported";
-    return true;
-  });
+  const telemetry = useMemo(
+    () => new Map(shoots.map((s) => [s, computeShootTelemetry(s)])),
+    [shoots],
+  );
+  function pending(s: ShootProject) {
+    const stats = telemetry.get(s)!;
+    return stats.review + stats.unflagged;
+  }
+  const query = term.trim().toLowerCase();
+  const matches = shoots.filter((s) =>
+    [s.name, s.cameraSummary, s.genre].join(" ").toLowerCase().includes(query),
+  );
+  const groups = {
+    "All shoots": matches,
+    "Needs review": matches.filter((s) => pending(s) > 0),
+    "Ready to export": matches.filter((s) => !pending(s) && s.status !== "exported"),
+    Exported: matches.filter((s) => s.status === "exported"),
+  };
+  const list = groups[filter];
   const shoot = shoots.find((s) => pending(s)) || shoots[0];
-  const stats = computeShootTelemetry(shoot);
+  const stats = telemetry.get(shoot)!;
   const left = stats.review + stats.unflagged;
+  const progressWidth = ((stats.total - left) / Math.max(stats.total, 1)) * 100 + "%";
   const add = () => show("Import shoot");
   const close = () => setPanel("");
   const openSettings = () => {
@@ -233,19 +242,12 @@ export function Rolls({
       </header>
       <div className="sky" />
       <main>
-        <div className="hero">
-          <span>
-            {shoots.length} {shoots.length === 1 ? "shoot" : "shoots"} ·{" "}
-            {shoots.reduce((sum, s) => sum + s.frames.length, 0)} frames
-          </span>
-          <h1>
-            Find your <em>keepers.</em>
-            <img className="mascot" src="/culling/inspector.png" alt="" />
-            <svg className="spark" viewBox="0 0 30 30" aria-hidden="true">
-              <path d="M20 18l-5-10m-1 15L4 20m21-4 2-9" />
-            </svg>
-          </h1>
-        </div>
+        <WorkspaceHeading
+          title={<>Find your <em>keepers.</em></>}
+          detail={shoots.length + (shoots.length === 1 ? " shoot" : " shoots") + " · " +
+            shoots.reduce((sum, item) => sum + item.frames.length, 0) + " frames"}
+          art="/culling/inspector.png"
+        />
         <section className="resume-shoot">
           <button
             className="fan"
@@ -267,6 +269,10 @@ export function Rolls({
             <p>
               {stats.total} {stats.total === 1 ? "frame" : "frames"} · {stats.kept} {stats.kept === 1 ? "keeper" : "keepers"}
             </p>
+            <div className="compact-progress" role="progressbar" aria-label="Frames reviewed"
+              aria-valuenow={stats.total - left} aria-valuemax={stats.total}>
+              <i style={{ width: progressWidth }} />
+            </div>
           </div>
           <div className="progress">
             <small>
@@ -277,16 +283,7 @@ export function Rolls({
             </small>
             <div className="track" role="progressbar" aria-label="Frames reviewed"
               aria-valuenow={stats.total - left} aria-valuemax={stats.total}>
-              {shoot.frames.map((f) => {
-                const v = resolveEffectiveVerdict(f, shoot.strictness);
-                return (
-                  <i
-                    key={f.id}
-                    title={f.filename + " · " + labels[v]}
-                    className={codes[v]}
-                  />
-                );
-              })}
+              <i style={{ width: progressWidth }} />
             </div>
           </div>
           <button className="primary" onClick={() => review(shoot)}>
@@ -309,22 +306,25 @@ export function Rolls({
               aria-label="Search shoots"
             />
           </label>
-          <button
-            className="chip"
-            aria-label="Filter shoots"
-            aria-pressed={filter !== "All shoots"}
-            title={filter}
-            onClick={() => setPanel("Filter shoots")}
-          >
-            <Icon name="filter" />
-          </button>
           <button className="primary" onClick={add}>
             <Icon name="folder" /> New shoot
           </button>
         </div>
+        <div className="shoot-filters" role="group" aria-label="Filter shoots">
+          {filters.map((name) => (
+            <button key={name} aria-pressed={filter === name}
+              aria-label={name + ", " + groups[name].length}
+              onClick={() => setFilter(name)}>
+              <span>{name}</span>
+              <span className="compact">{compactFilters[name]}</span>
+              <b>{groups[name].length}</b>
+            </button>
+          ))}
+        </div>
+        <div className="sr-only" role="status">{list.length} matching shoots</div>
         <div className="shoot-list">
           {list.map((s) => {
-            const t = computeShootTelemetry(s),
+            const t = telemetry.get(s)!,
               count = t.review + t.unflagged;
             return (
               <button
@@ -362,11 +362,12 @@ export function Rolls({
             );
           })}
           {!list.length && (
-            <EmptyState kind="photos" title="No shoots match your filters."
+            <EmptyState kind="photos" title={query ? "No matching shoots" : "No shoots in “" + filter + "”"}
               hint="Clear the search and filters to see the whole library.">
               <button
                 className="white"
                 onClick={() => {
+                  input.current?.focus();
                   search("");
                   setFilter("All shoots");
                 }}
@@ -393,21 +394,6 @@ export function Rolls({
       </main>
       {panel && (
         <Panel title={panel} close={close}>
-          {panel === "Filter shoots" &&
-            filters.map((name) => (
-              <button
-                key={name}
-                className="choice"
-                aria-pressed={name === filter}
-                onClick={() => {
-                  setFilter(name);
-                  close();
-                }}
-              >
-                {name}
-                <Icon name={name === filter ? "check" : "next"} />
-              </button>
-            ))}
           {panel === "More" &&
             <MoreMenu go={go} />}
           {panel === "Notifications" && (
@@ -541,6 +527,12 @@ export function FrameReview({
     else setCompare(!compare);
   }
   const paired = compare && reference >= 0;
+  const [feedback, setFeedback] = useState("");
+  useEffect(() => {
+    if (!feedback) return;
+    const timer = window.setTimeout(() => setFeedback(""), 2200);
+    return () => window.clearTimeout(timer);
+  }, [feedback]);
   const strip = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const rail = strip.current;
@@ -548,8 +540,8 @@ export function FrameReview({
     const reveal = () => {
       const frame = rail.children[index]?.getBoundingClientRect();
       const bounds = rail.getBoundingClientRect();
-      if (frame && (frame.top < bounds.top || frame.bottom > bounds.bottom))
-        rail.scrollTop += frame.top - bounds.top + (frame.height - bounds.height) / 2;
+      if (frame && (frame.left < bounds.left || frame.right > bounds.right))
+        rail.scrollLeft += frame.left - bounds.left + (frame.width - bounds.width) / 2;
     };
     reveal();
     const observer = new ResizeObserver(reveal);
@@ -568,11 +560,14 @@ export function FrameReview({
       (f, i) => previous.frames[i]?.manualVerdict !== f.manualVerdict,
     );
     if (changed !== -1) move(changed);
+    setFeedback("Last change undone");
     close();
     undo();
   }
   function choose(v: AiVerdict) {
     if (verdicts[index] !== v) decide(current.id, v);
+    const result = v === "pick" ? "kept" : v === "reject" ? "culled" : "set aside";
+    setFeedback("Frame " + (index + 1) + " " + result);
     if (!autoAdvance) return;
     const next = waiting.findIndex((pending, i) => pending && i > index);
     const first = waiting.findIndex((pending, i) => pending && i !== index);
@@ -652,21 +647,28 @@ export function FrameReview({
           {shot(index)}
         </div>
         <footer>
+          <button aria-label="Previous frame" aria-keyshortcuts="ArrowLeft" onClick={() => move(index - 1)}>
+            <Icon name="back" />
+          </button>
           <p aria-live="polite">
-            Frame {index + 1} of {frames.length} · {stats.kept} kept · {left} left
+            <strong>Frame {index + 1} of {frames.length}</strong>
+            <span>{feedback || (stats.kept + " kept · " + (left ? left + " left" : "Review complete"))}</span>
           </p>
+          <button aria-label="Next frame" aria-keyshortcuts="ArrowRight" onClick={() => move(index + 1)}>
+            <Icon name="arrow" />
+          </button>
         </footer>
         <div className="controls">
-          <button disabled={!previous} onClick={revert} aria-label="Undo">
+          <button disabled={!previous} onClick={revert} aria-label="Undo" title="Undo last change" aria-keyshortcuts="Control+Z Meta+Z">
             <Icon name="undo" />
           </button>
-          <button onClick={() => choose("reject")}>
+          <button aria-keyshortcuts="X" aria-pressed={verdicts[index] === "reject"} onClick={() => choose("reject")}>
             <Icon name="close" /> Cull <kbd>X</kbd>
           </button>
-          <button onClick={() => choose("review")}>
+          <button aria-keyshortcuts="R" aria-pressed={verdicts[index] === "review"} onClick={() => choose("review")}>
             Review later <kbd>R</kbd>
           </button>
-          <button className="keep" onClick={() => choose("pick")}>
+          <button className="keep" aria-keyshortcuts="P" aria-pressed={verdicts[index] === "pick"} onClick={() => choose("pick")}>
             <Icon name="check" /> Keep <kbd>P</kbd>
           </button>
         </div>

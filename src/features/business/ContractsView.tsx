@@ -16,6 +16,7 @@ export function ContractsView({
   onSignContract,
 }: ContractsViewProps) {
   const [selectedId, setSelectedId] = useState(contracts[0]?.id ?? '');
+  const [pendingId, setPendingId] = useState("");
   const [hasStroke, setHasStroke] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const drawingRef = useRef(false);
@@ -41,6 +42,7 @@ export function ContractsView({
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
+    canvas.setPointerCapture(e.pointerId);
     drawingRef.current = true;
     const { x, y } = getCoords(e);
     ctx.beginPath();
@@ -73,6 +75,15 @@ export function ContractsView({
     setHasStroke(false);
   };
 
+  function chooseAgreement(id: string) {
+    if (id === active.id) return;
+    if (hasStroke) {
+      setPendingId(id);
+      return;
+    }
+    setSelectedId(id);
+  }
+
   const submitSignature = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -82,12 +93,26 @@ export function ContractsView({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <div className="lg:col-span-4 space-y-2.5">
+      {pendingId && <div className="discard-sketch lg:col-span-12" role="alert">
+        <strong>Discard the unsaved sketch for {active.clientName}?</strong>
+        <button className="tool-action" onClick={() => setPendingId("")}>Keep editing</button>
+        <button className="tool-link" onClick={() => {
+          clearPad();
+          setSelectedId(pendingId);
+          setPendingId("");
+        }}>Discard and switch</button>
+      </div>}
+      <label className="record-picker">Choose an agreement
+        <select value={active.id} onChange={e => chooseAgreement(e.target.value)}>
+          {contracts.map(c => <option key={c.id} value={c.id}>{c.clientName} · {c.eventDate} · {c.status}</option>)}
+        </select>
+      </label>
+      <div className="record-list lg:col-span-4 space-y-2.5">
         {contracts.map((c) => (
           <button
             key={c.id}
             type="button"
-            onClick={() => setSelectedId(c.id)}
+            aria-pressed={active.id === c.id} onClick={() => chooseAgreement(c.id)}
             className={`w-full text-left soft-card rounded-2xl p-4 transition-all ${
               c.id === active.id
                 ? 'ring-2 ring-[#111214] dark:ring-white'
@@ -115,7 +140,7 @@ export function ContractsView({
         ))}
       </div>
 
-      <div className="lg:col-span-8 soft-card rounded-[22px] p-6 space-y-5">
+      <div inert={!!pendingId} className="lg:col-span-8 soft-card rounded-[22px] p-6 space-y-5">
         <div className="flex items-start justify-between gap-3 border-b border-black/[0.06] dark:border-white/[0.08] pb-4">
           <div>
             <div className="flex items-center gap-2 text-[#0284C7] dark:text-sky-400">
@@ -168,21 +193,23 @@ export function ContractsView({
               </span>
               <button
                 type="button"
-                onClick={clearPad}
+                disabled={!hasStroke} onClick={clearPad}
                 className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#787C86] hover:text-[#111214]"
               >
                 <ArrowCounterClockwise className="h-3 w-3" />
                 Clear
               </button>
             </div>
-            <canvas
+            <p className="tool-hint">Local preview for {active.clientName}. Nothing is sent.</p>
+            <canvas key={active.id} aria-label="Sample signature pad"
               ref={canvasRef}
               width={560}
               height={140}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
-              onPointerLeave={handlePointerUp}
+              onPointerCancel={handlePointerUp}
+              onLostPointerCapture={handlePointerUp}
               className="w-full h-32 rounded-2xl border border-dashed border-black/20 dark:border-white/20 bg-white cursor-crosshair touch-none"
             />
             <button

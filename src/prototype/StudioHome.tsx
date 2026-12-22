@@ -1,7 +1,9 @@
+import { WorkspaceHeading } from "./WorkspaceHeading";
+import { FolderOpen, Images, Undo2 } from "lucide-react";
 import { Mark as StudioMark } from "./Identity";
 import { MoreMenu } from "./MoreMenu";
 import {Label} from "./Pilot";
-import {expired,dateOf} from "./jobModel";
+import {isUpcoming,sessionStart} from "./jobModel";
 import {TodayQueue} from "./JobHub";
 import { useRef, useState } from "react";
 import {
@@ -59,7 +61,7 @@ const art = {
       <circle fill="#ffcb65" cx="15" cy="8" r="2.3" />
     </>
   ),
-  "Send quote": (
+  "Quotes": (
     <>
       <path d="M3 5h18v15H3z" fill="#e0d2ff" />
       <path fill="#fff" d="M6 3h12v9l-6 4-6-4z" />
@@ -119,12 +121,8 @@ export function StudioHome({
   const dialog = useRef<HTMLDialogElement>(null);
   const [panel, setPanel] = useState<Panel>("Review frame");
   const [last, setLast] = useState<{ id: string; action: string }>();
-  const starts = (s: BookingSlot) => {
-    const [h,m] = s.timeLabel.slice(0,5).split(":").map(Number);
-    return dateOf(s).setHours(h,m);
-  };
   const now = Date.now();
-  const upcoming = slots.filter(s=>!expired(s)&&starts(s)+60000*s.durationMin>now).sort((a,b)=>starts(a)-starts(b));
+  const upcoming = slots.filter(s => isUpcoming(s, now)).sort((a,b) => sessionStart(a) - sessionStart(b));
   const stats = computeShootTelemetry(shoot);
   const remaining = stats.review + stats.unflagged;
   const index = shoot.frames.findIndex((f) => {
@@ -133,25 +131,23 @@ export function StudioHome({
   });
   const next = shoot.frames[index];
   const photo = cover || shoot.frames[0].src;
-  const recent = [
-    ...shoots.filter((s) => s.id !== shoot.id).slice(0, 2),
-    shoot,
-  ];
+  const recent = [shoot, ...shoots.filter((s) => s.id !== shoot.id).slice(0, 2)];
   const primary = next ? "Review frame" : "View selection";
   const calendar = () => go("Studio", "booking");
   const actions = {
     "New shoot": () => show("Import shoot"),
     "Create gallery": () => go("Delivery", "galleries"),
-    "Send quote": () => go("Business", "quotes"),
-    "Add booking": () => {
-      const slot = slots.find((s) => s.status === "available");
-      if (slot) schedule(slot.id);
-      else calendar();
-    },
+    "Quotes": () => go("Business", "quotes"),
+    "Add booking": () => go("Studio", "new-booking"),
   };
   function openPanel(name: Panel) {
     setPanel(name);
     if (!dialog.current?.open) dialog.current?.showModal();
+  }
+  function undoLast() {
+    undo();
+    setLast(undefined);
+    dialog.current?.close();
   }
   function resolve(verdict: "pick" | "reject") {
     setLast({ id: next.id, action: verdict === "pick" ? "Kept" : "Culled" });
@@ -210,16 +206,15 @@ export function StudioHome({
       </header>
       <div className="sky" />
       <main>
-        <div className="home-hero">
-          <span>{date}</span>
-          <h1>
-            <span>{brand || "Your studio"},</span> <em>today.</em>
-            <img className="mascot" src="/home/film.png" alt="" />
-            <svg aria-hidden="true" className="spark" viewBox="0 0 30 30">
-              <path d="M20 18l-5-10m-1 15L4 20m21-4 2-9" />
-            </svg>
-          </h1>
-        </div>
+        <WorkspaceHeading
+          title={<><span>{brand || "Your studio"},</span> <em>today.</em></>}
+          detail={date}
+          art="/home/film.png"
+          actions={[
+            ["All shoots", Images, () => go("Culling")],
+            ["Open project", FolderOpen, () => project(shoot)],
+          ]}
+        />
         <div className="home-grid">
           <article>
             <button
@@ -244,13 +239,20 @@ export function StudioHome({
               </span>
               <h2>{title(shoot)}</h2>
               <p>
-                {stats.total} frames · {stats.kept}{" "}
+                {stats.total - remaining} of {stats.total} reviewed · {stats.kept}{" "}
                 {stats.kept === 1 ? "keeper" : "keepers"}
               </p>
+              <progress aria-label="Frames reviewed" max={stats.total} value={stats.total - remaining} />
               <button className="primary" onClick={() => openPanel(primary)}>
                 {primary}
                 <Icon name="arrow" />
               </button>
+              {last && lastIndex >= 0 && (
+                <div className="home-result" role="status">
+                  <span>{last.action} frame {lastIndex + 1}</span>
+                  <button onClick={undoLast}><Undo2 size={15} /> Undo</button>
+                </div>
+              )}
             </div>
           </article>
           <aside>
@@ -309,7 +311,7 @@ export function StudioHome({
         </div>
         <div className="photos">
           {recent.map((item) => {
-            const kept = computeShootTelemetry(item).kept;
+            const { kept, review, unflagged } = computeShootTelemetry(item);
             return (
               <button
                 key={item.id}
@@ -328,7 +330,7 @@ export function StudioHome({
                 </span>
                 <b>{title(item)}</b>
                 <small>
-                  {kept} {kept === 1 ? "keeper" : "keepers"}
+                  {kept} {kept === 1 ? "keeper" : "keepers"} · {review + unflagged ? (review + unflagged) + " to review" : "Review complete"}
                 </small>
               </button>
             );
@@ -357,9 +359,9 @@ export function StudioHome({
               {remaining ? remaining + " to review" : "Review complete"}
               <Icon name="next" />
             </button>
-            {slots[0] && (
-              <button className="slot" onClick={() => schedule(slots[0].id)}>
-                {slots[0].dateLabel} · {slots[0].clientName || slots[0].title}
+            {upcoming[0] && (
+              <button className="slot" onClick={() => schedule(upcoming[0].id)}>
+                {upcoming[0].dateLabel} · {upcoming[0].clientName || upcoming[0].title}
                 <Icon name="next" />
               </button>
             )}
@@ -395,11 +397,7 @@ export function StudioHome({
         {last && lastIndex >= 0 && (
           <button
             className="slot"
-            onClick={() => {
-              undo();
-              setLast(undefined);
-              dialog.current?.close();
-            }}
+            onClick={undoLast}
           >
             Frame {lastIndex + 1} · {last.action} · Undo review
           </button>

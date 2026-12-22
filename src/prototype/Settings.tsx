@@ -1,3 +1,5 @@
+import { WorkspaceHeading } from "./WorkspaceHeading";
+import { Languages, HardDrive } from "lucide-react";
 import { Mark as StudioMark } from "./Identity";
 import { MoreMenu } from "./MoreMenu";
 import { EmptyState, NoResults } from "./EmptyState";
@@ -175,6 +177,7 @@ export function Settings({
   const entries = [
     "Personalization",
     ...items.map((item) => item[0]),
+    "Workspace language", "Local storage", "Job backup",
     ...(pro ? [] : ["StillRoom Pro", "Activate license"]),
   ];
   const matches = entries.filter((name) =>
@@ -182,6 +185,19 @@ export function Settings({
   );
   function jump(name: string) {
     close();
+    const section = new Map([
+      ["Workspace language", "workspace-language"],
+      ["Local storage", "workspace-storage"],
+      ["Job backup", "workspace-backup"],
+    ]).get(name);
+    if (section) {
+      requestAnimationFrame(() => {
+        const target = document.getElementById(section);
+        target?.focus({ preventScroll: true });
+        target?.scrollIntoView({ block: "start" });
+      });
+      return;
+    }
     if (name === "Personalization") return edit();
     if (name === "StillRoom Pro") return upgrade();
     if (name === "Activate license") return show(name);
@@ -233,16 +249,15 @@ export function Settings({
       </header>
       <div className="sky" />
       <main>
-        <div className="home-hero hero">
-          <span><Label name="Settings"/></span>
-          <h1>
-            Your <em>studio.</em>
-            <img className="mascot" src="/home/film.png" alt="" />
-            <svg className="spark" viewBox="0 0 30 30">
-              <path d="M20 18l-5-10m-1 15L4 20m21-4 2-9" />
-            </svg>
-          </h1>
-        </div>
+        <WorkspaceHeading
+          title={<>Your <em>studio.</em></>}
+          detail={"Settings"}
+          art="/home/film.png"
+          actions={[
+            ["Language", Languages, () => jump("Workspace language")],
+            ["Backup", HardDrive, () => jump("Job backup")],
+          ]}
+        />
         <section className="board">
           <div className="profile-photo">
             <div className="mark">{initials}</div>
@@ -279,6 +294,9 @@ export function Settings({
             ))}
           </div>
         </section>
+        <Language />
+        <SaveStatus />
+        <JobBackup />
         <section className="plan">
           <div className="ticket">PRO</div>
           <div>
@@ -290,7 +308,7 @@ export function Settings({
           {!pro && (
             <>
               <button className="cta" onClick={upgrade}>
-                Upgrade to Pro · $49 once {icon("arrow")}
+                Preview Pro · $49 once {icon("arrow")}
               </button>
               <button className="link" onClick={() => show("Activate license")}>
                 Activate license
@@ -298,7 +316,7 @@ export function Settings({
             </>
           )}
         </section>
-        <Language/><SaveStatus/><JobBackup/>
+
       </main>
       <dialog ref={dialog} aria-label={panel} onCancel={close}>
         <div className="head">

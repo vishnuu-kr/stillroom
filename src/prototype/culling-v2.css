@@ -49,7 +49,7 @@
   .sky {
     position: absolute;
     inset: 0 0 auto;
-    height: clamp(445px, 36vw, 590px);
+    height: 395px;
     background:
       linear-gradient(#06325b30, transparent 52%, #f7f7f300 67%, #f7f7f3 99%),
       url(/home/meadow.png) center top/100% 100% #478acc;
@@ -139,7 +139,7 @@
     color: white;
     display: grid;
     place-content: center;
-    height: 208px;
+    height: 154px;
     padding-bottom: 24px;
     text-shadow: 0 2px 14px #12355435;
   }
@@ -191,14 +191,11 @@
   nav button:last-child {
     display: none;
   }
-  .hero {
-    height: 196px;
-  }
   .hero h1 {
     letter-spacing: -0.058em;
   }
   .mascot {
-    bottom: -0.95em;
+    bottom: -0.67em;
     right: -1.92em;
     width: 1.68em;
     z-index: 2;
@@ -207,7 +204,7 @@
     border-radius: 27px;
     background:
       radial-gradient(ellipse at left, #ffeed6, transparent 51%), #fffefa;
-    padding: 25px 32px;
+    padding: 17px 32px;
     display: flex;
     align-items: center;
     gap: 28px;
@@ -292,26 +289,22 @@
     height: 52px;
     padding: 0 25px;
   }
+  .info .compact-progress { display: none; }
   .progress {
     margin-left: auto;
     width: 20%;
   }
   .track {
-    display: flex;
-    gap: 3px;
-    height: 9px;
-    margin: 9px 0 0;
+    height: 7px;
+    border-radius: 6px;
+    background: #dbe0df;
+    margin-top: 9px;
   }
   .track i {
-    flex: auto;
-    border-radius: 4px;
-    background: #dbe0df;
-  }
-  .track .K {
-    background: #54a58a;
-  }
-  .track .R {
-    background: #ffae47;
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #278566;
   }
   .progress small {
     font-size: 13px;
@@ -324,7 +317,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    margin: 36px 0 17px;
+    margin: 24px 0 12px;
   }
   .bar h2 {
     margin-right: auto;
@@ -358,6 +351,40 @@
   .bar .chip {
     padding: 0;
     width: 43px;
+  }
+  .shoot-filters {
+    display: flex;
+    gap: 24px;
+    border-bottom: 1px solid var(--line);
+    margin: -6px 0 18px;
+    button {
+      height: 44px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transform: none;
+    }
+    b {
+      font-size: .9em;
+      font-variant-numeric: tabular-nums;
+      background: color-mix(in srgb, currentColor 10%, transparent);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    button:hover, button[aria-pressed=true] { color: inherit; }
+    button[aria-pressed=true] { border-color: currentColor; }
+    .compact { display: none; }
+    @media (max-width: 620px) {
+      gap: 0;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      button { font-size: clamp(11px, 3.25vw, 14px); gap: 4px; }
+      span:first-child { display: none; }
+      .compact { display: inline; }
+      b { padding: 2px 4px; }
+    }
   }
   .shoot-list {
     display: grid;
@@ -529,12 +556,12 @@
   .review-room {
     background: #141416;
     color: #fff;
-    min-height: 100svh;
     padding: 18px 3vw;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 18px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(240px, 1fr) auto auto auto;
+    min-height: 100dvh;
+    gap: 12px;
   }
   .review-room .head {
     margin: 0;
@@ -571,7 +598,8 @@
     position: relative;
     min-width: 0;
     flex: 1;
-    max-width: 74vh;
+    max-width: 94svh;
+    min-height: 0;
     overflow: hidden;
     border-radius: 18px;
     background: #1f1f21;
@@ -581,9 +609,8 @@
   }
   .shot img {
     width: 100%;
-    height: calc(100svh - 281px);
-    min-height: 280px;
-    max-height: 78vw;
+    height: 100%;
+    position: absolute;
     object-fit: contain;
     cursor: zoom-in;
   }
@@ -616,9 +643,14 @@
   }
   .strip {
     gap: 7px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    justify-content: safe center;
+    scrollbar-width: thin;
+    scrollbar-color: #68686e transparent;
+    padding-block: 3px;
   }
   .strip button {
+    flex: none;
     position: relative;
     border-radius: 9px;
     border: 2px solid transparent;
@@ -650,6 +682,33 @@
   }
   .strip .R {
     background: #d97b1b;
+  }
+  .review-room footer button {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #29292c;
+  }
+  .review-room footer p {
+    display: grid;
+    gap: 2px;
+    min-width: 144px;
+    color: #c3c3ca;
+    strong { font-size: 14px; color: white; }
+  }
+  .review-room .pair { min-height: 0; }
+  .review-room .controls button[aria-pressed=true] {
+    background: #554329;
+    color: #ffe1ad;
+  }
+  .review-room .controls button[aria-keyshortcuts=X][aria-pressed=true] {
+    background: #5c3236;
+    color: #ffdadc;
+  }
+  .review-room .controls .keep[aria-pressed=true] {
+    color: #10291d;
+    background: #b6f2d6;
+    box-shadow: none;
   }
   .review-room footer {
     display: flex;
@@ -724,6 +783,15 @@
     .hero {
       height: 175px;
     }
+    .info .compact-progress {
+      display: block;
+      background: #dbe0df;
+      height: 5px;
+      margin-top: 9px;
+      border-radius: 5px;
+      overflow: hidden;
+      i { display: block; height: 100%; background: #278566; }
+    }
     .progress {
       display: none;
     }
@@ -781,7 +849,7 @@
     }
     .sky {
     background-color: #478acc;
-      height: 340px;
+      height: 318px;
       background-size:
         100% 100%,
         125% 100%;
@@ -790,8 +858,8 @@
       width: 27px;
     }
     .tools button {
-      width: 33px;
-      height: 33px;
+      width: 40px;
+      height: 40px;
     }
     nav {
       width: 95%;
@@ -884,8 +952,8 @@
     }
     .review-room {
       padding: 14px;
-      gap: 16px;
-      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: max(14px, env(safe-area-inset-bottom));
     }
     .pair {
       gap: 5px;
@@ -894,9 +962,7 @@
       border-radius: 9px;
     }
     .shot img {
-      height: 42svh;
-      min-height: 0;
-      object-fit: cover;
+      object-fit: contain;
     }
     .shot .badge {
       font-size: 10px;
@@ -928,8 +994,8 @@
       font-size: 12px;
     }
     .strip img {
-      width: clamp(35px, 10vw, 52px);
-      height: 47px;
+      width: 47px;
+      height: 52px;
     }
     .strip {
       gap: 4px;
@@ -988,10 +1054,10 @@
       margin: 19px 0 12px;
     }
     .hero {
-      height: 140px;
+      height: 118px;
     }
     .mascot {
-      width: 17.5vw;
+      width: 15vw;
     }
     .links {
       gap: 15px;
@@ -1186,7 +1252,16 @@
   .shot:last-child .frame-role { color: #17191d; background: #fffdf9; }
   @media (max-width: 520px) {
     .frame-role { top: 6px; left: 5px; padding: 5px 8px; font-size: 12px; }
-    .controls button { padding-inline: 8px; }
+    .controls { display: grid; grid-template-columns: 44px 1fr 1.4fr 1fr; gap: 8px; }
+    .controls button, .controls .keep { padding-inline: 0; gap: 4px; }
+    .review-room footer { gap: 12px; }
+    .pair:not(.single) { flex-direction: column; }
+    .pair:not(.single) .shot { width: 100%; }
+    .review-room .head button { min-height: 44px; }
+    .review-room .head .project-menu { min-height: 44px; }
+
+    .bar button, .bar label { height: 44px; }
+
   }
 }
 .os .cull-v2 .review-room .project-menu span {

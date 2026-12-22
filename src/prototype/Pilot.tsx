@@ -34,6 +34,7 @@ const dictionary: Record<string, [string, string]> = {
   "Next steps": ["अगले कदम", "അടുത്ത ഘട്ടങ്ങൾ"],
   "New shoot": ["नया शूट", "പുതിയ ഷൂട്ട്"],
   "Create gallery": ["गैलरी बनाएँ", "ഗാലറി സൃഷ്ടിക്കുക"],
+  "Quotes": ["कोटेशन", "ക്വോട്ടുകൾ"],
   "Send quote": ["कोटेशन भेजें", "ക്വോട്ട് അയയ്ക്കുക"],
   "Add booking": ["बुकिंग जोड़ें", "ബുക്കിംഗ് ചേർക്കുക"],
   "Delivery kit": ["डिलीवरी किट", "ഡെലിവറി കിറ്റ്"],
@@ -53,10 +54,10 @@ function translate(label: string, code: Ops["locale"]) {
     ? dictionary[label]?.[code === "hi" ? 0 : 1] || label
     : label;
 }
-export function Label({ name }: { name: string }) {
+export function Label({ name, plain = false }: { name: string; plain?: boolean }) {
   const { ops } = useJobs();
   const full = translate(name, ops.locale);
-  if (!ops.locale || ops.locale === "en") return <>{name}</>;
+  if (plain || !ops.locale || ops.locale === "en") return <>{full}</>;
   const small =
     ops.locale === "ml"
       ? (
@@ -85,7 +86,7 @@ export function Language() {
   const { ops, setOps } = useJobs(),
     lang = ops.locale || "en";
   return (
-    <section className="job-backup">
+    <section className="job-backup" id="workspace-language" tabIndex={-1}>
       <h2>Workspace language</h2>
       <p>
         Preview translated navigation and key actions. Other copy remains in

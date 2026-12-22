@@ -67,7 +67,7 @@ import type {
   ViewerMode,
   VerdictFilter,
 } from "@/types/culling";
-import { PreviewContext } from "./preview";
+import { PreviewContext, ToolPreview } from "./preview";
 import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/newsreader/wght-italic.css";
 import "@fontsource-variable/jetbrains-mono";
@@ -87,6 +87,9 @@ import { Settings } from "./Settings";
 import "./workspace-theme.css";
 import "./refinements.css";
 import "./details.css";
+import "./workspace-layout.css";
+import "./secondary-tools.css";
+import "./studio-finish.css";
 import { acknowledgeTool } from "./toolFeedback";
 
 const tools = [
@@ -101,6 +104,7 @@ const tools = [
   ["Invitations", "Studio", "invitations"],
   ["Portfolio website", "Studio", "portfolio"],
   ["Bookings", "Studio", "booking"],
+  ["Add booking", "Studio", "new-booking"],
   ["Shot list & gear", "Studio", "shotlist"],
   ["Lead pipeline", "Business", "pipeline"],
   ["Quotes & invoices", "Business", "quotes"],
@@ -301,7 +305,7 @@ function App() {
     [edited, editors] = useWorkspaceState<string[]>("edited", []);
   const [clientBooks, chooseBook] = useWorkspaceState<Record<string, boolean>>("clientBooks", {});
   const [fonts, font] = useWorkspaceState<Record<string, string>>("fonts", {});
-  const [visited, remember] = useWorkspaceState<string[]>("visited", []);
+  const [visited, remember] = useState<string[]>([]);
   const [covers, cover] = useWorkspaceState<Record<string, string>>("covers", {}),
     [albums, book] = useWorkspaceState<Record<string, DigitalAlbum>>("albums", {}),
     [portals, portal] = useWorkspaceState<Record<string, ClientGallery>>("portals", {}),
@@ -475,6 +479,11 @@ function App() {
     tell("");
     enter("");
     if (section === "Edit") editors((ids) => [...new Set([...ids, current])]);
+    if (section === "Studio" && sub === "new-booking") {
+      calendar.select({ id: "", date: new Date().setHours(0, 0, 0, 0) });
+      calendar.setCreating(true);
+      sub = "booking";
+    }
     const toolTab =
       sub ||
       ({ Delivery: "galleries", Business: "pipeline", Studio: "booking" }[
@@ -1025,6 +1034,7 @@ function App() {
                   const visible = page === section && tab === toolTab;
                   return (
                     <Activity key={tool} mode={visible ? "visible" : "hidden"}>
+                      <ToolPreview tab={toolTab}>
                       <div className="os-view" data-tool={toolTab}>
                         {section === "Delivery" ? (
                           <DeliveryPillarView
@@ -1120,6 +1130,7 @@ function App() {
                           />
                         ) : null}
                       </div>
+                      </ToolPreview>
                     </Activity>
                   );
                 })}
@@ -1157,10 +1168,7 @@ function App() {
                     : close()
               }
             >
-              <div className="os-overline">
-                {modal === "Pro" ? "Lifetime license · Mac + Windows" : "StillRoom · Studio OS"}
-              </div>
-
+              {modal === "Pro" && <p className="os-overline">Lifetime license · Mac + Windows</p>}
               <h2>
                 {modal === "Pro"
                   ? "StillRoom Pro"
@@ -1184,7 +1192,7 @@ function App() {
                     <RecordSearch term={term}/>{matching.map(([label, section, sub]) => (
                       <button key={label} onClick={() => go(section, sub)}>
                         <StudioIcon
-                          name={section === "Today" ? "Home" : sub || section}
+                          name={section === "Today" ? "Home" : sub === "new-booking" ? "booking" : sub || section}
                         />
                         {label}
                         <small>

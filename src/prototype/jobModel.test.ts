@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { Quotation } from "@/types/studio";
 import {
+  isUpcoming,
   installments,
   expired,
   finish,
@@ -175,4 +176,13 @@ test("crew identifiers ignore case and space and adjacent calls are allowed",()=
 test("equipment records reject ambiguous labels on restore",()=>{
  const camera={id:"g1",label:"R5 A",type:"Body",serial:"123",owner:"Studio",condition:"Good",available:true};
  assert.equal(opsSchema.safeParse({...emptyOps,gear:[camera,{...camera,id:"g2",label:"r5 a"}]}).success,false);
+});
+
+test("upcoming sessions include ongoing overnight shoots and exclude expired holds", () => {
+  const midnight = +new Date(2027, 2, 1);
+  assert.equal(isUpcoming(slot, midnight), true);
+  assert.equal(isUpcoming(slot, +new Date(2027, 2, 1, 1, 30)), false);
+  assert.equal(isUpcoming({
+    ...slot, status: "reserved", expires: new Date(midnight).toISOString(),
+  }, midnight), false);
 });

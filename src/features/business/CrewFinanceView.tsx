@@ -1,4 +1,5 @@
-import { Shield, Users } from '@phosphor-icons/react';
+import { useState } from "react";
+import { Check, Shield, Users } from '@phosphor-icons/react';
 import { computeQuotationTotals, formatInr } from '@/lib/studioMath';
 import type { CrmLead, Quotation, StaffMember, StaffPermission } from '@/types/studio';
 
@@ -16,6 +17,7 @@ export function CrewFinanceView({
   quotations,
   onTogglePermission,
 }: CrewFinanceViewProps) {
+  const [last, setLast] = useState<{ member: StaffMember; perm: StaffPermission }>();
   const totalQuoted = quotations.reduce((s, q) => s + computeQuotationTotals(q).grandTotal, 0);
 
   return (
@@ -23,15 +25,15 @@ export function CrewFinanceView({
       {/* Monthly Booking Target */}
       <div className="soft-card rounded-[22px] p-5">
         <div className="flex items-center justify-between text-[13px] font-semibold mb-2.5">
-          <span>December Booking Target (₹5,00,000)</span>
+          <span>{formatInr(totalQuoted)} quoted · Sample target ₹5,00,000</span>
           <span className="font-mono text-emerald-700 dark:text-emerald-400">
-            {Math.min(100, Math.round((totalQuoted / 500000) * 100))}% reached
+            {Math.min(100, Math.floor((totalQuoted / 500000) * 100))}% reached
           </span>
         </div>
         <div className="h-2 w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
           <div
             className="h-full rounded-full bg-[#111214] dark:bg-emerald-400 transition-all"
-            style={{ width: `${Math.min(100, Math.round((totalQuoted / 500000) * 100))}%` }}
+            style={{ width: `${Math.min(100, Math.floor((totalQuoted / 500000) * 100))}%` }}
           />
         </div>
       </div>
@@ -39,9 +41,9 @@ export function CrewFinanceView({
       {/* Estimated Net Studio Margin */}
       <div className="soft-card rounded-[22px] p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
-          <span className="text-[14px] font-bold">Estimated Net Studio Margin (Active Quotes)</span>
+          <span className="text-[14px] font-bold">Sample cost breakdown · All quotes</span>
           <span className="font-mono text-[12px] font-semibold text-emerald-700 dark:text-emerald-400">
-            ~72% Net Margin
+            Assumed margin 72%
           </span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-[12.5px]">
@@ -73,6 +75,14 @@ export function CrewFinanceView({
           Studio Team &amp; Permissions
         </div>
 
+        <p className="tool-hint">Preview access by team member. Checked areas are enabled.</p>
+        {last && <div className="tool-feedback" role="status">
+          {last.member.name} · {last.perm} {last.member.permissions.includes(last.perm) ? "disabled" : "enabled"}
+          <button className="tool-link" onClick={() => {
+            onTogglePermission(last.member.id, last.perm);
+            setLast(undefined);
+          }}>Undo</button>
+        </div>}
         <div className="space-y-3">
           {staff.map((member) => (
             <div
@@ -98,14 +108,18 @@ export function CrewFinanceView({
                     <button
                       key={perm}
                       type="button"
-                      onClick={() => onTogglePermission(member.id, perm)}
+                      aria-label={member.name + " " + perm} aria-pressed={enabled}
+                      onClick={() => {
+                        setLast({member, perm});
+                        onTogglePermission(member.id, perm);
+                      }}
                       className={`inline-flex h-7.5 items-center gap-1 rounded-full px-3 text-[11px] font-semibold capitalize border transition-colors ${
                         enabled
                           ? 'bg-[#111214] text-white border-transparent dark:bg-[#F5F5F4] dark:text-[#111214]'
                           : 'bg-white/60 dark:bg-transparent border-black/[0.1] dark:border-white/[0.12] text-[#787C86] dark:text-zinc-400'
                       }`}
                     >
-                      <Shield className="h-3 w-3" />
+                      {enabled ? <Check size={15} weight="bold" /> : <Shield size={15} />}
                       {perm}
                     </button>
                   );

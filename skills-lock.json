@@ -1,0 +1,13 @@
+{
+  "skills": {
+    "extract-taste": {
+      "commit": "62ac2c76e189f040b8088e45be3ff4508b04f1b1",
+      "computedHash": "112fe9b99c1552109820c6d614cf35a8c32c03f40bf0d57beb26a438bf0322b7",
+      "installMode": "copy",
+      "skillPath": "skills/extract-taste/SKILL.md",
+      "source": "ibelick/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
