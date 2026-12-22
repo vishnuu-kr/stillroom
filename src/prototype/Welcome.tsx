@@ -24,59 +24,6 @@ import {
 import type { AiVerdict, ShootProject } from "@/types/culling";
 import { SAMPLE_SHOOTS } from "@/data/sampleShoots";
 
-function Prints() {
-  const [front, raise] = useState(1);
-  return (
-    <div
-      className="prints"
-      onPointerMove={(e) => {
-        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        const b = e.currentTarget.getBoundingClientRect();
-        e.currentTarget.style.setProperty(
-          "--move",
-          ((e.clientX - b.left) / b.width - 0.5) * 14 + "px",
-        );
-      }}
-      onPointerLeave={(e) => e.currentTarget.style.setProperty("--move", "0px")}
-    >
-      <div className="print-art">
-        <div className="folio" />
-        <div className="contact-mini">
-          {SAMPLE_SHOOTS[0].frames.slice(0, 4).map((frame) => (
-            <img key={frame.id} src={frame.thumbSrc} alt="" />
-          ))}
-        </div>
-        {[1, 0, 3].map((n, i) => (
-          <button
-            key={i}
-            aria-label={SAMPLE_SHOOTS[0].frames[n].title}
-            aria-pressed={i === front}
-            onClick={() => raise(i)}
-            className={"paper p" + i}
-          >
-            <img src={SAMPLE_SHOOTS[0].frames[n].src} alt="" />
-          </button>
-        ))}
-        <div className="pencil">
-          <svg
-            viewBox="0 0 500 260"
-            fill="none"
-            strokeLinecap="round"
-            strokeWidth="3.5"
-          >
-            <path stroke="#4481bd" d="M55 72l-17-9m27-3-8-16m-7 43-15 1" />
-            <path
-              stroke="#e99e26"
-              strokeLinejoin="round"
-              fill="#ffbf51"
-              d="M406 20q1 17 15 19-14 2-15 18-3-15-16-18 13-3 16-19ZM440 57v14m-7-7h14"
-            />
-          </svg>
-        </div>
-      </div>
-    </div>
-  );
-}
 const options = ["Daylight", "Paper", "Darkroom"];
 export function Pickers({
   value,
@@ -167,43 +114,138 @@ export function Branding({
   );
 }
 export function Welcome({
+  shoot,
   exit,
-  start,
+  finish,
 }: {
+  shoot: ShootProject;
   exit: () => void;
-  start: () => void;
+  finish: (frameId: string) => void;
 }) {
+  const [step, setStep] = useState<"hello" | "pick" | "done">("hello");
+  const frames = [shoot.frames[1], shoot.frames[0]];
+  const [selection, select] = useState(
+    frames[0].manualVerdict === "pick" && frames[1].manualVerdict !== "pick"
+      ? 0
+      : 1,
+  );
+  const letter = selection === 0 ? "A" : "B";
   const action = useRef<HTMLButtonElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+
   useEffect(() => {
-    action.current?.focus({ preventScroll: true });
-  }, []);
+    const target = step === "hello" ? action.current : heading.current;
+    target?.focus({ preventScroll: true });
+  }, [step]);
+
   return (
     <div
-      className="welcome w0"
+      className="portrait-tour"
       onKeyDown={(event) => {
         if (event.key === "Escape") exit();
       }}
     >
-      <header>
-        <div>
-          <Mark />
-          StillRoom
-        </div>
-        <button onClick={exit}>
-          <ArrowLeft size={16} />
-          Back to shoots
-        </button>
-      </header>
-      <main className="intro">
-        <Prints />
-        <span className="tour-progress">Tour · 1 of 2</span>
-        <h1>
-          Which frame would <em>you keep?</em>
-        </h1>
-        <p>Compare two portraits and try changing a suggested pick.</p>
-        <button ref={action} className="next" onClick={start}>
-          Try a sample shoot <ArrowRight size={18} />
-        </button>
+      <main className="tour-panel">
+        <section key={step} className={step} aria-labelledby="tour-heading">
+          {step === "hello" ? (
+            <>
+              <header>
+                <b className="tour-brand"><Mark size={26} />StillRoom</b>
+                <button className="skip" onClick={exit}>
+                  Skip
+                </button>
+              </header>
+              <div className="friend" aria-hidden="true" />
+              <h1 id="tour-heading">
+                Find the frame
+                <br />
+                that <em>feels right.</em>
+              </h1>
+              <p>
+                Choose a favorite from two portraits
+                <br />
+                in a sample shoot.
+              </p>
+              <button
+                ref={action}
+                className="cta"
+                onClick={() => setStep("pick")}
+              >
+                Compare portraits
+              </button>
+            </>
+          ) : (
+            <>
+              <header>
+                <button
+                  className="back"
+                  aria-label="Back"
+                  onClick={() => setStep(step === "pick" ? "hello" : "pick")}
+                >
+                  ‹
+                </button>
+                <span className="progress">{step === "pick" ? 1 : 2} of 2</span>
+              </header>
+              {step === "pick" ? (
+                <>
+                  <h1 id="tour-heading" ref={heading} tabIndex={-1}>
+                    Which frame
+                    <br />
+                    would <em>you keep?</em>
+                  </h1>
+                  <div className="pair">
+                    {frames.map((frame, index) => (
+                      <button
+                        key={frame.id}
+                        className="frame"
+                        aria-pressed={selection === index}
+                        onClick={() => select(index)}
+                      >
+                        <img
+                          src={frame.src}
+                          alt={
+                            index === 0
+                              ? "Portrait with eyes closed"
+                              : "Portrait with eyes open"
+                          }
+                        />
+                        <span>Frame {index === 0 ? "A" : "B"}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <p>Choose a portrait. Both originals stay in the shoot.</p>
+                  <button className="cta" onClick={() => setStep("done")}>
+                    Keep frame {letter}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <figure>
+                    <img
+                      src={frames[selection].src}
+                      alt={`Selected frame ${letter}`}
+                    />
+                    <div className="friend" aria-hidden="true" />
+                  </figure>
+                  <h1 id="tour-heading" ref={heading} tabIndex={-1}>
+                    Your first <em>keeper.</em>
+                  </h1>
+                  <p>
+                    You kept frame {letter}.
+                    <br />
+                    You can change your pick in review.
+                  </p>
+                  <button
+                    className="cta"
+                    onClick={() => finish(frames[selection].id)}
+                  >
+                    Go to shoots
+                  </button>
+                </>
+              )}
+            </>
+          )}
+        </section>
       </main>
     </div>
   );
@@ -213,13 +255,12 @@ export type SampleDestination = "review" | "Delivery" | "Project";
 
 const decisions = [
   { value: "pick", label: "Keep", key: "P", icon: Check },
-  { value: "review", label: "Review", key: "R", icon: CircleDashed },
+  { value: "review", label: "Review later", key: "R", icon: CircleDashed },
   { value: "reject", label: "Cull", key: "X", icon: X },
 ] as const;
 
 export function SampleReview({
   shoot,
-  guided,
   index,
   select,
   decide,
@@ -230,7 +271,6 @@ export function SampleReview({
   proceed,
 }: {
   shoot: ShootProject;
-  guided: boolean;
   index: number;
   select: (index: number) => void;
   decide: (value: AiVerdict) => void;
@@ -313,7 +353,7 @@ export function SampleReview({
       </header>
       <div className="sample-work">
         <div className="sample-title">
-          <span>Sample shoot{guided && " · Tour 2 of 2"}</span>
+          <span>Sample shoot</span>
           <h1 ref={heading} tabIndex={-1}>
             {shoot.name}
           </h1>

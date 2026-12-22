@@ -1,3 +1,4 @@
+import { EmptyState } from "@/prototype/EmptyState";
 import { useState } from "react";
 import { usePreview } from "@/prototype/preview";
 import { CalendarHeart, MapPin, QrCode, Users } from "@phosphor-icons/react";
@@ -17,7 +18,7 @@ export function InvitationsView({
   const preview = usePreview(),
     [type, font] = useState("Editorial");
   const invite = invitations[0];
-  if (!invite) return null;
+  if (!invite) return <EmptyState title="No invitations yet" hint="Choose a session in the calendar to preview its invitation." />;
 
   const cardTheme =
     invite.template === "heritage"

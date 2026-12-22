@@ -1,3 +1,5 @@
+import { EmptyState } from "./EmptyState";
+import { useWorkspaceState } from "./workspace";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -13,11 +15,11 @@ import type { StaffMember } from "@/types/studio";
 
 export function EventBooth() {
   const preview = usePreview()!;
-  const [title, setTitle] = useState(preview.project);
+  const [title, setTitle] = useWorkspaceState(preview.project+".booth.title", preview.project);
   const [stage, setStage] = useState(0),
-    [cover, setCover] = useState(0),
-    [hearts, like] = useState<number[]>([]);
-  const [wishes, setWishes] = useState([
+    [cover, setCover] = useWorkspaceState(preview.project+".booth.cover", 0),
+    [hearts, like] = useWorkspaceState<number[]>(preview.project+".booth.hearts", []);
+  const [wishes, setWishes] = useWorkspaceState(preview.project+".booth.wishes", [
       "To many more sunsets together! — Rhea",
     ]),
     [text, write] = useState("");
@@ -179,29 +181,27 @@ export function EventBooth() {
 }
 
 export function WorkBoard({ staff }: { staff: StaffMember[] }) {
-  const [tasks, update] = useState([
+  const [tasks, update] = useWorkspaceState("board.tasks", [
     "Review ceremony keepers",
     "Prepare album proof",
     "Check print dimensions",
     "Confirm portrait booking",
   ]);
-  const [done, toggle] = useState([0]),
+  const [done, toggle] = useWorkspaceState("board.done", [0]),
     [task, setTask] = useState(""),
     [cost, amount] = useState(""),
     [item, setItem] = useState("");
-  const [expenses, change] = useState<[string, number][]>([
-    ["Studio rental", 12000],
-    ["Second photographer", 8400],
-    ["Album test print", 1250],
-  ]);
+  const [expenses, change] = usePreview()!.expenseLog;
+  const [removed, setRemoved] = useState<{ row: [string, number]; index: number }>();
   return (
     <div className="os-board">
       <section className="soft-card">
         <div className="os-overline">
-          December · {done.length} of {tasks.length} complete
+          {done.length} of {tasks.length} complete
         </div>
         <h2>Production tasks</h2>
-        <progress max={tasks.length} value={done.length} />
+        <progress aria-label="Production tasks complete" max={tasks.length} value={done.length} />
+        {tasks.length === done.length && <EmptyState kind="review" title="All tasks complete" />}
         {tasks.map((v, i) => (
           <div key={i}>
             <label>
@@ -238,6 +238,7 @@ export function WorkBoard({ staff }: { staff: StaffMember[] }) {
           }}
         >
           <input
+            aria-label="New task"
             placeholder="New task"
             value={task}
             onChange={(e) => setTask(e.target.value)}
@@ -249,15 +250,30 @@ export function WorkBoard({ staff }: { staff: StaffMember[] }) {
         </form>
       </section>
       <section className="soft-card">
-        <div className="os-overline">December · Expense log</div>
+        <div className="os-overline">Expense log</div>
         <h2>{formatInr(expenses.reduce((s, v) => s + v[1], 0))} spent</h2>
+        {removed && (
+          <section className="sr-undo" role="status">
+            <span>Removed {removed.row[0]}</span>
+            <button type="button" onClick={() => {
+              const next = [...expenses];
+              next.splice(removed.index, 0, removed.row);
+              change(next);
+              setRemoved(undefined);
+            }}>Undo</button>
+          </section>
+        )}
+        {!expenses.length && <EmptyState title="No expenses yet" hint="Enter a description and amount below." />}
         {expenses.map(([label, n], i) => (
           <div key={i}>
             <span>{label}</span>
             <b>{formatInr(n)}</b>
             <button
               aria-label={"Remove " + label}
-              onClick={() => change(expenses.filter((_, idx) => idx !== i))}
+              onClick={() => {
+                setRemoved({ row: [label, n], index: i });
+                change(expenses.filter((_, idx) => idx !== i));
+              }}
             >
               <Trash2 />
             </button>
@@ -274,6 +290,7 @@ export function WorkBoard({ staff }: { staff: StaffMember[] }) {
           }}
         >
           <input
+            aria-label="Expense description"
             placeholder="Expense"
             value={item}
             onChange={(e) => setItem(e.target.value)}
@@ -281,6 +298,7 @@ export function WorkBoard({ staff }: { staff: StaffMember[] }) {
           <input
             type="number"
             min="1"
+            aria-label="Amount in rupees"
             placeholder="₹"
             value={cost}
             onChange={(e) => amount(e.target.value)}

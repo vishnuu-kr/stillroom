@@ -1,17 +1,19 @@
+import { Mark as StudioMark } from "./Identity";
+import { useWorkspaceState } from "./workspace";
+import {Label} from "./Pilot";
+import { StudioHome } from "./StudioHome";
 import { StudioIcon, CursorPill } from "./StudioIcon";
 import {
   ContactSheet,
-  CoverStudio,
   usePhotos,
   treatment,
   original,
 } from "./Photography";
 import { Rolls, type RollControls } from "./Rolls";
 import { Command, Volume2, VolumeX } from "lucide-react";
-import { useState, useEffect, type ReactNode } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import {
   ArrowRight,
-  Plus,
   Sun,
   Moon,
   ChevronRight,
@@ -19,19 +21,13 @@ import {
   Pause,
   Undo2,
 } from "lucide-react";
-import { Glyph, Mark, keepers, verbs, art, type Profile } from "./Identity";
+import { icon, workspaces } from "./WorkspaceIcons";
+import { keepers, art, type Profile } from "./Identity";
 import type { ShootProject } from "@/types/culling";
 import type { BookingSlot } from "@/types/studio";
-import { computeShootTelemetry, contactFrames } from "@/lib/cullingEngine";
+import { computeShootTelemetry } from "@/lib/cullingEngine";
 type Go = (page: string, tab?: string) => void;
-const sections = [
-  "Home",
-  "Culling",
-  "Delivery",
-  "Studio",
-  "Business",
-  "Automations",
-];
+const sections = workspaces.filter((name) => name !== "More");
 const jumps = [
   ["Culling", ""],
   ["Delivery", "galleries"],
@@ -42,6 +38,7 @@ const jumps = [
 ];
 const subnav = [
   ["Galleries", "Delivery", "galleries"],
+  ["Sharing", "Delivery", "manage"],
   ["Guest matching", "Delivery", "facematch"],
   ["Event booth", "Delivery", "event"],
   ["Albums", "Studio", "albums"],
@@ -79,12 +76,15 @@ export function Desk({
   pro,
   slots,
   schedule,
+  homeReview,
   children,
   cover,
   setCover,
   client,
-  font,
-  typography,
+  delivery,
+  calendar,
+  business,
+  automations,
   progress,
 }: {
   bookMode: boolean;
@@ -106,37 +106,35 @@ export function Desk({
   pro: boolean;
   slots: BookingSlot[];
   schedule: (id: string) => void;
+  homeReview: {
+    decide: (id: string, verdict: "pick" | "reject") => void;
+    undo: () => void;
+  };
   children: ReactNode;
   cover: string;
   setCover: (s: string) => void;
   client: () => void;
-  font: string;
-  typography: (v: string) => void;
+  delivery: ReactNode;
+  calendar: ReactNode;
+  business: ReactNode;
+  automations: ReactNode;
   progress: string[];
 }) {
-  const [sound, mute] = useState(true);
+  const galleryPage = page === "Delivery" && tab === "galleries";
+  const calendarPage = page === "Studio" && tab === "booking";
+  const pipelinePage = page === "Business" && tab === "pipeline";
+  const automationPage = page === "Automations";
+  const standalone = automationPage || pipelinePage || galleryPage || calendarPage || page === "Today" || page === "Culling";
+  const [sound, mute] = useWorkspaceState("desk.sound", true);
   const area =
-    page === "Today" ? 0 : page === "Project" ? 1 : sections.indexOf(page);
-  const order = [...new Set([...p.goals, 5, 0, 1, 2, 3, 4])];
-  const launch = (v: number) =>
-    v === 0 ? review(a) : go(jumps[v][0], jumps[v][1]);
+    page === "Today" ? 0 : page === "Project" ? 1 : sections.findIndex((name) => name === page);
   const picks = keepers(a),
     t = computeShootTelemetry(a);
   const project = (x: ShootProject) => {
     select(x.id);
     go("Project");
   };
-  const heading = (title: ReactNode) => (
-    <div className="titleline">
-      <h1>{title}</h1>
-      <button className="solid" onClick={() => show("Import shoot")}>
-        <Plus />
-        Choose a sample shoot
-      </button>
-    </div>
-  );
   const brand = p.brand.trim() || "StillRoom";
-  const recent = [a, ...shoots.filter((x) => x !== a)].slice(0, 4);
   const rank = (tab: string) => {
     const i = p.goals.findIndex((g) => jumps[g][1] === tab);
     return i < 0 ? 10 : i;
@@ -144,79 +142,138 @@ export function Desk({
   const menu = subnav
     .filter((item) => item[1] === page)
     .sort((a, b) => rank(a[2]) - rank(b[2]));
-  const [tasks, complete] = useState<Record<string, boolean>>({});
+  const deskRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (standalone || !deskRef.current) return;
+    const rails = deskRef.current.querySelectorAll<HTMLElement>(".legacy-nav, .subrow, .projectfilters");
+    const reveal = () => rails.forEach(rail => {
+      const selected = rail.querySelector<HTMLElement>('[aria-current="page"], [aria-pressed=true]');
+      if (!selected || rail.clientWidth >= rail.scrollWidth) return;
+      const bounds = rail.getBoundingClientRect();
+      const item = selected.getBoundingClientRect();
+      if (item.left < bounds.left + 20 || item.right > bounds.right - 20)
+        rail.scrollLeft += item.left - bounds.left + (item.width - bounds.width) / 2;
+    });
+    const updateEdges = (rail: HTMLElement) => {
+      rail.toggleAttribute("data-before", rail.scrollLeft > 1);
+      rail.toggleAttribute("data-after", rail.scrollWidth - rail.clientWidth - rail.scrollLeft > 1);
+    };
+    const onScroll = (event: Event) => updateEdges(event.currentTarget as HTMLElement);
+    const refresh = () => {
+      reveal();
+      rails.forEach(updateEdges);
+    };
+    const observer = new ResizeObserver(refresh);
+    rails.forEach(rail => {
+      observer.observe(rail);
+      rail.addEventListener("scroll", onScroll, { passive: true });
+    });
+    refresh();
+    return () => {
+      observer.disconnect();
+      rails.forEach(rail => rail.removeEventListener("scroll", onScroll));
+    };
+  }, [page, tab, standalone]);
+  const [tasks, complete] = useWorkspaceState<Record<string, boolean>>("desk.tasks", {});
 
   return (
-    <div className="desk classic">
-      <header className="legacy-topbar">
-        <button className="legacy-brand" onClick={() => go("Today")}>
-          <Mark size={20} />
-          StillRoom<small>STUDIO OS</small>
-        </button>
-        <nav className="legacy-nav" aria-label="Workspaces">
-          {sections.map((name, i) => (
+    <div ref={deskRef} className={standalone ? undefined : "desk classic"}>
+      {automationPage ? automations : pipelinePage ? business : calendarPage ? calendar : galleryPage ? delivery : page === "Today" ? (
+        <StudioHome
+          shoot={a}
+          shoots={shoots}
+          cover={cover}
+          brand={p.brand.trim()}
+          initials={p.initials}
+          slots={slots}
+          schedule={schedule}
+          go={go}
+          show={show}
+          project={project}
+          {...homeReview}
+        />
+      ) : page === "Culling" ? (
+        <Rolls
+          controls={controls}
+          shoots={shoots}
+          review={review}
+          go={go}
+          show={show}
+          p={p}
+          slots={slots.filter((s) => s.id !== "wedding").length}
+        />
+      ) : (
+        <header className="legacy-topbar">
+          <button className="legacy-brand" onClick={() => go("Today")}>
+            <StudioMark />
+            StillRoom
+          </button>
+          <nav className="legacy-nav" aria-label="Workspaces">
+            {sections.map((name, i) => (
+              <button
+                key={name}
+                aria-current={area === i ? "page" : undefined}
+                onClick={() =>
+                  go(
+                    i ? name : "Today",
+                    [
+                      "",
+                      "",
+                      p.goals[0] === 2 ? "event" : "galleries",
+                      p.goals[0] === 3 ? "albums" : "booking",
+                      "pipeline",
+                      "",
+                    ][i],
+                  )
+                }
+              >
+                {area === i && <CursorPill group="main-nav" />}
+                {icon(name)}
+                <Label name={name}/>
+              </button>
+            ))}
+          </nav>
+          <div className="legacy-actions">
             <button
-              key={name}
-              aria-current={area === i ? "page" : undefined}
-              onClick={() =>
-                go(
-                  i ? name : "Today",
-                  [
-                    "",
-                    "",
-                    p.goals[0] === 2 ? "event" : "galleries",
-                    p.goals[0] === 3 ? "albums" : "booking",
-                    "pipeline",
-                    "",
-                  ][i],
-                )
-              }
+              title="Quick search"
+              aria-label="Quick search"
+              onClick={() => show("Quick search")}
             >
-              {area === i && <CursorPill group="main-nav" />}
-              <StudioIcon name={name} />
-              {name}
+              {/Mac/.test(navigator.platform) ? <Command size={13} /> : "Ctrl"}{" "}
+              K
             </button>
-          ))}
-        </nav>
-        <div className="legacy-actions">
-          <button
-            title="Quick search"
-            aria-label="Quick search"
-            onClick={() => show("Quick search")}
-          >
-            {/Mac/.test(navigator.platform) ? <Command size={13} /> : "Ctrl"} K
-          </button>
-          <button
-            aria-label="Shutter sound"
-            title={sound ? "Mute shutter preview" : "Enable shutter preview"}
-            aria-pressed={sound}
-            onClick={() => mute(!sound)}
-          >
-            {sound ? <Volume2 size={16} /> : <VolumeX size={16} />}
-          </button>
-          <button
-            title="Appearance"
-            aria-label={
-              dark ? "Use daylight appearance" : "Use darkroom appearance"
-            }
-            onClick={theme}
-          >
-            {dark ? <Sun size={15} /> : <Moon size={15} />}
-          </button>
-          <button
-            className="legacy-user"
-            aria-label="Settings"
-            title="Settings and license"
-            onClick={() => show("Settings")}
-          >
-            <span>{p.initials || brand[0]}</span>
-            {p.brand.trim() || "Studio"}
-            {pro ? " Pro" : ""}
-          </button>
-        </div>
-      </header>
+            <button
+              aria-label="Shutter sound"
+              title={sound ? "Mute shutter preview" : "Enable shutter preview"}
+              aria-pressed={sound}
+              onClick={() => mute(!sound)}
+            >
+              {sound ? <Volume2 size={16} /> : <VolumeX size={16} />}
+            </button>
+            <button
+              title="Appearance"
+              aria-label={
+                dark ? "Use daylight appearance" : "Use darkroom appearance"
+              }
+              onClick={theme}
+            >
+              {dark ? <Sun size={15} /> : <Moon size={15} />}
+            </button>
+            <button
+              className="legacy-user"
+              aria-label="Settings"
+              title="Settings and license"
+              onClick={() => show("Settings")}
+            >
+              <span>{p.initials || brand[0]}</span>
+              {p.brand.trim() || "Studio"}
+              {pro ? " Pro" : ""}
+            </button>
+          </div>
+        </header>
+      )}
       <div className="deskbody" data-section={page}>
-        {area >= 2 && (
+        {area >= 2 && !standalone && (
           <div className="subrow" role="group" aria-label={page + " tools"}>
             {menu.map(([v, s, d]) => (
               <button
@@ -231,108 +288,7 @@ export function Desk({
             ))}
           </div>
         )}
-        {page === "Today" ? (
-          <main className="room morning">
-            {heading(
-              <>
-                {p.brand.trim() || "Your studio"}
-                <em> today.</em>
-              </>,
-            )}
-            <div className="day-grid">
-              <section className="day-focus">
-                <button
-                  className="resume"
-                  title={a.name}
-                  onClick={() => project(a)}
-                >
-                  <img src={cover || a.frames[0].src} alt="" />
-                  <div>
-                    <small>CONTINUE PROJECT</small>
-                    <h2>{a.name.split(" · ")[0]}</h2>
-                    <span>
-                      {t.total} frames　·　{t.kept} keepers　·　{t.review} to
-                      review
-                    </span>
-                    <ArrowRight />
-                  </div>
-                </button>
-                <div className="day-links">
-                  {order
-                    .filter((i) => i !== 5)
-                    .slice(0, 3)
-                    .map((i) => (
-                      <button key={i} onClick={() => launch(i)}>
-                        <Glyph i={4 + i} />
-                        {verbs[i]}
-                      </button>
-                    ))}
-                </div>
-              </section>
-              <section className="planner">
-                <button
-                  className="room-link"
-                  onClick={() => go("Studio", "booking")}
-                >
-                  On the calendar <ArrowRight />
-                </button>
-                {slots.slice(0, 4).map((s) => (
-                  <button
-                    className="appointment"
-                    key={s.id}
-                    onClick={() => schedule(s.id)}
-                  >
-                    <span className="ticket">
-                      {s.dateLabel.split(" ")[1]}
-                      <b>{s.dateLabel.split(" ")[2]}</b>
-                    </span>
-                    <span>
-                      <strong>{s.clientName || s.title}</strong>
-                      <small>
-                        {s.timeLabel.slice(0, 5)} ·{" "}
-                        {s.clientName ? s.sessionType : "Available"}
-                      </small>
-                    </span>
-                    <ChevronRight />
-                  </button>
-                ))}
-              </section>
-            </div>
-            <button className="room-link" onClick={() => go("Culling")}>
-              Recent shoots <ArrowRight />
-            </button>
-            <section className="day-rolls">
-              {recent
-                .filter((x) => x.id !== a.id)
-                .map((x) => (
-                  <button key={x.id} onClick={() => project(x)}>
-                    <span>
-                      {contactFrames(x.frames).map((f) => (
-                        <img alt="" key={f.id} src={f.src} />
-                      ))}
-                    </span>
-                    <strong>{x.name}</strong>
-                    <small>
-                      {x.frames.length} frames · {keepers(x).length} keepers
-                    </small>
-                  </button>
-                ))}
-            </section>
-          </main>
-        ) : page === "Culling" ? (
-          <Rolls
-            controls={controls}
-            shoots={shoots}
-            project={project}
-            review={review}
-            exporter={exporter}
-            go={go}
-            show={show}
-            p={p}
-            slots={slots.filter((s) => s.id !== "wedding").length}
-            launch={launch}
-          />
-        ) : page === "Project" ? (
+        {standalone ? null : page === "Project" ? (
           <main className="paperdesk shoot-detail">
             <button className="back-rolls" onClick={() => go("Culling")}>
               ← Recent shoots
@@ -464,6 +420,7 @@ export function Desk({
               <div className="projectchoice">
                 <select
                   aria-label="Active project"
+                  title={a.name}
                   value={a.id}
                   onChange={(e) => select(e.target.value)}
                 >
@@ -489,7 +446,7 @@ export function Desk({
                     </button>
                   </div>
                 ) : (
-                  <span>{picks.length} keepers</span>
+                  <span>{picks.length} {picks.length === 1 ? "keeper" : "keepers"}</span>
                 )}
                 {shortlist > 0 && tab === "galleries" && (
                   <button
@@ -504,25 +461,6 @@ export function Desk({
                 )}
               </div>
             )}
-            {page === "Delivery" &&
-              tab === "galleries" &&
-              (picks.length ? (
-                <CoverStudio
-                  a={a}
-                  brand={[p.initials, brand].filter(Boolean).join(" · ")}
-                  cover={cover}
-                  setCover={setCover}
-                  font={font}
-                  typography={typography}
-                  client={client}
-                  shortlist={progress[5]}
-                />
-              ) : (
-                <div className="noitems">
-                  Keep a frame to start your client gallery.
-                  <button onClick={() => review(a)}>Review frames →</button>
-                </div>
-              ))}
           </>
         )}
         {children}
@@ -546,8 +484,8 @@ export function Editor({
   const idx = positions[a.id] ?? 0,
     frame = a.frames[idx],
     v = looks[frame.id] || original;
-  const [split, slide] = useState(35),
-    [wm, watermark] = useState(false);
+  const [split, slide] = useWorkspaceState(a.id+".split", 35),
+    [wm, watermark] = useWorkspaceState(a.id+".wm", false);
   const [backup, save] = useState<Record<string, number[]> | null>(null);
   const picks = keepers(a);
   const presets = [
@@ -564,10 +502,11 @@ export function Editor({
         <button onClick={deliver}>Delivery →</button>
       </header>
       <div className="editstage" key={frame.id}>
-        <img src={a.frames[idx].src} />
+        <img src={frame.src} alt={"Original " + frame.filename} />
         <div style={{ clipPath: "inset(0 0 0 " + split + "%)" }}>
           <img
-            src={a.frames[idx].src}
+            alt={"Edited " + frame.filename}
+            src={frame.src}
             style={{
               ...treatment(v),
             }}
@@ -604,7 +543,7 @@ export function Editor({
               aria-pressed={p.every((n, j) => n === v[j])}
               onClick={() => apply([frame.id], p)}
             >
-              <img style={treatment(p)} src={a.frames[idx].src} />
+              <img alt="" style={treatment(p)} src={frame.src} />
               {["Original", "Golden", "Silver", "Soft"][i]}
             </button>
           ))}
@@ -662,7 +601,7 @@ export function Editor({
               );
             }}
           >
-            Apply look to {picks.length} keepers
+            Apply look to {picks.length} {picks.length === 1 ? "keeper" : "keepers"}
           </button>
         )}
         {backup && (
@@ -686,7 +625,7 @@ export function Editor({
             key={f.id}
             onClick={() => pick(a.id, i)}
           >
-            <img src={f.src} style={treatment(looks[f.id])} />
+            <img alt="" src={f.src} style={treatment(looks[f.id])} />
           </button>
         ))}
       </footer>
@@ -695,11 +634,11 @@ export function Editor({
 }
 export function Clips({ frames }: { frames: string[] }) {
   const [time, seek] = useState(3),
-    [start, trim] = useState(0),
-    [end, cut] = useState(24),
+    [start, trim] = useWorkspaceState("clips.start", 0),
+    [end, cut] = useWorkspaceState("clips.end", 24),
     [playing, play] = useState(false),
-    [marks, mark] = useState<number[]>([]),
-    [kept, keep] = useState([true, true, false]);
+    [marks, mark] = useWorkspaceState<number[]>("clips.marks", []),
+    [kept, keep] = useWorkspaceState("clips.kept", [true, true, false]);
   const clip = Math.min(2, Math.floor(time / 8));
   useEffect(() => {
     if (!playing) return;

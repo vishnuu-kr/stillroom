@@ -1,3 +1,4 @@
+import { EmptyState } from "@/prototype/EmptyState";
 import { usePhotos, treatment } from "@/prototype/Photography";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -39,7 +40,7 @@ export function DigitalAlbumsView({
     return map;
   }, [allFrames]);
 
-  if (!album) return null;
+  if (!album) return <EmptyState title="No album yet" hint="Choose a shoot with keepers to start a spread." />;
 
   const activeSpread = album.spreads[spreadIndex] ?? album.spreads[0];
   function arrange(ids: string[]) {

@@ -1,3 +1,4 @@
+import { useWorkspaceState } from "../../prototype/workspace";
 import { usePreview } from "@/prototype/preview";
 import { useState } from "react";
 import { Desktop, DeviceMobile } from "@phosphor-icons/react";
@@ -17,7 +18,7 @@ export function PortfolioBuilderView({
   onUpdatePortfolio,
 }: PortfolioBuilderViewProps) {
   const preview = usePreview();
-  const [domain, setDomain] = useState("studio.example");
+  const [domain, setDomain] = useWorkspaceState(preview?"portfolio.domain":null, "studio.example");
   const [viewport, setViewport] = useState<"desktop" | "mobile">("desktop");
 
   const toggleFeatured = (galleryId: string) => {

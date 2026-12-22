@@ -1,0 +1,20 @@
+{
+  "name": "StillRoom · Studio OS",
+  "short_name": "StillRoom",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f7f3",
+  "theme_color": "#17191c",
+  "icons": [
+    {
+      "src": "/brand/192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/brand/512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

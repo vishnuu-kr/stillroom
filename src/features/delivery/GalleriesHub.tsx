@@ -1,3 +1,4 @@
+import { EmptyState } from "@/prototype/EmptyState";
 import { useMemo, useState } from 'react';
 import { Eye, Globe, Lock, Plus, QrCode, ShieldCheck } from '@phosphor-icons/react';
 import { resolveEffectiveVerdict } from '@/lib/cullingEngine';
@@ -207,6 +208,8 @@ export function GalleriesHub({
 
       {/* Gallery Grid — fits cleanly above the fold */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {!galleries.length && <EmptyState kind="photos" title="No galleries yet"
+          hint="Choose New Gallery to create one from your keepers." />}
         {galleries.map((gal) => {
           const pct = Math.min(
             100,
@@ -267,6 +270,7 @@ export function GalleriesHub({
                   <div className="mt-3 flex items-center gap-3 text-[11.5px]">
                     <button
                       type="button"
+                      aria-pressed={gal.watermarkEnabled}
                       onClick={() =>
                         onUpdateGallery(gal.id, { watermarkEnabled: !gal.watermarkEnabled })
                       }
@@ -282,6 +286,7 @@ export function GalleriesHub({
                     <span className="text-black/15 dark:text-white/15">·</span>
                     <button
                       type="button"
+                      aria-pressed={gal.allowDownloads}
                       onClick={() =>
                         onUpdateGallery(gal.id, { allowDownloads: !gal.allowDownloads })
                       }

@@ -1,640 +1,767 @@
-import { useState, useRef, useEffect, type ReactNode } from "react";
-import {
-  ArrowRight,
-  Check,
-  CalendarDays,
-  Clock3,
-  Zap,
-  GitBranch,
-  Mail,
-  Plus,
-  Search,
-  ArrowUpRight,
-  Play,
-  List,
-  RotateCcw,
-  PencilLine,
-  UserRound,
-} from "lucide-react";
-import type {
-  BookingSlot,
-  CrmLead,
-  LeadStage,
-  WorkflowRule,
-} from "@/types/studio";
-import { formatInr } from "@/lib/studioMath";
+import { Mark as StudioMark } from "./Identity";
+import { MoreMenu } from "./MoreMenu";
+import { EmptyState, NoResults } from "./EmptyState";
+import { useWorkspaceState } from "./workspace";
+import {Label,Rehearsal} from "./Pilot";
+import { useState, useLayoutEffect, useRef, type ReactNode } from "react";
+import type { WorkflowRule, ColorPreset } from "@/types/studio";
+import type { Profile } from "./Identity";
+import "./automations-v2.css";
 
-function Room({
+import {icon,workspaces} from "./WorkspaceIcons";
+
+const colors = [
+  "#e5edff",
+  "#ffe9d4",
+  "#e6f5ed",
+  "#eee8ff",
+  "#fff0d2",
+  "#e6ebff",
+  "#def4ec",
+];
+const shapes = [
+  <>
+    <rect
+      x="6"
+      y="3"
+      width="15"
+      height="16"
+      rx="3"
+      fill="#fff"
+      transform="rotate(10 13 11)"
+    />
+    <rect x="2" y="6" width="17" height="15" rx="3" fill="#99c8ff" />
+    <path fill="#fff" d="M2 18l5-6 5 5 3-3 4 4q0 3-3 3H5q-3 0-3-3Z" />
+    <circle cx="14" cy="10.5" r="1.6" fill="#ffd477" />
+  </>,
+  <>
+    <path d="M2 10L12 2L22 10V21H2Z" fill="#ffac70" />
+    <path fill="white" d="M5 11V4H19V11L12 16Z" />
+    <path fill="#ff927d" d="M12 12l-2-2q-2-3 2-2 4-1 2 2z" />
+    <path d="M2 10l10 6 10-6" />
+  </>,
+  <>
+    <rect x="4" y="2" width="15" height="19" rx="3" fill="white" />
+    <path d="M8 7h7m-7 4h4" />
+    <circle cx="16" cy="16" r="6" fill="#83dcb9" />
+    <path d="M16 13v3l2 1" />
+  </>,
+  <>
+    <path
+      d="M2 5Q8 3 12 6Q16 3 22 5V20Q16 18 12 21Q8 18 2 20Z"
+      fill="#c3adff"
+    />
+    <path d="M12 6V21M5 9l4 1m-4 3 4 1" />
+    <rect x="15" y="8" width="4" height="6" rx="1" fill="white" />
+  </>,
+  <>
+    <path d="M14 2 4 14h7l-1 8 10-13h-7z" fill="#ffbd4a" />
+  </>,
+  <>
+    <path d="M6 4v15m0-4Q6 9 18 9V5" />
+    <circle cx="6" cy="4" r="2.6" fill="#fff" />
+    <circle cx="6" cy="19" r="2.6" fill="#91bfff" />
+    <circle cx="18" cy="5" r="3" fill="#ad9af3" />
+  </>,
+  <>
+    <path d="M2 11 22 3l-6 18-5-7Z" fill="#8cddbb" />
+    <path fill="white" d="m11 14-1 6 4-3z" />
+    <path d="M11 14 22 3" />
+  </>,
+];
+function tile(i: number) {
+  return (
+    <span className="tile" style={{ background: colors[i] }}>
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        {shapes[i]}
+      </svg>
+    </span>
+  );
+}
+const examples: Record<string, [string, string, string, string, number]> = {
+  "wf-1": [
+    "Gallery handoff",
+    "Gallery ready",
+    "All clients",
+    "Hi Ananya, your gallery is ready! Open your private link to choose your favorite photographs.",
+    0,
+  ],
+  "wf-2": [
+    "Guest invitations",
+    "2 hours after guest matching",
+    "All clients",
+    "Take a quick selfie to find your photos from Ananya & Kabir’s reception.",
+    1,
+  ],
+  "wf-3": [
+    "Quote follow-up",
+    "48 hours after sending a quote",
+    "Quote not accepted",
+    "How does the wedding proposal look? Let us know if you’d like to adjust the coverage.",
+    2,
+  ],
+  "wf-4": [
+    "Album reminder",
+    "5 days before the print deadline",
+    "Selections pending",
+    "You’ve chosen 24 of 40 spreads. Please finish your selections before the print deadline.",
+    3,
+  ],
+};
+// Sample rules use the short wording on the workflow cards until the first edit.
+function displayRule(rule: WorkflowRule): WorkflowRule {
+  const sample = examples[rule.id];
+  if (!sample || rule.condition !== undefined) return rule;
+  const [name, trigger, condition, templatePreview] = sample;
+  return { ...rule, name, trigger, condition, templatePreview };
+}
+const presetNames: Record<string, string> = {
+  "lut-1": "Clean Daylight",
+  "lut-2": "Udaipur Warm Film",
+  "lut-3": "Portra 400",
+  "lut-4": "Tri-X B&W",
+};
+const presetName = (p: ColorPreset) => presetNames[p.id] ?? p.name;
+const triggers = [
+  ...Object.values(examples).map((s) => s[1]),
+  "Booking confirmed",
+  "Album approved",
+];
+const conditions = [
+  "All clients",
+  "Deposit paid",
+  "Selections pending",
+  "Quote not accepted",
+];
+const channels: WorkflowRule["channel"][] = [
+  "Email",
+  "WhatsApp",
+  "Email + WhatsApp",
+  "Create task",
+];
+type Panel =
+  | "New workflow"
+  | "Edit workflow"
+  | "Test workflow"
+  | "Color lab"
+  | "Find a workflow"
+  | "Recent tests"
+  | "More";
+function Sheet({
   title,
-  accent,
-  tools,
+  close,
   children,
-  kind,
 }: {
   title: string;
-  accent: string;
-  tools: ReactNode;
+  close: () => void;
   children: ReactNode;
-  kind: string;
 }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const node = ref.current!;
+    node.showModal();
+    return () => node.close();
+  }, []);
   return (
-    <main className={"room " + kind}>
-      <header>
-        <h1>
-          {title} <em>{accent}</em>
-        </h1>
-        {tools}
-      </header>
-      {children}
-    </main>
-  );
-}
-function Tabs({
-  items,
-  active,
-  select,
-}: {
-  items: string[];
-  active: number;
-  select: (v: number) => void;
-}) {
-  return (
-    <div className="room-tabs">
-      {items.map((item, i) => (
-        <button
-          key={item}
-          aria-pressed={active === i}
-          onClick={() => select(i)}
-        >
-          {item}
+    <dialog
+      className={title === "Color lab" ? "wide" : ""}
+      aria-label={title}
+      ref={ref}
+      onCancel={close}
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !e.currentTarget.matches(":hover"))
+          close();
+      }}
+    >
+      <div className="head">
+        <h2>{title}</h2>
+        <button aria-label="Close" onClick={close}>
+          {icon("close")}
         </button>
-      ))}
-    </div>
+      </div>
+      <div className="sheet-content">{children}</div>
+    </dialog>
   );
 }
-const months = ["Agenda", "December 2026", "January 2027"];
-function monthOf(s: BookingSlot) {
-  return s.dateLabel.includes("Jan") ? 2 : s.dateLabel.includes("Dec") ? 1 : 0;
-}
-function dateOf(s: BookingSlot) {
-  return Number(s.dateLabel.split(" ").pop());
-}
-export function Planner({
-  slots,
-  focus,
-  reserve,
+function Editor({
+  rule,
+  save,
 }: {
-  slots: BookingSlot[];
-  focus: { id: string };
-  reserve: (id: string, name: string) => void;
+  rule?: WorkflowRule;
+  save: (r: WorkflowRule) => void;
 }) {
-  const [month, setMonth] = useState(1),
-    [day, setDay] = useState(19),
-    [id, pick] = useState(""),
-    [name, write] = useState("");
-  const visible = slots.filter((s) => !month || monthOf(s) === month);
-  const choices = visible.filter((s) => !month || dateOf(s) === day);
-  const slot = choices.find((s) => s.id === id) || choices[0];
-  function choose(m: number, s?: BookingSlot) {
-    setMonth(m);
-    pick(s?.id || "");
-    setDay(s ? dateOf(s) : 1);
-    write("");
-  }
-  const applied = useRef<typeof focus | null>(null);
-  useEffect(() => {
-    if (applied.current === focus) return;
-    applied.current = focus;
-    const s = slots.find((v) => v.id === focus.id);
-    if (s) choose(monthOf(s), s);
-  }, [focus, slots]);
+  const [channel, setChannel] = useState<WorkflowRule["channel"]>(
+    rule?.channel ?? "Email",
+  );
   return (
-    <Room
-      kind="schedule"
-      title="Studio"
-      accent="calendar"
-      tools={
-        <Tabs
-          items={months}
-          active={month}
-          select={(m) =>
-            choose(
-              m,
-              slots.find((s) => !m || monthOf(s) === m),
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const form = e.currentTarget;
+        const data = new FormData(form);
+        const field = (key: string) => String(data.get(key)).trim();
+        const templatePreview = field("message");
+        if (!templatePreview) {
+          form.querySelector("textarea")?.focus();
+          return;
+        }
+        save({
+          id: rule?.id ?? crypto.randomUUID(),
+          name: field("name"),
+          trigger: field("trigger"),
+          condition: field("condition"),
+          channel,
+          templatePreview,
+          enabled: rule?.enabled ?? false,
+          runsCount: rule?.runsCount ?? 0,
+        });
+      }}
+    >
+      <label>
+        Workflow name
+        <input
+          name="name"
+          required
+          pattern={".*\\S.*"}
+          maxLength={32}
+          defaultValue={rule?.name}
+        />
+      </label>
+      <label>
+        Trigger
+        <select
+          name="trigger"
+          defaultValue={rule?.trigger ?? "Booking confirmed"}
+        >
+          {Array.from(
+            new Set([...triggers, ...(rule ? [rule.trigger] : [])]),
+          ).map((x) => (
+            <option key={x}>{x}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Condition
+        <select name="condition" defaultValue={rule?.condition}>
+          {conditions.map((x) => (
+            <option key={x}>{x}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Action
+        <select
+          name="channel"
+          value={channel}
+          onChange={(e) =>
+            setChannel(e.target.value as WorkflowRule["channel"])
+          }
+        >
+          {channels.map((x) => (
+            <option key={x}>{x}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Message or task
+        <textarea
+          name="message"
+          required
+          maxLength={600}
+          defaultValue={rule?.templatePreview}
+          onInput={(e) =>
+            e.currentTarget.setCustomValidity(
+              e.currentTarget.value.trim() ? "" : "Enter a message or task.",
             )
           }
         />
-      }
-    >
-      <div className="room-sheet">
-        {month ? (
-          <section className="dates">
-            <div className="calendar-grid">
-              {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((v) => (
-                <b key={v}>{v}</b>
-              ))}
-              {Array.from({ length: 31 }, (_, i) => (
-                <button
-                  key={i}
-                  style={i ? {} : { gridColumn: month === 1 ? 3 : 6 }}
-                  aria-pressed={day === i + 1}
-                  onClick={() => {
-                    setDay(i + 1);
-                    pick("");
-                    write("");
-                  }}
-                >
-                  {i + 1}
-                  {visible
-                    .filter((s) => dateOf(s) === i + 1)
-                    .map((s) => (
-                      <span key={s.id} data-status={s.status} title={s.title}>
-                        {s.clientName || "Open slot"}
-                      </span>
-                    ))}
-                </button>
-              ))}
-            </div>
-          </section>
-        ) : (
-          <section className="dates">
-            {visible.map((s) => (
-              <button
-                key={s.id}
-                className="appointment"
-                aria-pressed={slot === s}
-                onClick={() => choose(0, s)}
-              >
-                <span className="ticket">
-                  {s.dateLabel.split(" ")[1]}
-                  <b>{dateOf(s)}</b>
-                </span>
-                <span>
-                  <strong>{s.title}</strong>
-                  <small>
-                    {s.timeLabel} · {s.clientName || "Available"}
-                  </small>
-                </span>
-                <ArrowUpRight />
-              </button>
-            ))}
-          </section>
-        )}
-        <aside key={slot?.id || day}>
-          {month !== 0 && choices.length > 1 && (
-            <Tabs
-              items={choices.map((v) => v.timeLabel)}
-              active={choices.indexOf(slot)}
-              select={(i) => choose(month, choices[i])}
-            />
-          )}
-          {slot ? (
-            <>
-              <div className="tear">
-                <small>
-                  {slot.dateLabel.split(",")[0]} ·{" "}
-                  {slot.dateLabel.split(" ")[1]}
-                </small>
-                <b>{dateOf(slot)}</b>
-              </div>
-              <div className="tag" data-status={slot.status}>
-                {slot.status}
-              </div>
-              <h2>{slot.title}</h2>
-              <p>
-                <Clock3 />
-                {slot.timeLabel} · {slot.durationMin} min
-              </p>
-              <p>
-                <CalendarDays />
-                {slot.depositInr
-                  ? formatInr(slot.depositInr) + " retainer"
-                  : "Free consultation"}
-              </p>
-              {slot.status === "available" ? (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (name.trim()) reserve(slot.id, name.trim());
-                  }}
-                >
-                  <label>
-                    Client name
-                    <input
-                      required
-                      value={name}
-                      onChange={(e) => write(e.target.value)}
-                      placeholder="Name or studio"
-                    />
-                  </label>
-                  <button className="ink-btn" disabled={!name.trim()}>
-                    Reserve session <ArrowRight />
-                  </button>
-                </form>
-              ) : (
-                <p>
-                  <UserRound />
-                  {slot.clientName}
-                </p>
-              )}
-            </>
-          ) : (
-            <>
-              <CalendarDays />
-              <h2>
-                {months[month].split(" ")[0]} {day}
-              </h2>
-              <p>No sessions on this date.</p>
-              <button
-                className="ink-btn"
-                onClick={() =>
-                  choose(
-                    0,
-                    slots.find((s) => s.status === "available") || slots[0],
-                  )
-                }
-              >
-                See agenda <List />
-              </button>
-            </>
-          )}
-        </aside>
-      </div>
-    </Room>
+      </label>
+      <button className="primary">Save workflow</button>
+    </form>
   );
 }
-const stages: LeadStage[] = ["inquiry", "quoted", "booked", "delivered"];
-const labels = ["Inquiry", "Quoted", "Booked", "Delivered"];
-export function Ledger({
-  leads,
-  move,
-  add,
+function Steps({
+  rule,
+  progress = 0,
+  edit,
 }: {
-  leads: CrmLead[];
-  move: (id: string, s: LeadStage) => void;
-  add: (l: Omit<CrmLead, "id">) => void;
+  rule: WorkflowRule;
+  progress?: number;
+  edit?: () => void;
 }) {
-  const [stage, filter] = useState(0),
-    [query, search] = useState(""),
-    [id, pick] = useState(""),
-    [adding, create] = useState(false);
-  const rows = leads.filter(
-    (l) =>
-      (!stage || l.stage === stages[stage - 1]) &&
-      [l.clientName, l.eventType, l.source]
-        .join(" ")
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
-  );
-  const l = rows.find((row) => row.id === id) || rows[0],
-    index = l ? stages.indexOf(l.stage) : -1;
+  const values = [
+    rule.trigger,
+    rule.condition ?? "All clients",
+    rule.channel === "Create task" ? rule.channel : "Send via " + rule.channel,
+  ];
   return (
-    <Room
-      kind="ledger"
-      title="Client"
-      accent="pipeline"
-      tools={
-        <button className="ink-btn" onClick={() => create(!adding)}>
-          <Plus />
-          New inquiry
-        </button>
-      }
-    >
-      <div className="room-sheet">
-        <section className="register">
-          <div className="searchline">
-            <Search />
-            <input
-              type="search"
-              placeholder="Search clients, shoots or sources"
-              aria-label="Search clients"
-              value={query}
-              onChange={(e) => search(e.target.value)}
-            />
-          </div>
-          <Tabs
-            active={stage}
-            items={["All", ...labels].map(
-              (v, i) =>
-                v +
-                "  " +
-                leads.filter((x) => !i || x.stage === stages[i - 1]).length,
+    <>
+      {["When", "If", "Then"].map((name, i) => {
+        const content = (
+          <>
+            {tile(i + 4)}
+            <span className="text">
+              <small>{name}</small>
+              <strong>{values[i]}</strong>
+            </span>
+          </>
+        );
+        return edit ? (
+          <button key={name} className="step" onClick={edit}>
+            {content}
+            {i < 2 && icon("arrow")}
+          </button>
+        ) : (
+          <div key={name} className="step">
+            {content}
+            {progress > i && (
+              <span className="pass" aria-label="Passed">
+                {icon("check")}
+              </span>
             )}
-            select={filter}
-          />
-          {rows.map((x) => (
-            <button
-              key={x.id}
-              className="ledger-row"
-              aria-pressed={!adding && x === l}
-              onClick={() => {
-                pick(x.id);
-                create(false);
-              }}
-            >
-              <b className="seal">{x.clientName[0]}</b>
-              <span>
-                <strong>{x.clientName}</strong>
-                <small>{x.eventType}</small>
-              </span>
-              <span className="tag" data-status={x.stage}>
-                {x.stage}
-              </span>
-              <b>{formatInr(x.budgetInr)}</b>
-            </button>
-          ))}
-          {!rows.length && (
-            <button
-              className="quiet-btn"
-              onClick={() => {
-                filter(0);
-                search("");
-              }}
-            >
-              No matches · Clear filters
-            </button>
-          )}
-          <footer>
-            {rows.length} {rows.length === 1 ? "client" : "clients"} · Total budget{" "}
-            {formatInr(rows.reduce((n, x) => n + x.budgetInr, 0))}
-          </footer>
-        </section>
-        <aside key={adding ? "new" : l?.id}>
-          {adding ? (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const data = new FormData(e.currentTarget);
-                const field = (s: string) => String(data.get(s)).trim();
-                if (!field("client") || !field("event")) return;
-                add({
-                  clientName: field("client"),
-                  eventType: field("event"),
-                  eventDate: field("date"),
-                  budgetInr: Number(field("budget")),
-                  source: "Direct",
-                  stage: "inquiry",
-                  assignedCrewIds: [],
-                  email: "",
-                  phone: "",
-                });
-                filter(0);
-                search(field("client"));
-                pick("");
-                create(false);
-              }}
-            >
-              <h2>New inquiry</h2>
-              {["client", "event", "date", "budget"].map((v, i) => (
-                <label key={v}>
-                  {["Client name", "Shoot type", "Event date", "Budget (₹)"][i]}
-                  <input
-                    required
-                    name={v}
-                    pattern={i < 2 ? ".*\\S.*" : undefined}
-                    type={["text", "text", "date", "number"][i]}
-                    min={i === 3 ? 0 : undefined}
-                  />
-                </label>
-              ))}
-              <button className="ink-btn">
-                Add client <ArrowRight />
-              </button>
-              <button type="button" onClick={() => create(false)}>
-                Cancel
-              </button>
-            </form>
-          ) : l ? (
-            <>
-              <small>CLIENT RECORD</small>
-              <h2>{l.clientName}</h2>
-              <p>{l.eventType}</p>
-              <div className="deal-stages">
-                {stages.map((v, i) => (
-                  <button
-                    key={v}
-                    data-done={i <= index}
-                    aria-pressed={i === index}
-                    onClick={() => {
-                      filter(0);
-                      pick(l.id);
-                      move(l.id, v);
-                    }}
-                  >
-                    {labels[i]}
-                  </button>
-                ))}
-              </div>
-              {[
-                [
-                  "Event date",
-                  new Date(l.eventDate + "T12:00:00").toLocaleDateString(
-                    "en-GB",
-                    { day: "numeric", month: "short", year: "numeric" },
-                  ),
-                ],
-                ["Source", l.source],
-                ["Budget", formatInr(l.budgetInr)],
-              ].map(([k, v]) => (
-                <p className="detail-line" key={k}>
-                  {k}
-                  <b>{v}</b>
-                </p>
-              ))}
-              {(l.email || l.phone) && (
-                <details>
-                  <summary>Contact details</summary>
-                  <p>{l.email}</p>
-                  <p>{l.phone}</p>
-                </details>
-              )}
-              {index < 3 ? (
-                <button
-                  className="ink-btn"
-                  onClick={() => {
-                    pick(l.id);
-                    filter(0);
-                    move(l.id, stages[index + 1]);
-                  }}
-                >
-                  Move to {labels[index + 1]} <ArrowRight />
-                </button>
-              ) : (
-                <p>
-                  <Check />
-                  Delivery complete
-                </p>
-              )}
-            </>
-          ) : (
-            <p>Select a client to view their project.</p>
-          )}
-        </aside>
+          </div>
+        );
+      })}
+    </>
+  );
+}
+function TestRun({
+  rule,
+  brand,
+  complete,
+  close,
+  edit,
+}: {
+  rule: WorkflowRule;
+  brand: string;
+  complete: () => void;
+  close: () => void;
+  edit: () => void;
+}) {
+  const [progress, setProgress] = useState(0);
+  const done = progress === 3;
+  const advance = () => {
+    if (done) return close();
+    if (progress === 2) complete();
+    setProgress(progress + 1);
+  };
+  return (
+    <Sheet title={done ? "Test complete" : "Test workflow"} close={close}>
+      <h3>{rule.name}</h3>
+      <Steps rule={rule} progress={progress} />
+      {done && (
+        <div className="letter">
+          <b>
+            {rule.channel === "Create task"
+              ? "Task preview"
+              : rule.channel + " · " + brand}
+          </b>
+          <p>{rule.templatePreview}</p>
+        </div>
+      )}
+      <p className="hint" aria-live="polite">
+        {
+          [
+            "Try a sample that matches this rule. Nothing will be sent.",
+            "Trigger matched. Check who qualifies.",
+            "Condition met. See what happens next.",
+            "Simulation only. Nothing was sent or created.",
+          ][progress]
+        }
+      </p>
+      <button className="primary" onClick={advance}>
+        {
+          ["Check trigger", "Check condition", "Preview action", "Done"][
+            progress
+          ]
+        }
+        {icon("arrow")}
+      </button>
+      <button className="sub" onClick={edit}>
+        Edit workflow
+      </button>
+    </Sheet>
+  );
+}
+export function useAutomationSession() {
+  const [selected, pick] = useWorkspaceState("rules.selected", "");
+  const [history, record] = useWorkspaceState<string[]>("rules.history", []);
+  const [preferred, prefer] = useWorkspaceState("rules.preferred", "");
+  return { selected, pick, history, record, preferred, prefer };
+}
+type Session = ReturnType<typeof useAutomationSession>;
+type Props = {
+  p: Profile;
+  rules: WorkflowRule[];
+  presets: ColorPreset[];
+  samples: string[];
+  save: (r: WorkflowRule) => void;
+  toggle: (id: string) => void;
+  session: Session;
+  directLab: boolean;
+  go: (page: string, tab?: string) => void;
+  show: (name: string) => void;
+};
+function ColorLab({
+  presets,
+  samples,
+  session,
+  initial,
+  close,
+}: Pick<Props, "presets" | "samples" | "session"> & {
+  initial: string;
+  close: () => void;
+}) {
+  const [look, choose] = useState(initial);
+  const [photo, next] = useState(0);
+  const [split, move] = useState(50);
+  const preset = presets.find((p) => p.id === look) ?? presets[0];
+  const photos = [
+    "/studio/golden-hour.png",
+    "/business/udaipur.png",
+    "/home/meadow.png",
+    ...samples,
+  ];
+  const names = [
+    "Golden hour",
+    "Udaipur",
+    "Meadow",
+    "Portrait",
+    "Neon street",
+    "Botanical",
+  ];
+  return (
+    <>
+      <div id="compare">
+        <img src={photos[photo]} alt={names[photo] + " original"} />
+        <img
+          src={photos[photo]}
+          alt={names[photo] + " with " + presetName(preset)}
+          style={{
+            filter: preset.cssFilter,
+            clipPath: "inset(0 0 0 " + split + "%)",
+          }}
+        />
+        <b style={{ left: 12 }}>Before</b>
+        <b style={{ right: 12 }}>After</b>
+        <div id="divider" style={{ left: split + "%" }} />
+        <input
+          type="range"
+          aria-label="Before and after split"
+          value={split}
+          onChange={(e) => move(Number(e.target.value))}
+        />
       </div>
-    </Room>
+      <label>
+        Preset
+        <select value={preset.id} onChange={(e) => choose(e.target.value)}>
+          {presets.map((p) => (
+            <option key={p.id} value={p.id}>
+              {presetName(p)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button
+        className="primary"
+        onClick={() => next((photo + 1) % photos.length)}
+      >
+        Next photo {icon("arrow")}
+      </button>
+      <div className="lab-actions">
+        <button
+          className="sub"
+          aria-pressed={session.preferred === preset.id}
+          onClick={() => session.prefer(preset.id)}
+        >
+          {session.preferred === preset.id
+            ? "Studio default applied"
+            : "Set as Studio default"}
+        </button>
+        <button className="sub" onClick={close}>
+          Done
+        </button>
+      </div>
+    </>
   );
 }
 
-export function Flow({
-  rules,
+export function Automations({
+  p,
+  rules: source,
+  presets,
+  samples,
+  save,
   toggle,
-  brand,
-}: {
-  rules: WorkflowRule[];
-  toggle: (id: string) => void;
-  brand: string;
-}) {
-  const [selected, select] = useState(0),
-    [editing, edit] = useState(false),
-    [step, advance] = useState(0);
-  const [versions, save] = useState<Record<string, string[]>>({});
-  const w = rules[selected];
-  if (!w) return <main className="room">No workflows yet.</main>;
-  const values = versions[w.id] || [
-    w.trigger,
-    "All clients",
-    w.channel,
-    w.templatePreview,
-  ];
-  function update(i: number, v: string) {
-    const next = [...values];
-    next[i] = v;
-    save({ ...versions, [w.id]: next });
-    advance(0);
+  session,
+  directLab,
+  go,
+  show,
+}: Props) {
+  const rules = source.map(displayRule);
+  const [panel, setPanel] = useState<Panel | null>(
+    directLab ? "Color lab" : null,
+  );
+  const [query, search] = useState("");
+  const [initial, setInitial] = useState("");
+  const list = useRef<HTMLDivElement>(null);
+  const rule = rules.find((r) => r.id === session.selected) ?? rules[0];
+  const close = () => {
+    setPanel(null);
+    search("");
+    if (directLab) go("Automations");
+  };
+  const edit = () => setPanel("Edit workflow");
+  const lab = (id: string) => {
+    setInitial(id);
+    setPanel("Color lab");
+  };
+  const matches = rules.filter((w) =>
+    [w.name, w.channel, w.trigger, w.condition]
+      .join(" ")
+      .toLowerCase()
+      .includes(query.toLowerCase().trim()),
+  );
+  function row(w: WorkflowRule, searching = false) {
+    const active = w.id === rule.id;
+    return (
+      <div className={"rule" + (active ? " active" : "")} key={w.id}>
+        <button
+          aria-pressed={active}
+          onClick={() => {
+            session.pick(w.id);
+            if (searching) {
+              close();
+              list.current?.children[rules.indexOf(w)]?.scrollIntoView({
+                block: "nearest",
+              });
+            }
+          }}
+        >
+          {tile(examples[w.id]?.[4] ?? 4)}
+          <span className="text">
+            <strong>{w.name}</strong>
+            <small>{w.channel}</small>
+          </span>
+        </button>
+        {searching ? (
+          icon("next")
+        ) : (
+          <button
+            role="switch"
+            aria-label={"Toggle " + w.name}
+            aria-checked={w.enabled}
+            onClick={() => toggle(w.id)}
+          >
+            <span />
+          </button>
+        )}
+      </div>
+    );
   }
-  const names = [
-    "Gallery handoff",
-    "Guest invitations",
-    "Quote follow-up",
-    "Album reminder",
-  ];
   return (
-    <Room
-      title="Studio"
-      accent="workflows"
-      kind="flow"
-      tools={<small>Preview only · Nothing is sent</small>}
-    >
-      <div className="flow-panel">
-        <nav aria-label="Workflows">
-          {rules.map((r, i) => (
+    <div className="studio-home automation-v2">
+      <header>
+        <button className="logo" onClick={() => go("Today")}>
+          <StudioMark />StillRoom
+        </button>
+        <nav aria-label="Workspaces">
+          {workspaces.map((name) => (
             <button
-              key={r.id}
-              aria-pressed={i === selected}
+              key={name}
+              aria-current={name === "Automations" ? "page" : undefined}
               onClick={() => {
-                select(i);
-                edit(false);
-                advance(0);
+                if (name === "More") setPanel("More");
+                else if (name === "Automations") window.scrollTo(0, 0);
+                else go(name === "Home" ? "Today" : name);
               }}
             >
-              <i data-on={r.enabled} />
-              {names[i] || r.name}
+              {icon(name)}
+              <Label name={name}/>
             </button>
           ))}
         </nav>
-        <div className="flow-desk" key={w.id}>
-          <section>
-            <div className="flow-head">
-              <button
-                role="switch"
-                aria-checked={w.enabled}
-                aria-label={"Toggle " + w.name}
-                onClick={() => toggle(w.id)}
-              >
-                <i />
-                {w.enabled ? "Enabled" : "Paused"}
-              </button>
-              <button
-                className="quiet-btn"
-                onClick={() => {
-                  edit(!editing);
-                  advance(0);
-                }}
-              >
-                <PencilLine />
-                {editing ? "Done" : "Edit workflow"}
-              </button>
-            </div>
-            {[
-              [
-                w.trigger,
-                "Booking confirmed",
-                "Gallery ready",
-                "Album approved",
-              ],
-              ["All clients", "Deposit paid", "Selections pending"],
-              [w.channel, "Email", "WhatsApp", "Create task"],
-            ].map((items, i) => {
-              const Icon = step > i ? Check : [Zap, GitBranch, Mail][i];
-              return (
-                <div key={i} className="node" data-done={step > i}>
-                  <span>
-                    <Icon />
-                  </span>
-                  <label>
-                    <small>{["WHEN", "IF", "THEN"][i]}</small>
-                    {editing ? (
-                      <select
-                        value={values[i]}
-                        onChange={(e) => update(i, e.target.value)}
-                      >
-                        {[...new Set(items)].map((v) => (
-                          <option key={v}>{v}</option>
-                        ))}
-                      </select>
-                    ) : (
-                      <strong>{values[i]}</strong>
-                    )}
-                  </label>
-                </div>
-              );
-            })}
-          </section>
-          <aside>
-            <small>
-              {values[2] === "Create task" ? "TASK" : "MESSAGE"} PREVIEW
-            </small>
-            <div className="letter" data-done={step === 3}>
-              <b>{brand}</b>
-              <small>{values[2]}</small>
-              {editing ? (
-                <textarea
-                  aria-label="Message template"
-                  value={values[3]}
-                  onChange={(e) => update(3, e.target.value)}
-                />
-              ) : (
-                <p>{values[3] || "Add a message to preview."}</p>
-              )}
-            </div>
-            <p aria-live="polite">
-              {
-                [
-                  "Rehearse with a sample that meets the rule.",
-                  "Trigger matched. Check the condition next.",
-                  "Condition met. Preview the final action.",
-                  "Rehearsal complete. Nothing was sent or created.",
-                ][step]
-              }
-            </p>
-            <button
-              disabled={!values[3].trim()}
-              className="ink-btn"
-              onClick={() => advance((step + 1) % 4)}
-            >
-              {step === 3 ? <RotateCcw /> : <Play />}
-              {
-                [
-                  "Rehearse workflow",
-                  "Check condition",
-                  "Preview action",
-                  "Reset preview",
-                ][step]
-              }
-            </button>
-          </aside>
+        <div className="tools">
+          <button
+            aria-label="Search"
+            onClick={() => setPanel("Find a workflow")}
+          >
+            {icon("search")}
+          </button>
+          <button
+            aria-label="Notifications"
+            onClick={() => setPanel("Recent tests")}
+          >
+            {icon("bell")}
+          </button>
+          <button
+            className="avatar"
+            aria-label="Settings"
+            onClick={() => show("Settings")}
+          >
+            {(p.initials || p.brand.trim()[0] || "S").slice(0, 2).toUpperCase()}
+          </button>
         </div>
-      </div>
-    </Room>
+      </header>
+      <div className="sky" />
+      <main>
+        <div className="home-hero hero">
+          <span>{rules.filter(r => r.enabled).length} of {rules.length} enabled · Preview only</span>
+          <h1>
+            Studio <em>workflows.</em>
+            <img className="mascot" src="/automations/wizard.png" alt="" />
+            <svg className="spark" aria-hidden="true" viewBox="0 0 30 30">
+              <path d="M20 18l-5-10m-1 15L4 20m21-4 2-9" />
+            </svg>
+          </h1>
+        </div>
+
+        <section id="workbench">
+          <div id="library">
+            <div className="line">
+              <h2>
+                Workflows{" "}
+                <span id="total">
+                  {rules.filter((r) => r.enabled).length} active
+                </span>
+              </h2>
+              <button id="add" onClick={() => setPanel("New workflow")}>
+                {icon("plus")}New workflow
+              </button>
+            </div>
+            <div id="rules" ref={list}>
+              {rules.map((w) => row(w))}
+            </div>
+          </div>
+          <div id="feature">
+            <img src="/automations/flight.png" alt="" />
+            <div id="featured" aria-live="polite">
+              <span className="tag">
+                <b className={rule.enabled ? "dot" : "dot paused"} />
+                {rule.enabled ? "Enabled" : "Paused"}
+              </span>
+              <small>{rule.channel}</small>
+              <h3>{rule.name}</h3>
+              <div>Preview only · Nothing is sent</div>
+              <button
+                className="primary"
+                onClick={() => setPanel("Test workflow")}
+              >
+                {icon("play")}Test workflow
+              </button>
+            </div>
+          </div>
+        </section>
+        <div className="row">
+          <h2><Label name="How it works"/></h2>
+          <button onClick={edit}>{icon("pencil")}Edit workflow</button>
+        </div>
+        <Rehearsal/>
+        <section id="process">
+          <Steps rule={rule} edit={edit} />
+        </section>
+        <div className="row">
+          <h2>Color lab</h2>
+          <button
+            onClick={() =>
+              lab(session.preferred || presets[1]?.id || presets[0].id)
+            }
+          >
+            Compare looks {icon("arrow")}
+          </button>
+        </div>
+        <section id="looks">
+          {presets.map((preset) => (
+            <button key={preset.id} onClick={() => lab(preset.id)}>
+              <img
+                loading="lazy"
+                src="/studio/golden-hour.png"
+                style={{ filter: preset.cssFilter }}
+                alt=""
+              />
+              <b>{presetName(preset)}</b>
+            </button>
+          ))}
+        </section>
+      </main>
+      {panel === "Test workflow" ? (
+        <TestRun
+          rule={rule}
+          brand={p.brand.trim() || "StillRoom"}
+          close={close}
+          edit={edit}
+          complete={() => session.record((h) => [rule.name, ...h])}
+        />
+      ) : (
+        panel && (
+          <Sheet title={panel} close={close}>
+            {panel === "More" &&
+              <MoreMenu current="Automations" go={name => { close(); go(name); }} />}
+            {panel === "Find a workflow" && (
+              <>
+                <input
+                  autoFocus
+                  aria-label="Search workflows"
+                  type="search"
+                  placeholder="Search workflows"
+                  value={query}
+                  onChange={(e) => search(e.target.value)}
+                />
+                {matches.length ? (
+                  matches.map((w) => row(w, true))
+                ) : (
+                  <NoResults subject="workflows" hint="Try a trigger, channel or workflow name." reset={() => search("")} />
+                )}
+              </>
+            )}
+            {panel === "Recent tests" &&
+              (session.history.length ? (
+                session.history.map((name, i) => (
+                  <div className="line" key={i}>
+                    <span>{name}</span>
+                    <b>Passed</b>
+                  </div>
+                ))
+              ) : (
+                <>
+                  <EmptyState kind="workflow" title="No tests yet" hint="Try this rule with a sample client. Nothing will be sent." />
+                  <button
+                    className="primary"
+                    onClick={() => setPanel("Test workflow")}
+                  >
+                    Test workflow {icon("arrow")}
+                  </button>
+                </>
+              ))}
+            {(panel === "Edit workflow" || panel === "New workflow") && (
+              <Editor
+                rule={panel === "Edit workflow" ? rule : undefined}
+                save={(w) => {
+                  save(w);
+                  session.pick(w.id);
+                  if (panel === "New workflow" && list.current)
+                    list.current.scrollTop = 0;
+                  close();
+                }}
+              />
+            )}
+            {panel === "Color lab" && (
+              <ColorLab
+                initial={
+                  initial ||
+                  session.preferred ||
+                  presets[1]?.id ||
+                  presets[0].id
+                }
+                presets={presets}
+                samples={samples}
+                session={session}
+                close={close}
+              />
+            )}
+          </Sheet>
+        )
+      )}
+    </div>
   );
 }

@@ -1,0 +1,208 @@
+.os dialog:has(.ops) {
+  width: min(94vw, 580px);
+  max-width: 94vw;
+  overflow: auto;
+  max-height: 92dvh;
+}
+.os dialog:has(.offer-grid) {
+  width: min(94vw, 840px) !important;
+}
+.os dialog .ops {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.os dialog .ops .wave {
+  margin: 0;
+  min-width: 0;
+}
+.os dialog .ops label:not(.wave-check) {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.os dialog .ops :is(input:not([type="checkbox"]), select, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  color: inherit;
+  font: inherit;
+  background: #89847712;
+  border: 1px solid #968a7a28;
+  border-radius: 13px;
+  padding: 12px;
+  min-height: 43px;
+}
+.os dialog .ops .job-event {
+  margin-block: 10px;
+  padding: 14px;
+  border: 1px solid #91846d38;
+  border-radius: 18px;
+  min-width: 0;
+}
+.os dialog .ops .job-event > p {
+  margin: 8px 0;
+}
+.os dialog .ops .wave-check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+  min-height: 40px;
+}
+.os dialog .ops .wave-check input {
+  width: 18px;
+  height: 18px;
+}
+.os dialog .ops summary svg {
+  flex: none;
+}
+.os dialog .ops .offer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 10px;
+}
+.os dialog .ops .job-event:has([aria-pressed="true"]) {
+  background: #8bb98c1c;
+  border-color: #76a48a;
+}
+.os dialog .ops-cover {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 16px;
+}
+.os dialog .ops .job-hero {
+  position: relative;
+  background: #262b2c;
+  isolation: isolate;
+  border-radius: 20px;
+  padding: 24px 16px;
+  overflow: hidden;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 136px;
+}
+.os dialog .ops .job-hero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.68;
+  z-index: -2;
+}
+.os dialog .ops .job-hero strong {
+  font: italic 32px Georgia;
+  color: white;
+  text-shadow: 0 1px 7px #18160e;
+}
+.os dialog .ops .job-hero span {
+  font-size: 13px;
+}
+.os dialog .ops .job-warning {
+  background: #f2b13f26;
+  border-radius: 12px;
+  padding: 12px;
+}
+.os .studio-home .ops-launch {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 24px;
+  padding: 9px 16px;
+  background: #fff9e7;
+  color: #24221e;
+  font-weight: 600;
+}
+
+.os dialog .lab-rates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.os dialog .lab-pin {
+  max-width: 420px;
+  margin: 16px auto;
+  padding: 10px;
+  background: #8881;
+  border-radius: 15px;
+}
+.os dialog .lab-pin > div {
+  position: relative;
+}
+.os dialog .lab-pin img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 10px;
+}
+.os dialog .lab-pin i {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 2px solid white;
+  border-radius: 100%;
+  background: #f57138;
+  width: 15px;
+  height: 15px;
+  box-shadow: 0 1px 4px #0006;
+}
+.os dialog .lab-pin button {
+  display: block;
+}
+
+.os .studio-home dialog .ops .sub,
+.os .studio-home dialog .ops .job-buttons button {
+  background: #8881;
+  border: 1px solid #89847732;
+  border-radius: 30px;
+  min-height: 44px;
+  padding: 10px 16px;
+  font-weight: 600;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: normal;
+}
+.os .studio-home dialog .ops form .sub,
+.os .studio-home dialog .ops .job-buttons button:first-child {
+  background: #22231f;
+  color: white;
+}
+.os .studio-home dialog .ops p {
+  line-height: 1.45;
+  margin: 6px 0;
+}
+.os
+  .studio-home
+  dialog
+  .ops
+  :is(form, .job-pair, .job-event, label, .wave, select, input) {
+  min-width: 0;
+  max-width: 100%;
+}
+.os .studio-home dialog .ops {
+  grid-template-columns: minmax(0, 1fr);
+}
+.os .studio-home dialog:has(.ops) .head {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: inherit;
+}
+@media (max-width: 600px) {
+  .os .studio-home dialog .ops .offer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .os .studio-home dialog .ops .job-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

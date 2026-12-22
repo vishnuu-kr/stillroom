@@ -1,6 +1,8 @@
 import { createContext, useContext } from "react";
+type Expense = [string, number];
 export const PreviewContext = createContext<null | {
   tab: string;
+  expenseLog: [Expense[], React.Dispatch<React.SetStateAction<Expense[]>>];
   brand: string;
   project: string;
   photos: string[];

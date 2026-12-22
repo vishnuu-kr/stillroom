@@ -1,5 +1,7 @@
+import { EmptyState } from "@/prototype/EmptyState";
 import { usePreview } from "@/prototype/preview";
-import { useMemo, useState } from "react";
+import {JobContext} from "@/prototype/JobHub";
+import { useContext, useMemo, useState } from "react";
 import {
   CheckCircle,
   FileText,
@@ -20,13 +22,14 @@ export function QuotesInvoicesView({
   onUpdateQuotation,
 }: QuotesInvoicesViewProps) {
   const preview = usePreview();
+  const jobs=useContext(JobContext);
   const [selectedId, setSelectedId] = useState(quotations[0]?.id ?? "");
   const activeQuote = useMemo(
     () => quotations.find((q) => q.id === selectedId) ?? quotations[0],
     [quotations, selectedId],
   );
 
-  if (!activeQuote) return null;
+  if (!activeQuote) return <EmptyState title="No quotes yet" hint="Open a client in the pipeline to prepare a quote." />;
   const totals = computeQuotationTotals(activeQuote);
 
   const addLineItem = () => {
@@ -94,6 +97,15 @@ export function QuotesInvoicesView({
       </div>
 
       {/* Quote Editor */}
+      {jobs ? (
+        <section className="lg:col-span-8 soft-card rounded-[22px] p-6 space-y-5">
+          <h3>{activeQuote.clientName} · {activeQuote.quoteNumber}</h3>
+          {activeQuote.items.map(item=><p key={item.id}>{item.description} · {formatInr(item.unitPriceInr*item.qty)}</p>)}
+          <p>Balance · {formatInr(totals.balanceDue)}</p>
+          <button className="bg-black text-white rounded-full px-5 py-3" onClick={()=>jobs.jump(activeQuote.leadId,"Quote details",activeQuote.id)}>Open job quote</button>
+          {activeQuote.status==="accepted"&&<button className="rounded-full px-5 py-3" onClick={()=>jobs.jump(activeQuote.leadId,"Payments",activeQuote.id)}>Payments</button>}
+        </section>
+      ) : (
       <div className="lg:col-span-8 soft-card rounded-[22px] p-6 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-black/[0.06] dark:border-white/[0.08] pb-4">
           <div>
@@ -290,7 +302,7 @@ export function QuotesInvoicesView({
             </span>
           </div>
         </div>
-      </div>
+      </div>)}
     </div>
   );
 }

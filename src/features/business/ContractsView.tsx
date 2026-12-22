@@ -1,3 +1,4 @@
+import { EmptyState } from "@/prototype/EmptyState";
 import { useMemo, useRef, useState, type PointerEvent } from 'react';
 import { ArrowCounterClockwise, CheckCircle, Signature } from '@phosphor-icons/react';
 import { formatInr } from '@/lib/studioMath';
@@ -24,7 +25,7 @@ export function ContractsView({
     [contracts, selectedId],
   );
 
-  if (!active) return null;
+  if (!active) return <EmptyState title="No agreements yet" hint="Client agreements will appear here for review and signing." />;
 
   const getCoords = (e: PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;

@@ -1,3 +1,4 @@
+import { useWorkspaceState } from "../../prototype/workspace";
 import { usePreview } from "@/prototype/preview";
 import { useEffect, useState } from "react";
 import {
@@ -96,12 +97,12 @@ function readChecklist(
 
 export function ShotListGearView() {
   const preview = usePreview();
-  const [shots, setShots] = useState(() =>
+  const [shots, setShots] = useWorkspaceState(preview?"checklist.shots":null, () =>
     preview
       ? INITIAL_SHOTS
       : readChecklist("stillroom-shot-list", INITIAL_SHOTS),
   );
-  const [gear, setGear] = useState(() =>
+  const [gear, setGear] = useWorkspaceState(preview?"checklist.gear":null, () =>
     preview ? INITIAL_GEAR : readChecklist("stillroom-gear-list", INITIAL_GEAR),
   );
   const [saveFailed, setSaveFailed] = useState(false);

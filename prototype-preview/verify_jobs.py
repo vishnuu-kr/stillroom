@@ -1,0 +1,98 @@
+import json, os, tempfile
+from pathlib import Path
+d=Path(tempfile.mkdtemp())
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+ b=p.chromium.launch()
+ t=b.new_page(viewport={'width':1366,'height':900})
+ t.set_default_timeout(3500)
+ errors=[]
+ t.on('pageerror',lambda e:errors.append(str(e)))
+ t.goto(os.getenv('STILLROOM_URL','http://127.0.0.1:5173'),wait_until='networkidle')
+ def snap(n):
+  t.wait_for_timeout(260)
+  t.screenshot(path=str(d/f'Settings-{n}.jpg'),quality=91)
+ def click(n):t.get_by_text(n,exact=True).filter(visible=True).first.click()
+ dialog=t.locator('dialog[open]')
+ def fill(name,value):dialog.locator(f'input[name={name}]').fill(value)
+ click('Business')
+ click('New inquiry')
+ for key,val in dict(client='Aria',phone='9123456789',shoot='Wedding',date='2026-12-19',budget='40000',next='Review venue',owner='Anu').items():fill(key,val)
+ dialog.locator('[name=source]').select_option('Referral')
+ fill('referrer','Jay')
+ dialog.locator('input[type=date]').last.fill('2026-12-01')
+ click('Add inquiry')
+ click('Create quote')
+ dialog.locator('input[type=time]').first.fill('16:30')
+ for i in range(2):dialog.get_by_text('Duplicate').last.click()
+ click('Move to quoted')
+ click('Done')
+ click('Review quote')
+ click('Review booking')
+ assert dialog.get_by_text('Confirm booking',exact=True).last.is_disabled(),dialog.inner_text()
+ snap('conflict')
+ while dialog.get_by_text('Use next gap').count():dialog.get_by_text('Use next gap').first.click()
+ click('Confirm booking')
+ click('Done')
+ click('View booking')
+ with t.expect_download() as calendar:dialog.get_by_text('Download calendar').click()
+ assert calendar.value.path().read_text('utf8').count('BEGIN:VEVENT')==3
+ t.keyboard.press('Escape')
+ t.locator('.job-bar button').last.click()
+ for price in ['30000','20000']:
+  fill('payment',price)
+  click('Record payment')
+ assert '70,000' in dialog.inner_text(),dialog.inner_text()
+ fill('payment','20000')
+ click('Record payment')
+ assert 'Possible duplicate' in dialog.inner_text()
+ click('Cancel')
+ click('Reverse payment')
+ click('Confirm reversal')
+ assert '90,000' in dialog.inner_text(),dialog.inner_text()
+ snap('payments')
+ for width in [390,320]:
+  t.set_viewport_size(dict(width=width,height=820))
+  t.wait_for_timeout(300)
+  assert dialog.evaluate('e=>e.scrollWidth<=e.clientWidth+1'),width
+  snap('payment'+str(width))
+ t.set_viewport_size(dict(width=1366,height=900))
+ t.keyboard.press('Escape')
+ click('Home')
+ snap('queue')
+ t.locator('.job-task').filter(has_text='Aria').filter(has_text='Payments').locator('button').first.click()
+ assert '90,000' in dialog.inner_text(),dialog.inner_text()
+ t.keyboard.press('Escape')
+ click('Home')
+ click('Snooze 1 day')
+ click('Complete')
+ def settings():t.locator('.avatar:visible').first.click()
+ settings()
+ with t.expect_download() as download:click('Download backup')
+ path=download.value.path()
+ data=json.loads(path.read_text('utf8'))
+ assert data['version']==1 and len(data['quotations'][0]['journal']['entries'])==3
+ assert sum(s.get('quoteId')==data['quotations'][0]['id'] for s in data['bookingSlots'])==3
+ assert data['leads'][0]['contact']['referrer']=='Jay'
+ t.reload(wait_until='networkidle')
+ settings()
+ with t.expect_download() as after:click('Download backup')
+ fresh=json.loads(after.value.path().read_bytes())
+ assert {k:v for k,v in fresh.items() if k!='saved'}=={k:v for k,v in data.items() if k!='saved'}
+ data['leads'][0]['contact']['referrer']='Replacement'
+ upload=t.locator('.job-upload input')
+ upload.set_input_files(dict(name='bad.json',mimeType='application/json',buffer=b'{}'))
+ t.get_by_text('Invalid or unsupported').first.wait_for()
+ upload.set_input_files(dict(name='jobs.json',mimeType='application/json',buffer=json.dumps(data).encode()))
+ click('Cancel')
+ upload.set_input_files(dict(name='jobs.json',mimeType='application/json',buffer=json.dumps(data).encode()))
+ click('Replace job records')
+ t.get_by_text('Undo restore').first.wait_for()
+ with t.expect_download() as changed:click('Download backup')
+ assert json.loads(changed.value.path().read_bytes())['leads'][0]['contact']['referrer']=='Replacement'
+ click('Undo restore')
+ click('Replace job records')
+ with t.expect_download() as old:click('Download backup')
+ assert json.loads(old.value.path().read_bytes())['leads'][0]['contact']['referrer']=='Jay'
+ assert not errors,errors
+ print('Job workflow passed')

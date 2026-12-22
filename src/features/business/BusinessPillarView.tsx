@@ -152,11 +152,7 @@ export function BusinessPillarView({
           </span>
         </div>
       )}
-      {preview && (
-        <div hidden={subTab !== "tasks"}>
-          <WorkBoard staff={staff} />
-        </div>
-      )}
+      {preview && subTab === "tasks" && <WorkBoard staff={staff} />}
       {subTab === "pipeline" && (
         <LeadsPipelineView
           leads={leads}

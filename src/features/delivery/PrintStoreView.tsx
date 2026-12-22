@@ -132,7 +132,7 @@ export function PrintStoreView({
                 </button>
               </div>
 
-              <div className="mt-5 grid grid-cols-3 gap-3 rounded-2xl studio-well p-3.5">
+              <div className="mt-5 grid grid-cols-[1fr_1.25fr_1fr] items-center gap-2 rounded-2xl studio-well p-3 sm:gap-3 sm:p-3.5">
                 <div>
                   <p className="text-[10.5px] font-medium text-[#787C86]">
                     Lab Cost
@@ -154,7 +154,7 @@ export function PrintStoreView({
                     onChange={(e) =>
                       onUpdatePrice(product.id, Number(e.target.value) || 0)
                     }
-                    className="mt-0.5 w-24 rounded-lg border border-black/[0.1] dark:border-white/[0.15] bg-white dark:bg-[#131519] px-2 py-0.5 font-mono text-[13px] font-bold"
+                    className="mt-1 w-full min-w-0 rounded-lg border border-black/[0.1] dark:border-white/[0.15] bg-white dark:bg-[#131519] px-1.5 py-2 font-mono text-[13px] font-bold"
                   />
                 </div>
                 <div>

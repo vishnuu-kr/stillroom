@@ -1,3 +1,4 @@
+import { useWorkspaceState } from "../prototype/workspace";
 import { useCallback, useEffect, useState } from 'react';
 import {
   SAMPLE_ALBUMS,
@@ -85,7 +86,7 @@ function loadStudioState(): PersistedStudioState {
 }
 
 export function useStudioStore(preview=false) {
-  const [state, setState] = useState<PersistedStudioState>(preview ? DEFAULT_STUDIO_STATE : loadStudioState);
+  const [state, setState] = useWorkspaceState<PersistedStudioState>(preview ? "studio" : null, preview ? DEFAULT_STUDIO_STATE : loadStudioState);
   const [studioSaveFailed, setStudioSaveFailed] = useState(false);
 
   useEffect(() => {
@@ -246,6 +247,31 @@ export function useStudioStore(preview=false) {
     setState((prev) => ({ ...prev, portfolio: { ...prev.portfolio, ...patch } }));
   }, []);
 
+  const replaceJobs = useCallback(({ leads, quotations, bookingSlots }: Pick<PersistedStudioState, 'leads' | 'quotations' | 'bookingSlots'>) => {
+    setState(prev => ({ ...prev, leads, quotations, bookingSlots }));
+  }, []);
+
+  const updateLead = useCallback((lead: CrmLead) => {
+    setState(prev => {
+      const linked = new Set(prev.quotations.filter(q => q.leadId === lead.id).map(q => q.id));
+      return {
+        ...prev,
+        leads: prev.leads.map(l => l.id === lead.id ? lead : l),
+        quotations: prev.quotations.map(q => linked.has(q.id) ? {...q, clientName: lead.clientName} : q),
+        bookingSlots: prev.bookingSlots.map(s => s.quoteId && linked.has(s.quoteId) ? {...s, clientName: lead.clientName} : s),
+      };
+    });
+  }, []);
+
+  const saveBookingSlot = useCallback((slot: BookingSlot) => {
+    setState((prev) => ({
+      ...prev,
+      bookingSlots: prev.bookingSlots.some((s) => s.id === slot.id)
+        ? prev.bookingSlots.map((s) => s.id === slot.id ? slot : s)
+        : [...prev.bookingSlots, slot],
+    }));
+  }, []);
+
   const reserveBookingSlot = useCallback((slotId: string, clientName: string) => {
     setState((prev) => ({
       ...prev,
@@ -265,6 +291,7 @@ export function useStudioStore(preview=false) {
   const addLead = useCallback((lead: Omit<CrmLead, 'id'>) => {
     const created: CrmLead = { ...lead, id: `lead-${Date.now().toString(36)}` };
     setState((prev) => ({ ...prev, leads: [created, ...prev.leads] }));
+    return created;
   }, []);
 
   const updateQuotation = useCallback((quoteId: string, patch: Partial<Quotation>) => {
@@ -277,6 +304,14 @@ export function useStudioStore(preview=false) {
   const addQuotation = useCallback((quote: Omit<Quotation, 'id'>) => {
     const created: Quotation = { ...quote, id: `qt-${Date.now().toString(36)}` };
     setState((prev) => ({ ...prev, quotations: [created, ...prev.quotations] }));
+    return created;
+  }, []);
+
+  const removeDraft = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      quotations: prev.quotations.filter((q) => q.id !== id || q.status !== 'draft'),
+    }));
   }, []);
 
   const signContract = useCallback((contractId: string, signatureDataUrl: string) => {
@@ -315,6 +350,15 @@ export function useStudioStore(preview=false) {
     }));
   }, []);
 
+  const saveWorkflowRule = useCallback((rule: WorkflowRule) => {
+    setState((prev) => ({
+      ...prev,
+      workflows: prev.workflows.some((w) => w.id === rule.id)
+        ? prev.workflows.map((w) => w.id === rule.id ? rule : w)
+        : [rule, ...prev.workflows],
+    }));
+  }, []);
+
   const toggleWorkflowRule = useCallback((ruleId: string) => {
     setState((prev) => ({
       ...prev,
@@ -337,13 +381,18 @@ export function useStudioStore(preview=false) {
     updateAlbum,
     updateInvitation,
     updatePortfolio,
+    replaceJobs,
+    updateLead,
+    saveBookingSlot,
     reserveBookingSlot,
     moveLeadStage,
     addLead,
     updateQuotation,
     addQuotation,
+    removeDraft,
     signContract,
     toggleStaffPermission,
+    saveWorkflowRule,
     toggleWorkflowRule,
   };
 }

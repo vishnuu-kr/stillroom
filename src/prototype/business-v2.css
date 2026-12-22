@@ -1,0 +1,904 @@
+.os .studio-home.business-v2 {
+  nav button:first-child {
+    background: none;
+    color: white;
+    box-shadow: none;
+  }
+  nav button:nth-child(5) {
+    background: white;
+    color: #1d2934;
+    box-shadow: 0 2px 8px #1233;
+  }
+  .hero {
+    height: 193px;
+  }
+  .hero .mascot {
+    width: 1.35em;
+    right: -1.88em;
+    bottom: -0.92em;
+    z-index: 3;
+    transform: rotate(3deg);
+  }
+  .hero .spark {
+    right: -0.85em;
+    top: 0.36em;
+  }
+  #planner {
+    display: grid;
+    grid-template-columns: 1.17fr 1fr;
+    gap: 24px;
+    background: white;
+    box-shadow:
+      0 7px 30px #2c291613,
+      0 1px 5px #14141409;
+    border-radius: 29px;
+    padding: 10px;
+  }
+  #directory {
+    padding: 17px 13px 13px 23px;
+    min-width: 0;
+  }
+  .line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .line h2 {
+    font-size: 24px;
+    letter-spacing: -1.1px;
+  }
+  .line h2 span {
+    color: #777779;
+    font-weight: 500;
+  }
+
+  .dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: #41b383;
+    border-radius: 8px;
+  }
+
+  #feature {
+    border-radius: 21px;
+    overflow: hidden;
+    position: relative;
+    isolation: isolate;
+    background: #333a34;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    min-height: 380px;
+    padding: 27px;
+    gap: 8px;
+  }
+  #feature > img,
+  #feature:before {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+  }
+  #feature:before {
+    content: "";
+    background: linear-gradient(
+      #1112,
+      transparent 30%,
+      #170e0680 59%,
+      #160d05db
+    );
+    z-index: -1;
+  }
+  .tag {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 650;
+    padding: 7px 11px;
+    background: #fffef8;
+    color: #212322;
+    border-radius: 30px;
+    width: fit-content;
+  }
+  #feature .tag {
+    position: absolute;
+    top: 19px;
+    left: 20px;
+  }
+  #feature h3 {
+    font: italic 440 clamp(36px, 3.5vw, 54px)/1 var(--font-serif);
+    letter-spacing: -0.055em;
+    margin: 2px 0 0;
+    overflow-wrap: anywhere;
+  }
+  #feature small {
+    letter-spacing: 0.11em;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  #feature .primary {
+    margin-top: 13px;
+    color: #171718;
+    background: white;
+    width: 100%;
+    height: 48px;
+    flex: none;
+  }
+  #shortcuts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 23px 0 25px;
+    border-bottom: 1px solid #deded8;
+  }
+  #shortcuts button {
+    font-weight: 650;
+    letter-spacing: -0.3px;
+    gap: 11px;
+    height: 42px;
+    background: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  #shortcuts button + button {
+    border-left: 1px solid #deded9;
+  }
+  #shortcuts svg {
+    width: 34px;
+    height: 34px;
+    stroke-width: 1.4;
+  }
+  #list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .entry {
+    width: 100%;
+    text-align: left;
+    background: white;
+    padding: 13px;
+    gap: 14px;
+    justify-content: start;
+    box-shadow: 0 2px 7px #23241706;
+    border-radius: 20px;
+  }
+  .entry .tile {
+    border-radius: 14px;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    font-weight: 750;
+    width: 62px;
+    height: 66px;
+    background: #fff0dd;
+    color: #844319;
+    font-size: 23px;
+    flex: none;
+  }
+  .entry .tile small {
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+  .entry:nth-child(2) .tile {
+    background: #eaf4ff;
+    color: #29537b;
+  }
+  .entry:nth-child(3) .tile {
+    background: #eeeafa;
+    color: #534385;
+  }
+  .entry b {
+    display: block;
+    font-size: 15px;
+    letter-spacing: -0.5px;
+    overflow-wrap: anywhere;
+  }
+  .entry span small {
+    display: block;
+    font-size: 12px;
+    color: #686866;
+    margin-top: 5px;
+  }
+  .entry svg {
+    margin-left: auto;
+    width: 16px;
+  }
+  dialog {
+    max-height: 92svh;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  dialog .primary {
+    margin: 15px 0 0;
+    width: 100%;
+  }
+  dialog .entry {
+    margin: 10px 0;
+  }
+  dialog label {
+    display: block;
+    font-weight: 650;
+    margin-top: 15px;
+  }
+  dialog input,
+  dialog select {
+    width: 100%;
+    background: #f4f4f0;
+    border: 0;
+    padding: 12px;
+    font: inherit;
+    margin-top: 7px;
+    border-radius: 12px;
+  }
+  dialog .line {
+    padding: 14px 0;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+    width: 100%;
+  }
+  dialog .line span {
+    overflow-wrap: anywhere;
+  }
+  dialog input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: black;
+  }
+  dialog img.banner {
+    height: 165px;
+    object-fit: cover;
+    margin: 0 0 12px;
+  }
+  dialog h3 {
+    font-size: 24px;
+    letter-spacing: -0.9px;
+    margin: 10px 0;
+    overflow-wrap: anywhere;
+  }
+  dialog .sub {
+    margin: auto;
+    padding: 12px 0 0;
+    font-size: 13px;
+  }
+  @media (max-width: 970px) {
+    #planner {
+      gap: 6px;
+    }
+    #directory {
+      padding: 14px 10px;
+    }
+    #feature {
+      padding: 20px;
+    }
+    #list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .line h2 {
+      font-size: 20px;
+    }
+    #shortcuts button {
+      gap: 6px;
+    }
+  }
+  @media (max-width: 730px) {
+    .hero {
+      height: 138px;
+    }
+    .hero h1 {
+      font-size: 8.25vw;
+    }
+    .hero .mascot {
+      width: 17vw;
+      right: 6%;
+      bottom: -7px;
+      max-width: 75px;
+    }
+    .hero .spark {
+      display: none;
+    }
+    #planner {
+      display: block;
+      padding: 7px;
+      border-radius: 23px;
+    }
+    #directory {
+      padding: 12px 8px 16px;
+    }
+    #feature {
+      min-height: 245px;
+      border-radius: 18px;
+      gap: 4px;
+      padding: 16px;
+      font-size: 12px;
+    }
+    #feature .tag {
+      top: 12px;
+      left: 12px;
+      font-size: 10px;
+    }
+    #feature small {
+      font-size: 10px;
+    }
+    #feature .primary {
+      height: 41px;
+      margin-top: 8px;
+    }
+    #shortcuts {
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 15px 0;
+    }
+    #shortcuts button {
+      font-size: 13px;
+      background: white;
+      border-radius: 15px;
+      height: 48px;
+    }
+    #shortcuts button + button {
+      border: 0;
+    }
+    #shortcuts svg {
+      width: 27px;
+    }
+    .line h2 {
+      font-size: 18px;
+    }
+    main {
+      padding-bottom: 80px;
+    }
+  }
+  @media (max-width: 370px) {
+    .line h2 {
+      font-size: 16px;
+    }
+  }
+  .tag:before {
+    display: none;
+  }
+  #feature h3 {
+    margin-bottom: 2px;
+  }
+  .line h2 span {
+    margin-left: 3px;
+  }
+  #directory,
+  #feature,
+  #planner {
+    min-width: 0;
+  }
+  #feature .primary {
+    padding: 0 12px;
+  }
+  @media (max-width: 730px) {
+    #feature {
+      min-height: 232px;
+    }
+    .hero {
+      height: 134px;
+    }
+    #directory {
+      padding-bottom: 12px;
+    }
+  }
+  @media (max-width: 370px) {
+    .tools {
+      gap: 4px;
+    }
+    .tools button {
+      width: 29px;
+      height: 29px;
+    }
+    .logo {
+      font-size: 18px;
+    }
+    .logo svg {
+      width: 24px;
+    }
+    #shortcuts button {
+      gap: 5px;
+      font-size: 12px;
+    }
+    #shortcuts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  #planner {
+    width: 100%;
+  }
+  @media (max-width: 370px) {
+    #directory {
+      padding-left: 3px;
+      padding-right: 3px;
+    }
+  }
+  #directory {
+    padding: 12px 5px 8px 16px;
+  }
+  #count {
+    font-size: 16px;
+    color: #757575;
+    letter-spacing: -0.5px;
+  }
+  #add {
+    color: white;
+    background: #19191b;
+    border-radius: 50px;
+    height: 40px;
+    padding: 0 17px;
+    font-size: 13px;
+    font-weight: 650;
+    gap: 5px;
+  }
+  #add svg {
+    width: 16px;
+  }
+  #tabs {
+    display: flex;
+    background: #f5f5f3;
+    border-radius: 14px;
+    margin: 17px 0 10px;
+    padding: 4px;
+    gap: 2px;
+  }
+  #tabs button {
+    flex: 1;
+    font-size: 13px;
+    height: 33px;
+    font-weight: 600;
+    color: #616163;
+    border-radius: 11px;
+    letter-spacing: -0.2px;
+  }
+  #tabs button[aria-pressed="true"] {
+    background: white;
+    box-shadow: 0 1px 4px #19191915;
+    color: #151515;
+  }
+  .client {
+    width: 100%;
+    padding: 10px 12px;
+    gap: 12px;
+    text-align: left;
+    border-radius: 17px;
+    justify-content: start;
+  }
+  .client[aria-pressed="true"] {
+    background: #f1f6fc;
+    box-shadow: inset 0 0 0 1px #d7e6f5;
+  }
+  .client img,
+  dialog .client img {
+    width: 48px;
+    height: 48px;
+    flex: none;
+    border-radius: 50%;
+    object-fit: cover;
+    margin: 0;
+  }
+  .client > span,
+  .entry > span {
+    min-width: 0;
+    flex: 1;
+  }
+  .client strong,
+  .entry b,
+  .entry span small {
+    display: block;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  .client strong {
+    font-size: 15px;
+    letter-spacing: -0.45px;
+  }
+  .client small {
+    display: block;
+    margin-top: 4px;
+    color: #666;
+    font-size: 12px;
+  }
+  .client > b {
+    font-size: 14px;
+    white-space: nowrap;
+    letter-spacing: -0.45px;
+  }
+  .status {
+    font-size: 12px;
+    letter-spacing: 0;
+    font-weight: 650;
+    border-radius: 20px;
+    color: #784210;
+    background: #ffedcf;
+    padding: 5px 10px;
+    font-style: normal;
+  }
+  .s1 {
+    color: #365691;
+    background: #deebff;
+  }
+  .s2 {
+    color: #196140;
+    background: #d9f5e6;
+  }
+  .s3 {
+    color: #704699;
+    background: #f2e7ff;
+  }
+  #feature .tag {
+    cursor: pointer;
+  }
+  .s0.dot {
+    background: #eca433;
+  }
+  .s1.dot {
+    background: #669bf1;
+  }
+  .s2.dot {
+    background: #39ae83;
+  }
+  .s3.dot {
+    background: #af78d8;
+  }
+  #feature .primary {
+    font-size: 14px;
+  }
+  .entry .tile {
+    height: 56px;
+    width: 56px;
+  }
+  .entry .tile svg {
+    width: 25px;
+    height: 25px;
+    margin: auto;
+  }
+  #clients {
+    max-height: 281px;
+    overflow: auto;
+    min-height: 265px;
+  }
+  dialog .line b {
+    flex: none;
+  }
+  dialog .line {
+    gap: 12px;
+  }
+  #body h3 {
+    font-weight: 700;
+  }
+  dialog .head {
+    margin-bottom: 14px;
+  }
+  .track {
+    display: flex;
+    margin: 22px 0;
+    gap: 0;
+  }
+  .track span {
+    flex: 1;
+    text-align: center;
+    position: relative;
+    font-size: 11px;
+    padding-top: 22px;
+    color: #696969;
+  }
+  .track span:before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 6px;
+    width: 100%;
+    height: 2px;
+    background: #e4e4e1;
+  }
+  .track span:first-child:before {
+    width: 50%;
+    left: 50%;
+  }
+  .track span:last-child:before {
+    width: 50%;
+  }
+  .track span:after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: calc(50% - 7px);
+    background: #ddd;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    width: 10px;
+    height: 10px;
+  }
+  .track .done:after,
+  .track .done:before {
+    background: #46b891;
+  }
+  .track .now:after {
+    background: #1c1c1e;
+    box-shadow: 0 0 0 3px #19191918;
+  }
+  .track .now {
+    font-weight: 750;
+    color: #111;
+  }
+  input[type="checkbox"] {
+    flex: none;
+  }
+  @media (max-width: 970px) {
+    .client {
+      gap: 7px;
+      padding: 10px 7px;
+    }
+    .client img {
+      width: 39px;
+      height: 39px;
+    }
+    .client strong {
+      font-size: 13px;
+    }
+    .client > b {
+      font-size: 12px;
+    }
+    .status {
+      font-size: 12px;
+      padding: 4px 7px;
+    }
+    #directory {
+      padding: 10px 5px;
+    }
+    #tabs button {
+      font-size: 11px;
+      padding: 0 3px;
+      min-width: 0;
+    }
+    #shortcuts button {
+      font-size: 12px;
+    }
+  }
+  @media (max-width: 730px) {
+    #feature {
+      min-height: 250px;
+    }
+    #clients {
+      min-height: 0;
+      max-height: 225px;
+    }
+    .client {
+      height: 55px;
+    }
+    .client img {
+      width: 36px;
+      height: 36px;
+    }
+    .client small {
+      margin-top: 2px;
+      font-size: 11px;
+    }
+    #tabs {
+      margin: 11px 0 6px;
+    }
+    #tabs button {
+      height: 29px;
+    }
+    #add {
+      height: 34px;
+      font-size: 12px;
+    }
+    #shortcuts button {
+      gap: 5px;
+    }
+    #directory {
+      padding: 8px 4px;
+    }
+    .hero {
+      height: 126px;
+    }
+  }
+  @media (max-width: 370px) {
+    .client img {
+      width: 29px;
+      height: 29px;
+    }
+    .client {
+      gap: 5px;
+      padding: 5px;
+    }
+    .client strong {
+      font-size: 12px;
+    }
+    .client > b {
+      font-size: 11px;
+    }
+    #tabs button {
+      font-size: 10px;
+    }
+    .status {
+      font-size: 12px;
+      padding: 4px;
+    }
+    #shortcuts button {
+      font-size: 11px;
+    }
+    #shortcuts svg {
+      width: 24px;
+    }
+  }
+  @media (min-width: 731px) {
+    #shortcuts button {
+      background: #ffffffaa;
+      border-radius: 10px;
+      height: 45px;
+      font-size: 13px;
+      border-color: #deded8;
+    }
+  }
+  @media (min-width: 971px) {
+    #add {
+      height: 36px;
+      font-size: 12px;
+    }
+    #tabs button {
+      height: 30px;
+      font-size: 12px;
+    }
+    #clients .client {
+      padding-inline: 7px;
+    }
+    #feature .primary {
+      height: 42px;
+    }
+    #feature .tag {
+      top: 14px;
+      left: 15px;
+      font-size: 11px;
+    }
+  }
+  .client .status {
+    font-family: var(--font-sans);
+    font-style: normal;
+    letter-spacing: -0.15px;
+  }
+  #clients .client {
+    gap: 11px;
+  }
+  #feature .tag svg {
+    width: 14px;
+  }
+
+  @media (max-width: 970px) {
+    #shortcuts button {
+      font-size: 12px;
+    }
+    #clients .client {
+      gap: 7px;
+    }
+  }
+  @media (max-width: 730px) {
+    #feature {
+      min-height: 229px;
+      padding: 15px;
+    }
+    #feature .primary {
+      height: 40px;
+    }
+    #directory {
+      padding-bottom: 6px;
+    }
+    #clients .client {
+      height: 53px;
+    }
+    #clients {
+      max-height: 213px;
+    }
+    #shortcuts button {
+      height: 46px;
+    }
+    #shortcuts svg {
+      flex: none;
+    }
+  }
+  @media (max-width: 370px) {
+    #clients .client {
+      gap: 4px;
+    }
+    #shortcuts button {
+      font-size: 10px;
+    }
+  }
+  @media (max-width: 970px) {
+    nav button:last-child {
+      color: #1d2934;
+      background: white;
+    }
+  }
+  #feature {
+    padding-top: 64px;
+    overflow-wrap: anywhere;
+  }
+  #feature h3 {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+    letter-spacing: -.04em;
+    &[data-long] {
+      font-size: clamp(24px, 2.2vw, 34px);
+      letter-spacing: -.02em;
+      line-height: 1.22;
+    }
+  }
+  #feature .tag {
+    background: white;
+    color: #1a191a;
+    font-weight: 650;
+    font-size: 12px;
+  }
+  #tabs button {
+    min-width: 0;
+  }
+  #clients {
+    overscroll-behavior: contain;
+  }
+  #shortcuts svg {
+    flex: none;
+  }
+  dialog .primary {
+    margin-top: 15px;
+    width: 100%;
+  }
+  dialog input {
+    color: #19191b;
+  }
+  dialog .head h2 {
+    font-size: 20px;
+  }
+  dialog .line b {
+    max-width: 52%;
+    overflow-wrap: anywhere;
+  }
+  dialog summary {
+    padding: 12px 0;
+    cursor: pointer;
+  }
+  dialog h3 {
+    font-weight: 700;
+  }
+  .track button {
+    margin: auto;
+  }
+  dialog .client {
+    padding: 10px 4px;
+    gap: 6px;
+  }
+  dialog .client img {
+    height: 36px;
+    width: 36px;
+  }
+  dialog .client strong {
+    font-size: 13px;
+  }
+  dialog .client > b {
+    font-size: 12px;
+  }
+  @media (max-width: 480px) {
+    dialog {
+      padding: 18px;
+    }
+    dialog .client img {
+      display: none;
+    }
+    dialog .line {
+      font-size: 12px;
+    }
+    dialog .client small {
+      font-size: 10px;
+    }
+  }
+}
