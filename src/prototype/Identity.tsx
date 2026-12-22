@@ -38,18 +38,8 @@ export function Glyph({ i, size = 20 }: { i: number; size?: number }) {
 }
 export function Mark({ size = 32 }: { size?: number }) {
   return (
-    <svg aria-hidden viewBox="0 0 40 40" width={size} height={size}>
-      <rect width="40" height="40" rx="12" fill="#17191c" />
-      <g>
-        {Array.from({ length: 6 }, (_, i) => (
-          <path
-            key={i}
-            transform={"rotate(" + i * 60 + " 20 20)"}
-            d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z"
-            fill={i === 0 ? "#ffbc57" : "white"}
-          />
-        ))}
-      </g>
+    <svg aria-hidden="true" viewBox="0 0 40 40" width={size} height={size}>
+      <g><image href="/favicon.svg" width="40" height="40" /></g>
     </svg>
   );
 }

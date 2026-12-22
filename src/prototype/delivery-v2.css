@@ -1,0 +1,877 @@
+.os .studio-home.delivery-v2 {
+  nav button:first-child {
+    background: transparent;
+    color: white;
+    box-shadow: none;
+  }
+  nav button:nth-child(3) {
+    background: white;
+    color: #1d2934;
+    box-shadow: 0 2px 8px #1233;
+  }
+  .hero {
+    height: 193px;
+  }
+  .hero .mascot {
+    width: 1.37em;
+    right: -1.8em;
+    bottom: -0.93em;
+    z-index: 2;
+    transform: rotate(6deg);
+  }
+  .hero .spark {
+    top: 0.48em;
+    right: -0.8em;
+  }
+  #designer {
+    display: grid;
+    grid-template-columns: 1.54fr 1fr;
+    border: 9px solid #fff;
+    box-shadow:
+      0 7px 30px #2c291613,
+      0 1px 5px #14141409;
+    background: white;
+    border-radius: 29px;
+    position: relative;
+  }
+  .art {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 21px;
+    color: white;
+    background: #242321;
+    min-height: 380px;
+    display: flex;
+    align-items: end;
+    justify-content: center;
+  }
+  .art > figure {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    inset: 0;
+    object-fit: cover;
+    object-position: center var(--focus, 39%);
+    z-index: -2;
+  }
+  .art:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      #16140d44,
+      transparent 24%,
+      transparent 40%,
+      #160e0bbd 100%
+    );
+  }
+  .art .signature {
+    position: absolute;
+    top: 23px;
+    left: 25px;
+    font-size: 15px;
+    letter-spacing: -0.85px;
+    font-weight: 800;
+    text-shadow: 0 1px 3px #0003;
+  }
+  .art .expand {
+    position: absolute;
+    right: 17px;
+    top: 17px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #14141540;
+    border: 1px solid #fff5;
+    backdrop-filter: blur(12px);
+  }
+  .art .expand svg {
+    width: 17px;
+  }
+  .caption {
+    text-align: center;
+    padding: 0 15px 32px;
+    text-shadow: 0 1px 8px #100c0926;
+  }
+  .caption h2 {
+    font: italic 440 clamp(36px, 4.1vw, 60px)/1 var(--font-serif);
+    letter-spacing: -0.055em;
+    margin: 9px 0;
+  }
+  .caption small {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-weight: 650;
+  }
+  .caption span {
+    font-size: 13px;
+  }
+  .modern h2 {
+    font: 700 clamp(28px, 3.4vw, 48px)/1.1 var(--font-sans);
+    letter-spacing: -0.06em;
+  }
+  .art.split {
+    background: #f6efe3;
+    color: #382315;
+    align-items: center;
+    justify-content: start;
+  }
+  .art.split:before {
+    display: none;
+  }
+  .split > figure {
+    width: 51%;
+    left: 49%;
+  }
+  .split .caption {
+    width: 49%;
+    padding: 0 15px;
+    text-shadow: none;
+  }
+  .split .signature {
+    text-shadow: none;
+  }
+  .split h2 {
+    font-size: 40px;
+  }
+  .duo figure {
+    width: 50%;
+    border-right: 2px solid white;
+  }
+  .duo figure + figure {
+    left: 50%;
+    border-right: none;
+  }
+  .config {
+    display: grid;
+    gap: 19px;
+    align-content: center;
+    min-width: 0;
+    padding: 23px 24px 23px 32px;
+  }
+  .config h2 {
+    font-size: 24px;
+  }
+  .between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .label {
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    font-size: 14px;
+  }
+  #switch {
+    max-width: 100%;
+    text-align: left;
+    justify-content: flex-start;
+    font-size: 22px;
+    font-weight: 760;
+    letter-spacing: -1px;
+  }
+  #switch svg {
+    transform: rotate(90deg);
+    width: 17px;
+  }
+  .config small,
+  .summary {
+    color: #676768;
+    font-size: 13px;
+  }
+  .summary {
+    margin-top: 5px;
+  }
+  #thumbs {
+    display: flex;
+    gap: 8px;
+    overflow: auto;
+    padding: 5px;
+    margin: 4px -5px -5px;
+  }
+  #thumbs button {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    width: 68px;
+    height: 65px;
+    border-radius: 12px;
+    flex: none;
+  }
+  #thumbs img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+  }
+  #thumbs button[aria-pressed="true"] {
+    outline: 2px solid #18181a;
+    outline-offset: 2px;
+  }
+  #thumbs b {
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+    border-radius: 50%;
+    background: white;
+    color: #111;
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+  }
+  #thumbs svg {
+    width: 13px;
+    stroke-width: 2.6;
+  }
+  #layouts {
+    display: flex;
+    background: #f3f3f1;
+    border-radius: 14px;
+    padding: 4px;
+    gap: 2px;
+  }
+  #layouts button {
+    flex: 1;
+    height: 37px;
+    border-radius: 11px;
+    font-size: 13px;
+    letter-spacing: -0.25px;
+    font-weight: 620;
+    color: #68696a;
+  }
+  #layouts button[aria-pressed="true"] {
+    background: white;
+    color: #171718;
+    box-shadow: 0 2px 5px #16161615;
+  }
+  #layouts svg {
+    width: 17px;
+  }
+  #tune {
+    font-size: 12px;
+    color: #525254;
+    gap: 6px;
+    font-weight: 600;
+  }
+  #tune svg {
+    width: 16px;
+  }
+  .config .primary {
+    margin: 0;
+    width: 100%;
+    gap: 10px;
+    height: 50px;
+  }
+  #tools {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 23px 0 25px;
+    border-bottom: 1px solid #deded8;
+    gap: 2px;
+  }
+  #tools button {
+    font-size: 14px;
+    font-weight: 650;
+    letter-spacing: -0.3px;
+    gap: 11px;
+    height: 42px;
+  }
+  #tools button + button {
+    border-left: 1px solid #deded9;
+  }
+  #tools svg {
+    width: 34px;
+    height: 34px;
+    stroke-width: 1.4;
+  }
+  #sets {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .set {
+    background: white;
+    justify-content: start;
+    padding: 10px;
+    border-radius: 20px;
+    text-align: left;
+    gap: 14px;
+    box-shadow: 0 2px 7px #23241706;
+  }
+  .set img,
+  dialog .set img {
+    width: 70px;
+    height: 76px;
+    border-radius: 13px;
+    object-fit: cover;
+    margin: 0;
+  }
+  .set b {
+    display: block;
+    font-size: 15px;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+  .set small {
+    color: #676768;
+    font-size: 12px;
+  }
+  .set > svg {
+    margin-left: auto;
+    margin-right: 7px;
+    width: 16px;
+  }
+  .set span {
+    min-width: 0;
+  }
+  #viewer {
+    width: min(940px, 96%);
+    max-height: 94svh;
+    padding: 18px;
+  }
+  #viewer .art {
+    min-height: 0;
+    height: 49svh;
+  }
+  dialog .art img {
+    margin: 0;
+    border-radius: 0;
+    max-height: none;
+    object-fit: cover;
+  }
+  dialog button.set {
+    width: 100%;
+    margin: 8px 0;
+  }
+  #proof {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 15px;
+  }
+  #proof > div {
+    position: relative;
+    min-width: 0;
+  }
+  #proof img {
+    margin: 0;
+    height: 138px;
+    object-fit: cover;
+  }
+  #proof svg {
+    position: absolute;
+    right: 5px;
+    bottom: 5px;
+    background: #17171866;
+    stroke: white;
+    width: 32px;
+    height: 32px;
+    padding: 6px;
+    border-radius: 50%;
+  }
+  #proof [aria-pressed="true"] svg {
+    fill: #ff7252;
+    stroke: #ff7252;
+    background: white;
+  }
+  dialog label {
+    display: block;
+    margin: 16px 0;
+    font-weight: 650;
+  }
+  dialog input[type="range"] {
+    accent-color: #151516;
+    padding: 0;
+  }
+  dialog select {
+    font: inherit;
+    padding: 12px;
+    background: #f4f4f2;
+    border: none;
+    border-radius: 12px;
+    width: 100%;
+    margin-top: 7px;
+  }
+  .dialog-list {
+    width: 100%;
+    justify-content: space-between;
+    padding: 15px 0;
+    border-bottom: 1px solid #ddd;
+  }
+  dialog .primary {
+    margin-top: 16px;
+    width: 100%;
+  }
+  #viewer .head {
+    margin-bottom: 14px;
+  }
+  #viewer .head h2 {
+    font-size: 18px;
+  }
+  @media (max-width: 1050px) {
+    #designer {
+      grid-template-columns: 1.3fr 1fr;
+    }
+    .config {
+      padding: 21px 14px 21px 22px;
+    }
+    #thumbs button {
+      width: 60px;
+      height: 57px;
+    }
+    #tools button {
+      font-size: 13px;
+    }
+    .set {
+      gap: 9px;
+    }
+    .set img {
+      width: 52px;
+      height: 60px;
+    }
+    .set b {
+      font-size: 14px;
+    }
+    .set small {
+      font-size: 11px;
+    }
+  }
+  @media (max-width: 850px) {
+    #designer {
+      grid-template-columns: 1fr 1fr;
+    }
+    #tools button {
+      flex-direction: column;
+      height: 68px;
+      gap: 6px;
+    }
+    #sets {
+      grid-template-columns: 1fr;
+    }
+    .set img {
+      width: 68px;
+      height: 64px;
+    }
+    .set b {
+      font-size: 16px;
+    }
+    .set small {
+      font-size: 13px;
+    }
+    #layouts button {
+      font-size: 12px;
+      gap: 5px;
+    }
+    .hero .mascot {
+      bottom: -1.28em;
+    }
+  }
+  @media (max-width: 730px) {
+    .hero {
+      height: 138px;
+    }
+    .hero h1 {
+      font-size: 8.25vw;
+    }
+    .hero .mascot {
+      width: 16.5vw;
+      right: 6%;
+      bottom: -7px;
+      max-width: 75px;
+    }
+    .hero .spark {
+      display: none;
+    }
+    #designer {
+      display: block;
+      border-width: 6px;
+      border-radius: 23px;
+    }
+    .art {
+      min-height: 0;
+      height: clamp(207px, 62vw, 320px);
+      border-radius: 18px;
+    }
+    .caption {
+      padding-bottom: 19px;
+    }
+    .caption small {
+      font-size: 9px;
+    }
+    .caption h2,
+    .split h2 {
+      font-size: clamp(27px, 8.2vw, 40px);
+      margin: 6px 0;
+    }
+    .caption span {
+      font-size: 11px;
+    }
+    .art .signature {
+      font-size: 13px;
+      top: 17px;
+      left: 16px;
+    }
+    .art .expand {
+      top: 10px;
+      right: 10px;
+      width: 32px;
+      height: 32px;
+    }
+    .config {
+      padding: 17px 11px 11px;
+      gap: 14px;
+    }
+    #switch {
+      font-size: 20px;
+    }
+    .summary {
+      font-size: 12px;
+      margin-top: 2px;
+    }
+    #thumbs button {
+      width: 55px;
+      height: 53px;
+    }
+    #thumbs {
+      gap: 9px;
+    }
+    #tools {
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    #tools button {
+      flex-direction: row;
+      height: 48px;
+      background: white;
+      border-radius: 14px;
+      font-size: 12px;
+    }
+    #tools button + button {
+      border: 0;
+    }
+    #tools svg {
+      width: 26px;
+    }
+    #viewer {
+      padding: 10px;
+    }
+    #viewer .art {
+      height: 34svh;
+    }
+    #proof {
+      grid-template-columns: 1fr 1fr;
+    }
+    #proof img {
+      height: 125px;
+    }
+    .config .primary {
+      height: 46px;
+    }
+    .split h2 {
+      font-size: 25px;
+    }
+    .config .label {
+      font-size: 13px;
+    }
+  }
+  @media (max-width: 360px) {
+    .config {
+      gap: 11px;
+    }
+    #layouts button {
+      font-size: 11px;
+    }
+    #thumbs button {
+      width: 47px;
+      height: 46px;
+    }
+    .config .primary {
+      height: 42px;
+    }
+  }
+  .config {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .caption h2 {
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 370px) {
+    #tools {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    #tools button {
+      font-size: 11px;
+      gap: 4px;
+    }
+    #sets {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .set {
+      min-width: 0;
+    }
+    #switch {
+      font-size: 18px;
+    }
+    #layouts button {
+      padding: 0;
+    }
+  }
+  @media (min-width: 731px) {
+    #tools button {
+      background: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+  }
+  .art > figure {
+    margin: 0;
+    overflow: hidden;
+  }
+  .art figure img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 0;
+  }
+  .art.split .expand {
+    color: white;
+  }
+  .art .signature {
+    max-width: 65%;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  .caption h2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .config,
+  #switch,
+  .set,
+  .set span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  #designer {
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  #thumbs button {
+    overflow: hidden;
+  }
+  #thumbs button[aria-pressed="true"] {
+    outline-offset: 2px;
+  }
+  button:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+  .empty-cover {
+    position: relative;
+    min-height: 260px;
+    overflow: hidden;
+    border-radius: 20px;
+  }
+  .empty-cover img {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .manage {
+    margin: 24px auto 0;
+    font-size: 13px;
+  }
+  dialog {
+    max-height: 90svh;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  dialog input {
+    width: 100%;
+    font: inherit;
+    font-weight: 500;
+    background: #f4f4f2;
+    padding: 12px;
+    border: 0;
+    border-radius: 12px;
+    margin-top: 7px;
+    color: #19191b;
+  }
+  dialog select {
+    color: #19191b;
+  }
+  #proof .inspect {
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  #proof .heart {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    width: 42px;
+    height: 42px;
+  }
+
+  @media (max-width: 730px) {
+    main {
+      padding-bottom: 90px;
+    }
+    .art.split .signature {
+      max-width: 40%;
+    }
+    .art.split .caption {
+      padding: 10px;
+    }
+    .art.split h2 {
+      font-size: clamp(18px, 5vw, 24px);
+    }
+  }
+
+  #viewer .detail {
+    width: min(1000px, 96vw);
+    padding: 15px;
+    background: #181818;
+    color: white;
+  }
+  .detail .head button {
+    background: #333;
+  }
+  .detail figure {
+    margin: 0;
+    overflow: hidden;
+  }
+  .detail figure img {
+    max-height: 64svh;
+    background: #181818;
+    display: block;
+    object-fit: contain;
+    border-radius: 0;
+    margin: 0 auto;
+  }
+  .detail .between button {
+    padding: 12px;
+  }
+  .detail .between button:first-child svg {
+    transform: rotate(180deg);
+  }
+  .detail [aria-pressed="true"] svg {
+    fill: #ff7252;
+    stroke: #ff7252;
+  }
+  .detail b {
+    overflow-wrap: anywhere;
+  }
+}
+
+.os .delivery-v2 #viewer {
+  scroll-padding-bottom: 130px;
+  .proof-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin-top: 12px;
+    padding: 4px 4px max(6px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--sr-rule);
+    font-weight: 650;
+    background-color: var(--surface, white);
+    font-size: 13px;
+  }
+  .proof-actions [role=status]:not(:empty) {
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 550;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .proof-count { min-height: 40px; gap: 6px; font-variant-numeric: tabular-nums; }
+  .proof-count button, .proof-back { min-height: 40px; }
+  .proof-buttons {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    button { min-height: 42px; }
+    .primary {
+      flex: none;
+      max-width: 100%;
+      margin: 0 0 0 auto;
+      padding: 0 16px;
+      width: auto;
+      font-size: 14px;
+      &:disabled { opacity: .58; }
+    }
+  }
+  .proof-back { margin: 6px auto 0; font-size: 13px; }
+  .inspect-keys {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 8px;
+    color: #e3e3e6;
+    font-size: 12px;
+    kbd { padding: 3px 6px; border-radius: 5px; background: #38383d; }
+  }
+  @media (max-width: 520px) {
+    .proof-buttons { justify-content: space-between; }
+    .proof-buttons:has(> :nth-child(3)) .primary { width: 100%; }
+    .proof-count, .proof-buttons { font-size: 12px; }
+    .proof-buttons .primary { padding: 0 12px; font-size: 13px; }
+  }
+  @media (max-height: 500px) {
+    .proof-actions { position: static; }
+  }
+}
+.os .selection-limit {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 550;
+  button { flex: none; min-height: 40px; text-decoration: underline; text-underline-offset: 3px; }
+}
+
+.os .delivery-v2 .retained-proof {
+  padding: 12px 15px;
+  background: var(--sr-wash);
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  button { min-height: 40px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+}
+.os dialog[open] dialog.discard-revision[open] {
+  width: min(390px, 92vw);
+  padding: 22px;
+  border: 0;
+  border-radius: 22px;
+  margin: auto;
+  color: var(--ink);
+  background: var(--panel);
+  &::backdrop { background: #11182470; backdrop-filter: blur(5px); }
+  h2 { font-size: 20px; font-weight: 700; letter-spacing: -.03em; }
+  p { font-size: 14px; line-height: 1.5; margin-block: 10px 18px; }
+  > div { display: flex; flex-wrap: wrap; gap: 8px; justify-content: end; }
+  button {
+    border-radius: 24px;
+    color: inherit;
+    background: var(--sr-wash);
+    min-height: 44px;
+    padding: 0 15px;
+    font-size: 13px;
+    font-weight: 650;
+    &:last-child { background: #a13825; color: white; }
+  }
+}

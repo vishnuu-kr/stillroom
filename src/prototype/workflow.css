@@ -1,0 +1,96 @@
+.os dialog .wave,
+.os .business-v2 dialog .job-form .wave {
+  margin: 12px 0;
+  padding: 14px;
+  border: 1px solid #86735130;
+  background: #f7f6f166;
+  border-radius: 20px;
+  overflow-wrap: anywhere;
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    cursor: pointer;
+    font-weight: 650;
+    font-size: 15px;
+    min-height: 32px;
+  }
+  summary::after {
+    content: "+";
+    margin-left: auto;
+    font-size: 20px;
+  }
+  &[open] > summary::after {
+    content: "−";
+  }
+  &[open] > summary {
+    margin-bottom: 14px;
+  }
+  label {
+    margin-block: 8px;
+  }
+  .wave-check {
+    display: flex !important;
+    gap: 9px;
+    align-items: center;
+    min-height: 32px;
+  }
+  .wave-check input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #226550;
+  }
+  button {
+    background: #22231f;
+    color: white;
+    padding: 11px 16px;
+    border-radius: 24px;
+    font-size: 13px;
+    min-height: 40px;
+    margin: 4px 4px 4px 0;
+    font-weight: 600;
+  }
+  button:disabled {
+    opacity: 0.48;
+  }
+  textarea {
+    width: 100%;
+    min-height: 116px;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    border-radius: 12px;
+    border: 1px solid #8885;
+    padding: 10px;
+    color: inherit;
+    background: transparent;
+  }
+}
+.os .proof-compare {
+  max-height: 36vh;
+  overflow: auto;
+  font-size: 14px;
+}
+.os .os-menu .job-icon {
+  width: 30px;
+  height: 30px;
+  stroke: #252626;
+  stroke-width: 1.6;
+  flex: none;
+}
+.os .os-menu button:has(.job-icon) {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.os .business-v2 .job-form section > .job-event {
+  margin-block: 10px;
+}
+.os .business-v2 .job-form {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1050px) {
+  .os .business-v2 .job-bar:has(> button:nth-child(4)) {
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  }
+}

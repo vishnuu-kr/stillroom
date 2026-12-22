@@ -1,3 +1,5 @@
+import { EmptyState } from "@/prototype/EmptyState";
+import { useWorkspaceState } from "../../prototype/workspace";
 import { ChevronLeft, ChevronRight, BookOpen } from "lucide-react";
 import { PrintCover, usePhotos, treatment } from "@/prototype/Photography";
 import { usePreview } from "@/prototype/preview";
@@ -14,7 +16,10 @@ import {
 } from "@phosphor-icons/react";
 import { EASE_EDITORIAL } from "@/components/effects/MotionPrimitives";
 import { BrandMark } from "@/components/layout/BrandMark";
-import { formatInr, toggleProofingSelection } from "@/lib/studioMath";
+import { useProofSelection } from "./useProofSelection";
+import { DiscardRevision } from "./DiscardRevision";
+import { useInspectionHints } from "./useInspectionHints";
+import { formatInr } from "@/lib/studioMath";
 import type { PhotoFrame } from "@/types/culling";
 import type { ClientGallery, PrintProduct } from "@/types/studio";
 
@@ -57,19 +62,24 @@ export function ClientPortalPreview({
   const [unlocked, setUnlocked] = useState(gallery.accessMode === "public");
   const [pinInput, setPinInput] = useState("");
   const [pinError, setPinError] = useState(false);
-  const [limitNotice, setLimitNotice] = useState(false);
+  const proof = useProofSelection(gallery, (next) => {
+    setGallery(next);
+    if (next.status === "approved") onApprove?.(next);
+  });
+  const { selected, locked, toggle: handleHeart } = proof;
   const [activeCommentFrameId, setActiveCommentFrameId] = useState<
     string | null
   >(null);
   const [commentText, setCommentText] = useState("");
   const [showPrintDrawer, setShowPrintDrawer] = useState(false);
-  const [cartQuantities, setCartQuantities] = useState<Record<string, number>>(
+  const [cartQuantities, setCartQuantities] = useWorkspaceState<Record<string, number>>(preview?gallery.id+".cart":null,
     {},
   );
   const [portalFilter, setPortalFilter] = useState<
     "all" | "selected" | "commented"
   >("all");
   const [lightboxFrameId, setLightboxFrameId] = useState<string | null>(null);
+  const hints = useInspectionHints();
 
   const galleryFrames = useMemo(
     () => frames.filter((f) => gallery.frameIds.includes(f.id)),
@@ -79,7 +89,7 @@ export function ClientPortalPreview({
   const visibleFrames = useMemo(() => {
     if (portalFilter === "selected") {
       return galleryFrames.filter((f) =>
-        gallery.selectedFrameIds.includes(f.id),
+        selected.includes(f.id),
       );
     }
     if (portalFilter === "commented") {
@@ -87,12 +97,22 @@ export function ClientPortalPreview({
       return galleryFrames.filter((f) => commentedIds.has(f.id));
     }
     return galleryFrames;
-  }, [galleryFrames, portalFilter, gallery.selectedFrameIds, gallery.comments]);
+  }, [galleryFrames, portalFilter, selected, gallery.comments]);
 
   const lightboxFrame = useMemo(
     () => galleryFrames.find((f) => f.id === lightboxFrameId) ?? null,
     [galleryFrames, lightboxFrameId],
   );
+
+  // A second native dialog keeps focus in the active layer and restores the trigger on close.
+  const layer = useRef<HTMLDialogElement>(null);
+  const overlay = lightboxFrame ? "photo" : showPrintDrawer ? "store" : null;
+  useLayoutEffect(() => {
+    const node = layer.current;
+    if (!node) return;
+    node.showModal();
+    return () => node.close();
+  }, [overlay]);
 
   const sequence = visibleFrames.some((f) => f.id === lightboxFrameId)
     ? visibleFrames
@@ -127,23 +147,16 @@ export function ClientPortalPreview({
     }
   };
 
-  const handleHeart = (frameId: string) => {
-    const { limitReached, nextSelected } = toggleProofingSelection(
-      gallery.selectedFrameIds,
-      frameId,
-      gallery.selectionLimit,
-    );
-    if (limitReached) {
-      setLimitNotice(true);
-      setTimeout(() => setLimitNotice(false), 2200);
-    } else {
-      setGallery((current) => ({
-        ...current,
-        status: "proofing",
-        selectedFrameIds: nextSelected,
-      }));
-    }
-  };
+  const limitNotice = proof.limit && (
+    <div role="alert" className="selection-limit">
+      {proof.limit}
+      <button onClick={() => {
+        setLightboxFrameId(null);
+        setPortalFilter("selected");
+        proof.clearLimit();
+      }}>View shortlist</button>
+    </div>
+  );
 
   const watermarkLabel = `${(studioName || "StillRoom").trim().toUpperCase()} PROOF`;
 
@@ -151,25 +164,26 @@ export function ClientPortalPreview({
     <dialog
       ref={dialog}
       aria-label="Local client gallery preview"
+      {...hints.handlers}
       onKeyDown={(e) => {
-        if (!lightboxFrame) return;
+        if (!lightboxFrame || e.altKey || e.ctrlKey || e.metaKey) return;
         if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
           e.preventDefault();
           advance(e.key === "ArrowRight" ? 1 : -1);
         }
-        if (e.key.toLowerCase() === "f" && !e.metaKey && !e.ctrlKey)
+        if (e.key.toLowerCase() === "f" && !e.repeat)
           handleHeart(lightboxFrame.id);
       }}
       onCancel={(event) => {
         event.preventDefault();
         if (lightboxFrameId) setLightboxFrameId(null);
         else if (showPrintDrawer) setShowPrintDrawer(false);
-        else dismiss();
+        else proof.requestExit(dismiss);
       }}
       className="workspace-modal overflow-y-auto bg-[#F8F8F6]! dark:bg-[#0B0C0E]! text-[#111214] dark:text-[#F5F5F4]"
     >
       {/* Client Portal Banner */}
-      <div className="sticky top-0 z-30 border-b border-black/[0.06] dark:border-white/[0.08] bg-white/92 dark:bg-[#111317]/92 backdrop-blur-xl px-4 sm:px-8 h-14 flex items-center justify-between gap-4">
+      <div className="sticky top-0 z-30 border-b border-black/[0.06] dark:border-white/[0.08] bg-white/92 dark:bg-[#111317]/92 backdrop-blur-xl px-4 sm:px-8 min-h-14 py-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3 min-w-0">
           <BrandMark size="xs" />
           <span className="text-[12.5px] font-semibold text-[#555860] dark:text-zinc-400 shrink-0">
@@ -179,12 +193,12 @@ export function ClientPortalPreview({
           <h2 className="truncate text-[14px] font-bold">{gallery.title}</h2>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap justify-center items-center gap-2">
           {unlocked && (
             <>
               <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full studio-well px-3 py-1 font-mono text-[11.5px] font-semibold">
                 <Heart className="h-3.5 w-3.5 text-rose-500" weight="fill" />
-                {gallery.selectedFrameIds.length} / {gallery.selectionLimit}
+                {selected.length} / {gallery.selectionLimit}
               </span>
               <button
                 type="button"
@@ -194,42 +208,32 @@ export function ClientPortalPreview({
                 <ShoppingBag className="h-3.5 w-3.5" />
                 Print Store{cartTotal > 0 ? ` (${formatInr(cartTotal)})` : ""}
               </button>
+              {proof.editing && <button className="text-xs font-semibold" onClick={proof.cancel}>Cancel</button>}
               <button
                 type="button"
-                disabled={
-                  !gallery.selectedFrameIds.length ||
-                  gallery.status === "approved"
-                }
-                title={
-                  !gallery.selectedFrameIds.length
-                    ? "Shortlist a frame first"
-                    : undefined
-                }
-                onClick={() => {
-                  const approved = { ...gallery, status: "approved" as const };
-                  setGallery(approved);
-                  onApprove?.(approved);
-                }}
-                className="inline-flex h-8.5 items-center gap-1.5 rounded-full bg-[#111214] dark:bg-[#F5F5F4] text-white dark:text-[#111214] px-3.5 text-[12px] font-semibold"
+                disabled={!locked && !selected.length}
+                title={!selected.length ? "Shortlist a frame first" : undefined}
+                onClick={locked ? proof.edit : proof.submit}
+                className="inline-flex h-8.5 items-center gap-1.5 rounded-full bg-[#111214] dark:bg-[#F5F5F4] text-white dark:text-[#111214] px-3.5 text-[12px] font-semibold disabled:opacity-50"
               >
-                <Check className="h-3.5 w-3.5" weight="bold" />
-                {gallery.status === "approved"
-                  ? "Approved"
-                  : "Submit Selection"}
+                {locked ? "Edit selection" : "Submit Selection"}
               </button>
             </>
           )}
           <button
             type="button"
-            onClick={dismiss}
+            onClick={() => proof.requestExit(dismiss)}
             className="inline-flex h-8.5 items-center gap-1 rounded-full studio-well px-3 text-[12px] font-semibold"
           >
             <X className="h-3.5 w-3.5" />
             Exit
           </button>
         </div>
+        {unlocked && !lightboxFrame && limitNotice}
+        {unlocked && <div role="status" className="w-full text-center text-xs font-medium empty:hidden">{proof.message}</div>}
       </div>
 
+      {proof.confirmExit && <DiscardRevision resume={proof.resume} discard={dismiss} />}
       {!unlocked ? (
         <div className="mx-auto max-w-md px-4 py-24 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl studio-well">
@@ -244,8 +248,14 @@ export function ClientPortalPreview({
           <div className="mt-6 flex items-center gap-2">
             <input
               type="password"
+              inputMode="numeric"
+              aria-label="Gallery PIN"
+              aria-invalid={pinError}
               value={pinInput}
-              onChange={(e) => setPinInput(e.target.value)}
+              onChange={(e) => {
+                setPinInput(e.target.value);
+                setPinError(false);
+              }}
               onKeyDown={(e) => e.key === "Enter" && handleUnlock()}
               placeholder={
                 preview ? "Demo PIN · " + gallery.pinCode : "Enter PIN"
@@ -261,8 +271,8 @@ export function ClientPortalPreview({
             </button>
           </div>
           {pinError && (
-            <p className="mt-2 text-[12px] font-medium text-rose-500">
-              Incorrect PIN. Try {gallery.pinCode}.
+            <p role="alert" className="mt-2 text-[12px] font-medium text-rose-500">
+              {preview ? "Incorrect PIN. Try the demo PIN " + gallery.pinCode + "." : "Incorrect PIN. Please try again."}
             </p>
           )}
         </div>
@@ -324,28 +334,13 @@ export function ClientPortalPreview({
             </div>
           )}
 
-          {makeAlbum &&
-            gallery.status === "approved" &&
-            gallery.selectedFrameIds.length > 0 && (
-              <div className="album-ready" role="status">
-                <Check weight="bold" size={17} />
-                <div>
-                  <strong>Selection approved</strong>
-                  <p>
-                    {gallery.selectedFrameIds.length} of {galleryFrames.length}{" "}
-                    frames selected for the album.
-                  </p>
-                </div>
-                <button onClick={makeAlbum}>
-                  <BookOpen size={16} />
-                  Open client album
-                </button>
-              </div>
-            )}
-          {limitNotice && (
-            <div className="mt-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 px-4 py-2.5 text-[12.5px] font-medium text-amber-800 dark:text-amber-200">
-              Selection limit of {gallery.selectionLimit} photos reached.
-              Unselect one frame to swap.
+          {locked && makeAlbum && (
+            <div className="album-ready">
+              <Check weight="bold" size={17} />
+              <strong>Selection approved</strong>
+              <button onClick={makeAlbum}>
+                <BookOpen size={16} /> Open client album
+              </button>
             </div>
           )}
 
@@ -356,7 +351,7 @@ export function ClientPortalPreview({
                   { id: "all", label: `All (${galleryFrames.length})` },
                   {
                     id: "selected",
-                    label: `Shortlisted (${gallery.selectedFrameIds.length})`,
+                    label: `Shortlisted (${selected.length})`,
                   },
                   {
                     id: "commented",
@@ -367,6 +362,7 @@ export function ClientPortalPreview({
                 <button
                   key={tab.id}
                   type="button"
+                  aria-pressed={portalFilter === tab.id}
                   onClick={() => setPortalFilter(tab.id)}
                   className={`h-7.5 rounded-full px-3.5 text-[12px] font-semibold transition-colors ${
                     portalFilter === tab.id
@@ -379,13 +375,24 @@ export function ClientPortalPreview({
               ))}
             </div>
             <span className="text-[12px] text-[#787C86]">
-              Click any photo to inspect full-size &amp; EXIF
+              {visibleFrames.length > 0 && "Open a photo to see the full image and camera details."}
             </span>
           </div>
 
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {!visibleFrames.length && (
+              <EmptyState
+                kind={portalFilter === "selected" ? "shortlist" : "photos"}
+                title={!galleryFrames.length ? "No photos in this gallery" :
+                  portalFilter === "selected" ? "Your shortlist is empty" : "No photos with notes"}
+                hint={!galleryFrames.length ? "Exit the preview to choose a different gallery." :
+                  portalFilter === "selected" ? "Use the heart on a photo to save it here." : "Photos with comments will appear here."}
+              >
+                {!!galleryFrames.length && <button className="sr-reset" onClick={() => setPortalFilter("all")}>Show all photos</button>}
+              </EmptyState>
+            )}
             {visibleFrames.map((frame) => {
-              const isSelected = gallery.selectedFrameIds.includes(frame.id);
+              const isSelected = selected.includes(frame.id);
               const frameComments = gallery.comments.filter(
                 (c) => c.frameId === frame.id,
               );
@@ -442,7 +449,9 @@ export function ClientPortalPreview({
                           ? "bg-rose-500 text-white"
                           : "bg-black/45 text-white hover:bg-black/65"
                       }`}
+                      disabled={locked}
                       aria-label="Shortlist frame"
+                      aria-pressed={isSelected}
                     >
                       <Heart
                         className="h-4 w-4"
@@ -458,7 +467,7 @@ export function ClientPortalPreview({
                       </p>
                       <p className="truncate text-[11.5px] text-[#787C86]">
                         {frameComments.length > 0
-                          ? `${frameComments.length} note(s)`
+                          ? `${frameComments.length} ${frameComments.length === 1 ? "note" : "notes"}`
                           : frame.exif.lens}
                       </p>
                     </div>
@@ -547,9 +556,12 @@ export function ClientPortalPreview({
       )}
 
       {lightboxFrame && (
-        <div
+        <dialog
+          ref={layer}
+          aria-label="Inspect client photo"
+          onCancel={event => { event.stopPropagation(); event.preventDefault(); setLightboxFrameId(null); }}
           onClick={() => setLightboxFrameId(null)}
-          className="viewer-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 sm:p-8"
+          className="sr-layer viewer-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 sm:p-8"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -582,7 +594,8 @@ export function ClientPortalPreview({
                     <ChevronRight />
                   </button>
                   <span className="proof-counter">
-                    {index + 1} / {sequence.length}　·　F to favorite
+                    {index + 1} / {sequence.length}
+                    {hints.visible && <> · ← → Browse{!locked && " · F to favorite"}</>}
                   </span>
                 </>
               )}
@@ -608,9 +621,11 @@ export function ClientPortalPreview({
               </div>
               <button
                 type="button"
+                disabled={locked}
+                aria-keyshortcuts={locked ? undefined : "F"}
                 onClick={() => handleHeart(lightboxFrame.id)}
                 className={`inline-flex h-9 items-center gap-2 rounded-full px-4 text-[12.5px] font-semibold ${
-                  gallery.selectedFrameIds.includes(lightboxFrame.id)
+                  selected.includes(lightboxFrame.id)
                     ? "bg-rose-500 text-white"
                     : "bg-white text-[#111214]"
                 }`}
@@ -618,22 +633,26 @@ export function ClientPortalPreview({
                 <Heart
                   className="h-3.5 w-3.5"
                   weight={
-                    gallery.selectedFrameIds.includes(lightboxFrame.id)
+                    selected.includes(lightboxFrame.id)
                       ? "fill"
                       : "regular"
                   }
                 />
-                {gallery.selectedFrameIds.includes(lightboxFrame.id)
+                {selected.includes(lightboxFrame.id)
                   ? "Shortlisted"
                   : "Add to Shortlist"}
               </button>
+              {limitNotice}
             </div>
           </div>
-        </div>
+        </dialog>
       )}
 
       {showPrintDrawer && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-xs">
+        <dialog ref={layer} aria-label="Print store preview"
+          onCancel={event => { event.stopPropagation(); event.preventDefault(); setShowPrintDrawer(false); }}
+          onClick={event => { if (event.target === event.currentTarget) setShowPrintDrawer(false); }}
+          className="sr-layer fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-xs">
           <div className="w-full max-w-md bg-white dark:bg-[#131519] h-full p-6 overflow-y-auto shadow-2xl border-l border-black/[0.08] dark:border-white/[0.1] flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between">
@@ -642,16 +661,18 @@ export function ClientPortalPreview({
                 </h3>
                 <button
                   type="button"
+                  aria-label="Close print store"
                   onClick={() => setShowPrintDrawer(false)}
                   className="rounded-full p-1.5 hover:bg-black/[0.05] dark:hover:bg-white/[0.08]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
-              <p className="mt-1 text-[12.5px] text-[#555860] dark:text-zinc-400">
-                Order museum prints, layflat albums, or unwatermarked digital
-                packs.
-              </p>
+              {activeProducts.length ? (
+                <p className="mt-1 text-[12.5px] text-[#555860] dark:text-zinc-400">
+                  Preview quantities and prices. No order will be placed.
+                </p>
+              ) : <EmptyState title="No products available" hint="Close the store to return to the gallery." />}
 
               <div className="mt-5 space-y-3">
                 {activeProducts.map((product) => {
@@ -675,6 +696,8 @@ export function ClientPortalPreview({
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
+                          aria-label={"Remove one " + product.name}
+                          disabled={!qty}
                           onClick={() =>
                             setCartQuantities((prev) => ({
                               ...prev,
@@ -693,6 +716,7 @@ export function ClientPortalPreview({
                         </span>
                         <button
                           type="button"
+                          aria-label={"Add one " + product.name}
                           onClick={() =>
                             setCartQuantities((prev) => ({
                               ...prev,
@@ -717,15 +741,14 @@ export function ClientPortalPreview({
               </div>
               <button
                 type="button"
-                disabled={cartTotal === 0}
                 onClick={() => setShowPrintDrawer(false)}
                 className="mt-3 w-full h-10 rounded-full bg-[#111214] dark:bg-[#F5F5F4] text-white dark:text-[#111214] text-[13px] font-semibold disabled:opacity-40"
               >
-                Place Print Request (Preview)
+                Return to gallery
               </button>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </dialog>
   );

@@ -1,3 +1,5 @@
+import { EmptyState } from "./EmptyState";
+import { useWorkspaceState } from "./workspace";
 import {
   createContext,
   useContext,
@@ -11,9 +13,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Image,
-  LayoutPanelLeft,
-  PanelsTopLeft,
-  Square,
 } from "lucide-react";
 import { resolveEffectiveVerdict } from "@/lib/cullingEngine";
 import type { PhotoFrame, ShootProject } from "@/types/culling";
@@ -39,7 +38,6 @@ export function treatment(v = original): CSSProperties {
     scale: crop ? String(1 + crop / 100) : undefined,
   };
 }
-const layouts = ["Panorama", "Folio", "Diptych"];
 type Cover = { layout: number; focus: number };
 type State = {
   looks: Record<string, number[]>;
@@ -52,9 +50,9 @@ type State = {
 const Context = createContext<State | null>(null);
 export const usePhotos = () => useContext(Context);
 export function PhotoSession({ children }: { children: ReactNode }) {
-  const [looks, change] = useState<State["looks"]>({});
-  const [positions, move] = useState<State["positions"]>({});
-  const [designs, update] = useState<State["designs"]>({});
+  const [looks, change] = useWorkspaceState<State["looks"]>("looks", {});
+  const [positions, move] = useWorkspaceState<State["positions"]>("positions", {});
+  const [designs, update] = useWorkspaceState<State["designs"]>("designs", {});
   return (
     <Context.Provider
       value={{
@@ -120,109 +118,6 @@ export function PrintCover({
           　·　{frames.length} {frames.length === 1 ? "frame" : "frames"}
         </span>
       </div>
-    </section>
-  );
-}
-export function CoverStudio({
-  a,
-  cover,
-  setCover,
-  client,
-  font,
-  typography,
-  brand,
-  shortlist,
-}: {
-  a: ShootProject;
-  cover: string;
-  setCover: (src: string) => void;
-  client: () => void;
-  font: string;
-  typography: (v: string) => void;
-  brand: string;
-  shortlist: string;
-}) {
-  const { designs, design, looks } = usePhotos()!;
-  const cfg = designs[a.id] || empty;
-  const frames = keepers(a),
-    ordered = [...frames].sort(
-      (x, y) => Number(y.src === cover) - Number(x.src === cover),
-    );
-  const layout = cfg.layout === 2 && frames.length < 2 ? 0 : cfg.layout;
-  return (
-    <section className="coverdesigner bookcase">
-      <PrintCover
-        id={a.id}
-        title={a.name}
-        frames={ordered}
-        date={a.createdAt}
-        font={font}
-        brand={brand}
-      />
-      <aside>
-        <header>
-          <h3>Gallery cover</h3>
-          <small>{shortlist}</small>
-        </header>
-        <div className="cover-options">
-          {layouts.map((name, i) => {
-            const Icon = [Square, LayoutPanelLeft, PanelsTopLeft][i];
-            return (
-              <button
-                key={name}
-                title={
-                  i === 2 && frames.length < 2
-                    ? "Keep two frames to use this layout"
-                    : name
-                }
-                disabled={i === 2 && frames.length < 2}
-                aria-pressed={layout === i}
-                onClick={() => design(a.id, { ...cfg, layout: i })}
-              >
-                <Icon size={17} />
-                {name}
-              </button>
-            );
-          })}
-        </div>
-        <div className="photo-choices">
-          {frames.map((f) => (
-            <button
-              key={f.id}
-              aria-pressed={cover === f.src}
-              title={f.filename}
-              aria-label={"Use " + f.filename}
-              onClick={() => setCover(f.src)}
-            >
-              <img src={f.src} style={treatment(looks[f.id])} alt="" />
-            </button>
-          ))}
-        </div>
-        <label>
-          Vertical focus
-          <input
-            type="range"
-            aria-label="Vertical focus"
-            value={cfg.focus}
-            onChange={(e) => design(a.id, { ...cfg, focus: +e.target.value })}
-            onDoubleClick={() => design(a.id, { ...cfg, focus: 50 })}
-          />
-        </label>
-        <label>
-          Typography
-          <select
-            aria-label="Cover typography"
-            value={font}
-            onChange={(e) => typography(e.target.value)}
-          >
-            <option>Editorial</option>
-            <option>Modern</option>
-          </select>
-        </label>
-        <button className="solid" onClick={client}>
-          Client preview <ArrowRight size={15} />
-        </button>
-      </aside>
     </section>
   );
 }
@@ -355,7 +250,9 @@ export function ContactSheet({
           </div>
         </>
       ) : (
-        <button onClick={() => set("all")}>Show all frames</button>
+        <EmptyState kind="photos" title="No frames in this view">
+          <button className="sr-reset" onClick={() => set("all")}>Show all frames</button>
+        </EmptyState>
       )}
     </section>
   );

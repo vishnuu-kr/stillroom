@@ -1,3 +1,4 @@
+import { useWorkspaceState } from "../../prototype/workspace";
 import { usePreview } from "@/prototype/preview";
 import { useState } from "react";
 import { Desktop, DeviceMobile } from "@phosphor-icons/react";
@@ -16,8 +17,9 @@ export function PortfolioBuilderView({
   galleries,
   onUpdatePortfolio,
 }: PortfolioBuilderViewProps) {
+  const [showPreview, setShowPreview] = useState(false);
   const preview = usePreview();
-  const [domain, setDomain] = useState("studio.example");
+  const [domain, setDomain] = useWorkspaceState(preview?"portfolio.domain":null, "studio.example");
   const [viewport, setViewport] = useState<"desktop" | "mobile">("desktop");
 
   const toggleFeatured = (galleryId: string) => {
@@ -72,7 +74,7 @@ export function PortfolioBuilderView({
         <div className="inline-flex rounded-full border border-black/[0.1] dark:border-white/[0.12] bg-[#F8F8F6] dark:bg-white/[0.06] p-1">
           <button
             type="button"
-            onClick={() => setViewport("desktop")}
+            aria-pressed={viewport === "desktop"} onClick={() => {setViewport("desktop"); setShowPreview(true);}}
             className={`inline-flex h-7.5 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold ${
               viewport === "desktop"
                 ? "bg-[#111214] text-white dark:bg-[#F5F5F4] dark:text-[#111214]"
@@ -84,7 +86,7 @@ export function PortfolioBuilderView({
           </button>
           <button
             type="button"
-            onClick={() => setViewport("mobile")}
+            aria-pressed={viewport === "mobile"} onClick={() => {setViewport("mobile"); setShowPreview(true);}}
             className={`inline-flex h-7.5 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold ${
               viewport === "mobile"
                 ? "bg-[#111214] text-white dark:bg-[#F5F5F4] dark:text-[#111214]"
@@ -97,11 +99,15 @@ export function PortfolioBuilderView({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="tool-filter mobile-mode" role="group" aria-label="Editor view">
+        <button aria-pressed={!showPreview} onClick={() => setShowPreview(false)}>Edit</button>
+        <button aria-pressed={showPreview} onClick={() => setShowPreview(true)}>Preview</button>
+      </div>
+      <div data-preview={showPreview} className="studio-editor grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-4 soft-card rounded-[22px] p-5 space-y-4">
           <div>
             <label className="block text-xs mb-4">
-              Custom domain preview
+              Domain preview · Local only
               <input
                 className="block w-full p-2 mt-1 rounded-xl border border-current/15"
                 aria-label="Domain preview"
@@ -141,7 +147,7 @@ export function PortfolioBuilderView({
             <div className="mt-1.5 grid grid-cols-3 gap-2">
               {(["daylight", "obsidian", "warm-film"] as const).map((t) => (
                 <button
-                  key={t}
+                  key={t} aria-pressed={portfolio.themePreset === t}
                   type="button"
                   onClick={() => onUpdatePortfolio({ themePreset: t })}
                   className={`h-8 rounded-full text-[11px] font-semibold border capitalize ${
@@ -162,7 +168,7 @@ export function PortfolioBuilderView({
             </label>
             <label className="flex items-center justify-between rounded-xl border border-black/[0.06] dark:border-white/[0.08] px-3 py-2 text-[12px] cursor-pointer">
               <span className="font-medium">
-                Show &ldquo;Accepting 2027 Bookings&rdquo;
+                Show “Booking 2027”
               </span>
               <input
                 type="checkbox"
@@ -177,7 +183,7 @@ export function PortfolioBuilderView({
 
           <div>
             <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#787C86] mb-2">
-              Featured Galleries
+              Featured galleries · {featured.length} of {galleries.length}
             </label>
             <div className="space-y-1.5">
               {galleries.map((g) => (
@@ -234,6 +240,7 @@ export function PortfolioBuilderView({
                   viewport === "mobile" ? "grid-cols-1" : "grid-cols-2"
                 }`}
               >
+                {!featured.length && <p className="col-span-full text-sm">Choose a featured gallery in the editor to show its cover here.</p>}
                 {featured.map((gal) => (
                   <div key={gal.id} className="text-left">
                     <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-black/10">

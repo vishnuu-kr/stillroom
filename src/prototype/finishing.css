@@ -530,6 +530,8 @@
 }
 .proof-counter {
   top: 16px;
+  max-width: calc(100% - 80px);
+  text-wrap: balance;
   padding: 8px 14px;
   font: 11px var(--font-mono);
 }

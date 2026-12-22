@@ -1,3 +1,12 @@
+import { NoResults } from "./EmptyState";
+import { useWorkspaceState } from "./workspace";
+import {emptyOps} from "./opsModel";
+import {rates,RecordSearch} from "./Workflow";
+import {openWorkspace} from "./workspace";
+import {SaveWarning} from "./SaveStatus";
+import {JobContext} from "./JobHub";
+import type { Library } from "./DeliveryKit";
+import { Delivery } from "./Delivery";
 import { StudioIcon } from "./StudioIcon";
 import { PhotoSession } from "./Photography";
 import { Activity } from "react";
@@ -5,10 +14,9 @@ import { MotionConfig } from "motion/react";
 import {
   Welcome,
   SampleReview,
-  Pickers,
-  Branding,
   type SampleDestination,
 } from "./Welcome";
+import { FrameReview, shootTitle } from "./Rolls";
 import { Desk, Editor, Clips } from "./Desk";
 import {
   Mark,
@@ -37,9 +45,6 @@ import {
   Check,
   Store,
   Workflow,
-  Camera,
-  ChevronRight,
-  Keyboard,
   Clapperboard,
 } from "lucide-react";
 import { GlassStyles } from "@/components/liquid-glass";
@@ -48,12 +53,12 @@ import { CullingWorkspace } from "@/features/culling/CullingWorkspace";
 import { DeliveryPillarView } from "@/features/delivery/DeliveryPillarView";
 import { StudioPillarView } from "@/features/studio/StudioPillarView";
 import { BusinessPillarView } from "@/features/business/BusinessPillarView";
-import { AutomationsView } from "@/features/automations/AutomationsView";
 import { SAMPLE_SHOOTS } from "@/data/sampleShoots";
 import { useStudioStore } from "@/state/useStudioStore";
 import {
   computeShootTelemetry,
   resolveEffectiveVerdict,
+  reviewStatus,
 } from "@/lib/cullingEngine";
 import type {
   AppSettings,
@@ -62,7 +67,7 @@ import type {
   ViewerMode,
   VerdictFilter,
 } from "@/types/culling";
-import { PreviewContext } from "./preview";
+import { PreviewContext, ToolPreview } from "./preview";
 import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/newsreader/wght-italic.css";
 import "@fontsource-variable/jetbrains-mono";
@@ -73,19 +78,33 @@ import "./finishing.css";
 import "./rooms.css";
 import "./polish.css";
 import "./sample.css";
-import { Planner, Ledger, Flow } from "./Rooms";
+import "./portrait-tour.css";
+import { StudioCalendar, useCalendarState } from "./StudioCalendar";
+import { Business, usePipeline } from "./Business";
+import { Automations, useAutomationSession } from "./Rooms";
+
+import { Settings } from "./Settings";
+import "./workspace-theme.css";
+import "./refinements.css";
+import "./details.css";
+import "./workspace-layout.css";
+import "./secondary-tools.css";
+import "./studio-finish.css";
+import { acknowledgeTool } from "./toolFeedback";
 
 const tools = [
   ["Home", "Today", ""],
   ["Shoot library", "Culling", ""],
   ["Client galleries", "Delivery", "galleries"],
-  ["Guest face match", "Delivery", "facematch"],
+  ["Gallery sharing", "Delivery", "manage"],
+  ["Guest matching", "Delivery", "facematch"],
   ["Print store", "Delivery", "store"],
   ["Watermark & FTP", "Delivery", "lab"],
   ["Digital albums", "Studio", "albums"],
   ["Invitations", "Studio", "invitations"],
   ["Portfolio website", "Studio", "portfolio"],
   ["Bookings", "Studio", "booking"],
+  ["Add booking", "Studio", "new-booking"],
   ["Shot list & gear", "Studio", "shotlist"],
   ["Lead pipeline", "Business", "pipeline"],
   ["Quotes & invoices", "Business", "quotes"],
@@ -118,6 +137,56 @@ const initial: AppSettings = {
   onboardingCompleted: true,
 };
 const keyName = /Mac/.test(navigator.platform) ? "⌘" : "Ctrl";
+
+function ShortcutGuide({ mode }: { mode: "basic" | "advanced" | "all" }) {
+  function rows(commands: [string, string][]) {
+    return (
+      <dl>
+        {commands.map(([action, keys]) => (
+          <div key={action}>
+            <dt>{action}</dt>
+            <dd><kbd>{keys}</kbd></dd>
+          </div>
+        ))}
+      </dl>
+    );
+  }
+
+  return (
+    <div className="shortcut-guide">
+      <h3>Global</h3>
+      {rows([["Quick search", keyName + " K"], ["Show shortcuts", "?"]])}
+      <h3>Both review modes</h3>
+      {rows([
+        ["Previous · Next photo", "← · →"],
+        ["Keep · Review later · Cull", "P · R · X"],
+        ["Undo", keyName + " Z"],
+        ["Back to shoots", "Esc"],
+      ])}
+      {mode !== "advanced" && (
+        <>
+          <h3>Basic review</h3>
+          {rows([["Compare · Single", "C"]])}
+        </>
+      )}
+      {mode !== "basic" && (
+        <details open={mode === "advanced"}>
+          <summary>Advanced review</summary>
+          {rows([
+            ["Grid · Loupe · Compare", "G · E · C"],
+            ["Clear verdict", "U"],
+            ["Rate frame", "1 – 5"],
+            ["Clear rating", "0"],
+            ["Zoom", "Z"],
+            ["Stack bursts", "Space"],
+            ["Side panels", "[   ]"],
+            ["Filmstrip", "T"],
+          ])}
+        </details>
+      )}
+    </div>
+  );
+}
 const photo = (id: number) => "/shoots/" + id + ".jpg";
 const samples = SAMPLE_SHOOTS.map((a, i) => ({
   ...a,
@@ -134,8 +203,10 @@ function Sheet({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    ref.current?.showModal();
-    ref.current?.querySelector<HTMLInputElement>("[data-search]")?.focus();
+    const sheet = ref.current!;
+    sheet.showModal();
+    sheet.querySelector<HTMLInputElement>("[data-search], [data-license]")?.focus();
+    return () => sheet.close();
   }, []);
   return (
     <dialog
@@ -192,32 +263,52 @@ function Sheet({
 }
 function App() {
   const studio = useStudioStore(true);
-  const [settings, configure] = useState(initial),
-    [sound, mute] = useState(true);
-  const [focusSlot, focusBooking] = useState({ id: "" });
+  const [settings, configure] = useWorkspaceState("settings", initial),
+    [sound, mute] = useWorkspaceState("sound", true);
+  const calendar = useCalendarState();
+  const pipeline = usePipeline();
+  const [libraries, setLibraries] = useWorkspaceState<Record<string, Library>>("libraries", {});
+  const automationSession = useAutomationSession();
+  const [ops,setOps]=useWorkspaceState("ops", emptyOps);
+  const [services,setServices]=useWorkspaceState("services", rates);
+  const expenseLog = useWorkspaceState<[string, number][]>("expenseLog", [
+    ["Studio rental", 12000],
+    ["Second photographer", 8400],
+    ["Album test print", 1250],
+  ]);
   const [page, setPage] = useState("Culling"),
     [tab, setTab] = useState(""),
-    [modal, show] = useState(""),
+    [modal, setModal] = useState(""),
     [notice, tell] = useState("");
-  const [intro, setIntro] = useState<"tour" | "guided" | "sample" | null>(null);
+  const [inSettings, setInSettings] = useState(false);
+  function show(title: string) {
+    if (title === "Activate license") setLicenseFromPlans(modal === "Pro");
+    if (title === "Settings") {
+      setModal("");
+      setInSettings(true);
+      window.scrollTo(0, 0);
+    } else setModal(title);
+  }
+  const [intro, setIntro] = useState<"tour" | "sample" | null>(null);
+  const [quickReview, setQuickReview] = useState(false);
   const [sampleId, setSampleId] = useState(samples[0].id);
   const [sampleIndex, setSampleIndex] = useState(0);
-  const [shoots, setShoots] = useState(samples),
+  const [shoots, setShoots] = useWorkspaceState("shoots", samples),
     [room, enter] = useState(""),
-    [current, choose] = useState(samples[0].id),
+    [current, choose] = useWorkspaceState("current", samples[0].id),
     [mode, view] = useState<ViewerMode>("loupe"),
     [filter, limit] = useState<VerdictFilter>("all"),
     [undo, record] = useState<ShootProject[]>([]);
-  const [p, setProfile] = useState(defaults),
+  const [p, setProfile] = useWorkspaceState("p", defaults),
     [term, find] = useState("");
-  const [viewed, visit] = useState<string[]>([]),
-    [edited, editors] = useState<string[]>([]);
-  const [clientBooks, chooseBook] = useState<Record<string, boolean>>({});
-  const [fonts, font] = useState<Record<string, string>>({});
+  const [viewed, visit] = useWorkspaceState<string[]>("viewed", []),
+    [edited, editors] = useWorkspaceState<string[]>("edited", []);
+  const [clientBooks, chooseBook] = useWorkspaceState<Record<string, boolean>>("clientBooks", {});
+  const [fonts, font] = useWorkspaceState<Record<string, string>>("fonts", {});
   const [visited, remember] = useState<string[]>([]);
-  const [covers, cover] = useState<Record<string, string>>({}),
-    [albums, book] = useState<Record<string, DigitalAlbum>>({}),
-    [portals, portal] = useState<Record<string, ClientGallery>>({}),
+  const [covers, cover] = useWorkspaceState<Record<string, string>>("covers", {}),
+    [albums, book] = useWorkspaceState<Record<string, DigitalAlbum>>("albums", {}),
+    [portals, portal] = useWorkspaceState<Record<string, ClientGallery>>("portals", {}),
     [preview, peek] = useState(false);
   const sessions = useRef<
     Record<
@@ -226,9 +317,10 @@ function App() {
     >
   >({});
   const [comparePlans, compare] = useState(false);
-  const [destination, setDestination] = useState("Beside originals");
-  const [pro, activate] = useState(false),
-    [format, output] = useState("XMP sidecars"),
+  const [licenseFromPlans, setLicenseFromPlans] = useState(false);
+  const [destination, setDestination] = useWorkspaceState("destination", "Beside originals");
+  const [pro, activate] = useWorkspaceState("pro", false),
+    [format, output] = useWorkspaceState("format", "XMP sidecars"),
     [origin, from] = useState(""),
     [key, license] = useState(""),
     [error, fail] = useState(false);
@@ -242,14 +334,30 @@ function App() {
     dark = settings.theme === "dark";
   const prefs = (patch: Partial<AppSettings>) =>
     configure((s) => ({ ...s, ...patch }));
+  const [lightLook,rememberLight] = useWorkspaceState("lightLook",0);
   const theme = () => {
-    setProfile({ ...p, look: dark ? 0 : 2 });
+    if (!dark) rememberLight(p.look);
+    setProfile({ ...p, look: dark ? lightLook : 2 });
     prefs({ theme: dark ? "light" : "dark" });
   };
   const chosen = keepers(target),
     hero = chosen.find((f) => f.src === covers[current]) || chosen[0];
   const brand = p.brand.trim() || "StillRoom";
-  const selection = chosen.map((f) => f.id);
+  // An approved shortlist belongs to the client. Later culling changes the
+  // photographer's keeper set, but must not rewrite a submitted selection.
+  const savedGallery = portals[current];
+  const retained = new Set(savedGallery?.status === "approved" ? savedGallery.selectedFrameIds : []);
+  const proofFrames = retained.size
+    ? target.frames.filter(f => retained.has(f.id) || resolveEffectiveVerdict(f, target.strictness) === "pick")
+    : chosen;
+  const selection = proofFrames.map((f) => f.id);
+  const proofCover = proofFrames.find(f => f.src === covers[current]) ?? hero ?? proofFrames[0];
+  const galleryTitle=(id:string,name:string)=>portals[id]?.title || ({
+      "shoot-portrait-burst":"Studio Portraits",
+      "shoot-street-walk":"Midtown & Neon",
+      "shoot-field-wildlife":"Field & Botanical"
+    }[id] ?? name);
+  const linkedJob=studio.quotations.find(q=>q.id===libraries[current]?.quoteId && q.status==="accepted");
   const gallery: ClientGallery = {
     ...studio.galleries[0],
     ...portals[current],
@@ -257,16 +365,16 @@ function App() {
     videoReelTitle: undefined,
     id: "proof-" + current,
     shootId: current,
-    title: target.name,
-    clientName: target.name,
-    coverSrc: hero?.src || target.frames[0].src,
+    title: galleryTitle(current,target.name),
+    clientName: linkedJob?.clientName || target.name,
+    coverSrc: proofCover?.src || target.frames[0].src,
     frameIds: selection,
     selectedFrameIds: (portals[current]?.selectedFrameIds || []).filter((id) =>
       selection.includes(id),
     ),
     accessMode: "public",
     pinCode: "",
-    selectionLimit: chosen.length,
+    selectionLimit: proofFrames.length,
     comments: portals[current]?.comments || [],
     watermarkEnabled: true,
   };
@@ -274,7 +382,7 @@ function App() {
     gallery.status === "approved" && gallery.selectedFrameIds.length > 0;
   const clientBook = approved && !!clientBooks[current];
   const albumFrames = clientBook
-    ? chosen.filter((f) => gallery.selectedFrameIds.includes(f.id))
+    ? proofFrames.filter((f) => gallery.selectedFrameIds.includes(f.id))
     : chosen;
   const ids = albumFrames.map((f) => f.id);
   const albumKey = clientBook
@@ -312,13 +420,13 @@ function App() {
     ...(firstProject.id !== "collection-0" && p.goals[0] === 4
       ? [
           {
-            ...studio.bookingSlots[0],
-            id: "sample-booking",
+            status:"confirmed" as const, depositInr:0,
+            id: "sample-booking", sessionType:"Portrait Studio" as const,durationMin:60,
             title: firstProject.name,
             clientName: firstProject.name,
             dateLabel: new Date(firstProject.createdAt).toLocaleDateString(
               "en-US",
-              { weekday: "short", month: "short", day: "numeric" },
+              { weekday: "short", month: "short", day: "numeric", year:"numeric" },
             ),
             timeLabel: "11:00",
           },
@@ -326,7 +434,7 @@ function App() {
       : []),
     ...studio.bookingSlots,
     {
-      ...studio.bookingSlots[0],
+      status:"confirmed" as const, depositInr:0,
       id: "wedding",
       sessionType: "Event Walkthrough" as const,
       durationMin: 90,
@@ -337,6 +445,7 @@ function App() {
     },
   ];
   const personalize = (profile: Profile) => {
+    if (profile.look !== 2) rememberLight(profile.look);
     setProfile(profile);
     setShoots((prev) => [
       ...prev,
@@ -355,7 +464,7 @@ function App() {
     if (active) sessions.current[room] = { mode, filter, undo };
   }, [active, room, mode, filter, undo]);
   const matching = tools.filter((t) =>
-    t.slice(0, 3).join(" ").toLowerCase().includes(term.trim().toLowerCase()),
+    [...t, t[2] === "facematch" ? "guest face match" : ""].join(" ").toLowerCase().includes(term.trim().toLowerCase()),
   );
   function close() {
     show("");
@@ -366,16 +475,22 @@ function App() {
   }
   function go(section: string, sub = "") {
     close();
+    setInSettings(false);
     tell("");
     enter("");
     if (section === "Edit") editors((ids) => [...new Set([...ids, current])]);
+    if (section === "Studio" && sub === "new-booking") {
+      calendar.select({ id: "", date: new Date().setHours(0, 0, 0, 0) });
+      calendar.setCreating(true);
+      sub = "booking";
+    }
     const toolTab =
       sub ||
       ({ Delivery: "galleries", Business: "pipeline", Studio: "booking" }[
         section
       ] ??
         "");
-    if (["Delivery", "Business", "Studio", "Automations"].includes(section))
+    if (!["booking", "galleries", "pipeline"].includes(toolTab) && ["Delivery", "Business", "Studio"].includes(section))
       remember((keys) => [...new Set([...keys, section + "/" + toolTab])]);
     setPage(section);
     setTab(toolTab);
@@ -383,6 +498,7 @@ function App() {
   }
   function open(a: ShootProject, m?: ViewerMode) {
     go("Culling");
+    setQuickReview(!m);
     enter(a.id);
     choose(a.id);
     visit((ids) => [...new Set([...ids, a.id])]);
@@ -423,6 +539,22 @@ function App() {
     patch(active, undo.at(-1)!);
     record(undo.slice(0, -1));
   }
+  function reviewFromHome(id: string, verdict: "pick" | "reject") {
+    const session = sessions.current[target.id];
+    sessions.current[target.id] = {
+      mode: session?.mode ?? "grid",
+      filter: session?.filter ?? "all",
+      undo: [...(session?.undo ?? []), target],
+    };
+    const frames = target.frames.map((frame) =>
+      frame.id === id ? { ...frame, manualVerdict: verdict } : frame,
+    );
+    patch(target, { frames, status: reviewStatus({ ...target, frames }) });
+  }
+  function undoHomeReview() {
+    const previous = sessions.current[target.id]?.undo.pop();
+    if (previous) patch(target, previous);
+  }
   function exportShoot(a: ShootProject) {
     choose(a.id);
     output("XMP sidecars");
@@ -431,6 +563,15 @@ function App() {
   function upgrade() {
     compare(false);
     from(modal);
+    show("Pro");
+  }
+  function returnFromOffer() {
+    show(origin);
+    from("");
+  }
+  function backToPlans() {
+    fail(false);
+    license("");
     show("Pro");
   }
   function upgraded() {
@@ -493,7 +634,7 @@ function App() {
   function trySample(shoot: ShootProject) {
     open(shoot, "grid");
     limit("all");
-    setIntro(intro === "tour" ? "guided" : "sample");
+    setIntro("sample");
   }
   function newSample() {
     const base = starter(1);
@@ -523,7 +664,7 @@ function App() {
     requestAnimationFrame(() => {
       const selector = {
         review: ".dark-review button",
-        Delivery: ".projectchoice select",
+        Delivery: ".delivery-v2 #switch",
         Project: ".back-rolls",
         Culling: ".sample-launch",
       }[destination];
@@ -533,7 +674,23 @@ function App() {
       control?.focus({ preventScroll: true });
     });
   }
-  const startSample = () => trySample(shoots.find((x) => x.id === sampleId)!);
+  const sampleShoot = shoots.find((x) => x.id === sampleId)!;
+  const startSample = () => trySample(sampleShoot);
+  function finishTour(frameId: string) {
+    const index = sampleShoot.frames.findIndex((frame) => frame.id === frameId);
+    setSampleIndex(index);
+    choose(sampleShoot.id);
+    if (sampleShoot.frames[index].manualVerdict !== "pick") {
+      const saved = sessions.current[sampleShoot.id];
+      sessions.current[sampleShoot.id] = {
+        mode: saved?.mode ?? "grid",
+        filter: saved?.filter ?? "all",
+        undo: [...(saved?.undo ?? []), sampleShoot],
+      };
+      updateFrame(sampleShoot, frameId, { manualVerdict: "pick" });
+    }
+    backToShoots();
+  }
   const backToShoots = () => leaveIntro("Culling");
   useEffect(() => {
     document.documentElement.dataset.theme = settings.theme;
@@ -553,7 +710,10 @@ function App() {
       }
       if ((e.target as HTMLElement).matches("input,textarea,select")) return;
       if (e.key === "?") show("Shortcuts");
-      if (e.key === "Escape" && active) go("Culling");
+      if (e.key === "Escape") {
+        if (inSettings) setInSettings(false);
+        else if (active) go("Culling");
+      }
     }
     const prevent = (e: DragEvent) => e.preventDefault();
     window.addEventListener("keydown", hot);
@@ -568,23 +728,62 @@ function App() {
   return (
     <PreviewContext.Provider
       value={{
-        tab,
+        tab: tab === "manage" ? "galleries" : tab,
         notice: tell,
+        expenseLog,
         project: target.name,
         photos: target.frames.map((f) => f.src),
         brand: [p.initials, brand].filter(Boolean).join(" · "),
       }}
     >
+      <JobContext.Provider value={{
+        galleries:shoots.map(s=>({id:s.id,name:s.name,title:galleryTitle(s.id,s.name),quoteId:libraries[s.id]?.quoteId,count:portals[s.id]?.selectedFrameIds.length||libraries[s.id]?.localPicks.length||0})),
+        openGallery:id=>{choose(id);go("Delivery","galleries")},
+        linkGallery:(id,quoteId)=>setLibraries(prev=>({...prev,[id]:{...(prev[id]??{tags:{},notes:{},files:[],localPicks:[]}),quoteId:quoteId||undefined}})),
+        proofs:Object.entries(libraries).map(([id,v])=>({id,title:galleryTitle(id,shoots.find(s=>s.id===id)?.name||id),due:v.due||"",returned:!!(v.localPicks.length||portals[id]?.selectedFrameIds.length)})),ops,setOps,commit:studio.replaceJobs,records: studio,brand:p.brand.trim()||"StillRoom",services,setServices,
+        slots,
+        snapshot:()=>({format:"StillRoom jobs",version:1,saved:new Date().toISOString(),
+          delivery:shoots.filter(s=>libraries[s.id]||portals[s.id]).map(({id,name})=>{
+            const {quoteId,timeline,due,prices,tickets,resolved,preset,intro,tags={},notes={},localPicks=[]}=libraries[id]||{};
+            return {shootId:id,shootName:name,title:galleryTitle(id,name),picks:portals[id]?.selectedFrameIds||[],status:portals[id]?.status||"draft",
+              library:{quoteId,timeline,due,prices,tickets,resolved,preset,intro,tags,notes,localPicks}};
+          }),
+          leads:studio.leads,quotations:studio.quotations,bookingSlots:studio.bookingSlots,
+          ops,services,checks:calendar.checks,expenses:expenseLog[0],done:Object.keys(pipeline.completed).filter(k=>pipeline.completed[k])}),
+        replace:s=>{
+          if(s.delivery){
+            const matching=s.delivery.filter(r=>shoots.some(a=>a.id===r.shootId&&a.name===r.shootName));
+            setLibraries(prev=>Object.fromEntries(shoots.filter(({id})=>prev[id]?.files.length||matching.some(r=>r.shootId===id)).map(({id})=>{
+              const saved=matching.find(r=>r.shootId===id)?.library;
+              return [id,{...(saved||{tags:{},notes:{},localPicks:[]}),files:prev[id]?.files||[]}];
+            })));
+            portal(prev=>Object.fromEntries(matching.map(({shootId,title,picks,status})=>[shootId,{
+              ...studio.galleries[0],...prev[shootId],shootId,id:"proof-"+shootId,title,selectedFrameIds:picks,status,comments:prev[shootId]?.comments||[]
+            }])));
+          }else setLibraries(prev=>Object.fromEntries(Object.entries(prev).map(([id,v])=>[id,{...v,quoteId:undefined}])));
+          setOps(s.ops??emptyOps);setServices(s.services??rates);studio.replaceJobs(s);expenseLog[1](s.expenses);
+          pipeline.check(Object.fromEntries(s.done.map(k=>[k,true])));
+          pipeline.pick("");pipeline.setFilter(-1);calendar.select({id:s.bookingSlots[0].id});
+          calendar.update(s.checks);go("Business");setInSettings(true);
+        },
+        update:studio.updateLead,
+        jump:(id,panel,quoteId)=>{pipeline.pick(id);pipeline.setFilter(-1);pipeline.request({panel,quoteId});go("Business")},
+        fromSession:id=>{const q=studio.quotations.find(q=>q.id===id);if(q){pipeline.pick(q.leadId);pipeline.setFilter(-1);pipeline.request({panel:"Booking details",quoteId:id});go("Business")}},
+        schedule:id=>{calendar.select({id});go("Studio","booking")}
+      }}>
       <MotionConfig reducedMotion="user">
-        <div className={"stillroom-app os look" + p.look}>
+        <div className={"stillroom-app os look" + p.look} onClickCapture={acknowledgeTool}>
           <GlassStyles />
           {intro === "tour" && (
-            <Welcome exit={backToShoots} start={startSample} />
+            <Welcome
+              shoot={sampleShoot}
+              exit={backToShoots}
+              finish={finishTour}
+            />
           )}
-          {(intro === "sample" || intro === "guided") && active && (
+          {intro === "sample" && active && (
             <SampleReview
               key={active.id}
-              guided={intro === "guided"}
               shoot={active}
               index={sampleIndex}
               select={setSampleIndex}
@@ -600,11 +799,46 @@ function App() {
               proceed={leaveIntro}
             />
           )}
-          <Activity mode={intro ? "hidden" : "visible"}>
+          {inSettings && (
+            <Settings
+              p={p}
+              settings={settings}
+              pro={pro}
+              theme={theme}
+              prefs={prefs}
+              personalize={personalize}
+              show={show}
+              go={go}
+              tour={tour}
+              upgrade={upgrade}
+              exit={() => setInSettings(false)}
+            />
+          )}
+          <Activity mode={intro || inSettings ? "hidden" : "visible"}>
+            {active && quickReview && (
+              <FrameReview
+                autoAdvance={settings.autoAdvance}
+                key={active.id}
+                shoot={active}
+                previous={undo.at(-1)}
+                undo={undoEdit}
+                decide={(id, manualVerdict) =>
+                  updateFrame(active, id, { manualVerdict })
+                }
+                exit={() => go("Culling")}
+                project={() => go("Project")}
+                advanced={() => setQuickReview(false)}
+                exportShoot={() => exportShoot(active)}
+                deliver={() => go("Delivery", "galleries")}
+              />
+            )}
             {viewed.map((id) => {
               const active = shoots.find((x) => x.id === id)!;
               return (
-                <Activity key={id} mode={room === id ? "visible" : "hidden"}>
+                <Activity
+                  key={id}
+                  mode={room === id && !quickReview ? "visible" : "hidden"}
+                >
                   <div className="dark-review" data-theme="dark">
                     <div className="app-review-shell">
                       <TopNavChrome
@@ -706,6 +940,7 @@ function App() {
                 a={target}
                 select={choose}
                 review={open}
+                homeReview={{ decide: reviewFromHome, undo: undoHomeReview }}
                 exporter={exportShoot}
                 show={(s) => (s === "Import shoot" ? startImport() : show(s))}
                 theme={theme}
@@ -713,14 +948,72 @@ function App() {
                 pro={pro}
                 slots={slots}
                 schedule={(id) => {
-                  focusBooking({ id });
+                  calendar.select({ id });
                   go("Studio", "booking");
                 }}
                 cover={hero?.src || ""}
                 setCover={(src) => cover({ ...covers, [current]: src })}
                 client={() => peek(true)}
-                font={fonts[current] || "Editorial"}
-                typography={(v) => font({ ...fonts, [current]: v })}
+                automations={
+                  <Automations
+                    key={tab}
+                    p={p}
+                    rules={studio.workflows}
+                    presets={studio.colorPresets}
+                    samples={samples.map((s) => s.frames[0].thumbSrc)}
+                    save={studio.saveWorkflowRule}
+                    toggle={studio.toggleWorkflowRule}
+                    session={automationSession}
+                    directLab={tab === "color"}
+                    go={go}
+                    show={show}
+                  />
+                }
+                business={
+                  <Business p={p} studio={studio} pipeline={pipeline} go={go} show={show} />
+                }
+                calendar={
+                  <StudioCalendar
+                    p={p}
+                    slots={slots}
+                    calendar={calendar}
+                    save={studio.saveBookingSlot}
+                    go={go}
+                    show={show}
+                  />
+                }
+                delivery={
+                  <Delivery
+                    library={libraries[current]}
+                    store={(value) => setLibraries((prev) => ({ ...prev, [current]: value }))}
+                    key={current}
+                    p={p}
+                    shoot={target}
+                    shoots={shoots}
+                    covers={covers}
+                    portals={portals}
+                    gallery={gallery}
+                    restoreApproved={() => {
+                      const frames = target.frames.map(f => retained.has(f.id) && resolveEffectiveVerdict(f, target.strictness) !== "pick"
+                        ? { ...f, manualVerdict: "pick" as const } : f);
+                      patch(target, { frames, status: reviewStatus({ ...target, frames }) });
+                      tell("Approved photos restored to keepers");
+                    }}
+                    save={(g) => portal({ ...portals, [current]: g })}
+                    select={choose}
+                    setCover={(src) => cover({ ...covers, [current]: src })}
+                    font={fonts[current] || "Editorial"}
+                    typography={(v) => font({ ...fonts, [current]: v })}
+                    go={go}
+                    show={show}
+                    review={() => open(target)}
+                    album={() => {
+                      chooseBook({ ...clientBooks, [current]: true });
+                      go("Studio", "albums");
+                    }}
+                    details={() => peek(true)}
+                  />
+                }
                 progress={[
                   "",
                   "",
@@ -741,26 +1034,9 @@ function App() {
                   const visible = page === section && tab === toolTab;
                   return (
                     <Activity key={tool} mode={visible ? "visible" : "hidden"}>
+                      <ToolPreview tab={toolTab}>
                       <div className="os-view" data-tool={toolTab}>
-                        {toolTab === "booking" ? (
-                          <Planner
-                            slots={slots}
-                            focus={focusSlot}
-                            reserve={studio.reserveBookingSlot}
-                          />
-                        ) : toolTab === "pipeline" ? (
-                          <Ledger
-                            leads={studio.leads}
-                            move={studio.moveLeadStage}
-                            add={studio.addLead}
-                          />
-                        ) : section === "Automations" && !toolTab ? (
-                          <Flow
-                            rules={studio.workflows}
-                            toggle={studio.toggleWorkflowRule}
-                            brand={brand}
-                          />
-                        ) : section === "Delivery" ? (
+                        {section === "Delivery" ? (
                           <DeliveryPillarView
                             key={current}
                             studioName={brand}
@@ -796,7 +1072,7 @@ function App() {
                             onAddTransferJob={studio.addTransferJob}
                           />
                         ) : section === "Studio" ? (
-                          toolTab === "albums" && !chosen.length ? (
+                          toolTab === "albums" && !albumFrames.length ? (
                             <div className="noitems">
                               Choose a keeper to begin an album.
                               <button onClick={() => open(target)}>
@@ -839,7 +1115,12 @@ function App() {
                             quotations={studio.quotations}
                             contracts={studio.contracts}
                             staff={studio.staff}
-                            onMoveLeadStage={studio.moveLeadStage}
+                            onMoveLeadStage={id=>{
+                              const q=studio.quotations.find(v=>v.leadId===id);
+                              pipeline.pick(id);pipeline.setFilter(-1);
+                              pipeline.request({quoteId:q?.id,panel:(ops.files[id]?.state??"Active")!=="Active"?"Client file":!q?"Create quote":q.status==="accepted"?"Booking details":"Quote details"});
+                              go("Business");
+                            }}
                             onAddLead={studio.addLead}
                             onUpdateQuotation={studio.updateQuotation}
                             onSignContract={studio.signContract}
@@ -847,22 +1128,9 @@ function App() {
                               studio.toggleStaffPermission
                             }
                           />
-                        ) : (
-                          <AutomationsView
-                            workflows={studio.workflows}
-                            colorPresets={studio.colorPresets}
-                            galleries={galleries}
-                            sampleFrames={[
-                              samples[0].frames[0],
-                              samples[1].frames[0],
-                              samples[2].frames[0],
-                            ].filter((f): f is NonNullable<typeof f> =>
-                              Boolean(f),
-                            )}
-                            onToggleWorkflow={studio.toggleWorkflowRule}
-                          />
-                        )}
+                        ) : null}
                       </div>
+                      </ToolPreview>
                     </Activity>
                   );
                 })}
@@ -879,7 +1147,7 @@ function App() {
                 onDraft={(g) => portal({ ...portals, [current]: g })}
                 studioName={[p.initials, brand].filter(Boolean).join(" · ")}
                 gallery={gallery}
-                frames={[hero, ...chosen.filter((x) => x !== hero)].filter(
+                frames={[proofCover, ...proofFrames.filter((x) => x !== proofCover)].filter(
                   Boolean,
                 )}
                 printProducts={studio.printProducts}
@@ -893,21 +1161,14 @@ function App() {
               title={modal}
               key={modal}
               close={() =>
-                modal === "Checkout"
-                  ? show("Pro")
+                modal === "Checkout" || (modal === "Activate license" && licenseFromPlans)
+                  ? backToPlans()
                   : modal === "Pro" && origin
-                    ? show(origin)
+                    ? returnFromOffer()
                     : close()
               }
             >
-              <div className="os-overline">
-                {modal === "Pro" ? "One-time license" : "StillRoom · Studio OS"}
-              </div>
-              {modal === "Pro" && (
-                <div className="os-pro-mark">
-                  <Mark size={28} />
-                </div>
-              )}
+              {modal === "Pro" && <p className="os-overline">Lifetime license · Mac + Windows</p>}
               <h2>
                 {modal === "Pro"
                   ? "StillRoom Pro"
@@ -925,13 +1186,13 @@ function App() {
                       find(e.target.value);
                       e.currentTarget.nextElementSibling?.scrollTo(0, 0);
                     }}
-                    placeholder="Search tools, shoots or actions…"
+                    placeholder="Search clients, shoots, tools…"
                   />
                   <div className="os-menu">
-                    {matching.map(([label, section, sub]) => (
+                    <RecordSearch term={term}/>{matching.map(([label, section, sub]) => (
                       <button key={label} onClick={() => go(section, sub)}>
                         <StudioIcon
-                          name={section === "Today" ? "Home" : sub || section}
+                          name={section === "Today" ? "Home" : sub === "new-booking" ? "booking" : sub || section}
                         />
                         {label}
                         <small>
@@ -947,7 +1208,7 @@ function App() {
                       )
                       .map((a) => (
                         <button key={a.id} onClick={() => open(a)}>
-                          <img src={a.frames[0].thumbSrc} />
+                          <img src={a.frames[0].thumbSrc} alt="" />
                           {a.name}
                         </button>
                       ))}
@@ -971,13 +1232,16 @@ function App() {
                               ? startImport()
                               : v === "Replay onboarding"
                                 ? tour()
-                                : show(v);
+                                : v === "Pro" ? upgrade() : show(v);
                           }}
                         >
                           <ArrowUpRight />
                           {v === "Import shoot" ? "Choose a sample shoot" : v}
                         </button>
                       ))}
+                  </div>
+                  <div className="sr-search-empty">
+                    <NoResults subject="results" hint="Try a client name, quote number or tool." reset={() => find("")} />
                   </div>
                   <div className="key-help">
                     <kbd>↑</kbd>
@@ -1005,7 +1269,7 @@ function App() {
                             rename(v);
                           }}
                         >
-                          <img src={starter(i).frames[0].src} />
+                          <img src={starter(i).frames[0].src} alt="" />
                           {v}
                           <small>{starter(i).frames.length} frames</small>
                           {pick === i && <Check />}
@@ -1078,10 +1342,7 @@ function App() {
                   >
                     See the selections <ArrowRight />
                   </button>
-                  <button
-                    className="os-link"
-                    onClick={() => open(target, "compare")}
-                  >
+                  <button className="os-link" onClick={() => open(target)}>
                     Compare frames
                   </button>
                 </>
@@ -1089,118 +1350,14 @@ function App() {
               {modal === "Video selects" && (
                 <Clips frames={target.frames.map((f) => f.src)} />
               )}
-              {modal === "Personalization" && (
-                <>
-                  <p>
-                    Your first choice sets the suggested project and next steps.
-                    All tools stay available.
-                  </p>
-                  <Pickers
-                    style
-                    value={p.styles}
-                    change={(styles) => personalize({ ...p, styles })}
-                  />
-                  <Pickers
-                    value={p.goals}
-                    change={(goals) => personalize({ ...p, goals })}
-                  />
-                  <Branding p={p} set={personalize} />
-                  <button className="workspace-primary" onClick={close}>
-                    Done
-                  </button>
-                  <button
-                    className="os-link"
-                    onClick={() => personalize(defaults)}
-                  >
-                    Restore defaults
-                  </button>
-                </>
+              {modal === "Shortcuts" && (
+                <ShortcutGuide mode={inSettings || !active ? "all" : quickReview ? "basic" : "advanced"} />
               )}
-              {modal === "Settings" && (
-                <>
-                  <button
-                    className="profile-tile"
-                    onClick={() => show("Personalization")}
-                  >
-                    <b>{p.initials || brand[0]}</b>
-                    <span>
-                      <strong>{brand}</strong>
-                      <span>Personalization</span>
-                    </span>
-                    <ChevronRight />
-                  </button>
-                  <label>
-                    Darkroom appearance
-                    <input type="checkbox" checked={dark} onChange={theme} />
-                  </label>
-                  <label>
-                    Auto-advance after rating
-                    <input
-                      type="checkbox"
-                      checked={settings.autoAdvance}
-                      onChange={() =>
-                        prefs({ autoAdvance: !settings.autoAdvance })
-                      }
-                    />
-                  </label>
-                  <label>
-                    Show focus boxes
-                    <input
-                      type="checkbox"
-                      checked={settings.showFocusBoxes}
-                      onChange={() =>
-                        prefs({ showFocusBoxes: !settings.showFocusBoxes })
-                      }
-                    />
-                  </label>
-                  <div className="os-menu">
-                    <button onClick={() => show("Shortcuts")}>
-                      <Keyboard />
-                      Keyboard shortcuts <small>?</small>
-                    </button>
-                    <button onClick={tour}>
-                      <Camera />
-                      Replay onboarding
-                    </button>
-                  </div>
-                  <p>
-                    {pro ? "Pro · Active" : "Free trial · 14 days left"} ·
-                    Changes reset on refresh.
-                  </p>
-                  {!pro && (
-                    <>
-                      <button className="workspace-primary" onClick={upgrade}>
-                        <Sparkles />
-                        Upgrade to Pro · $49 once
-                      </button>
-                      <button
-                        className="os-link"
-                        onClick={() => show("Activate license")}
-                      >
-                        Activate license
-                      </button>
-                    </>
-                  )}
-                </>
+              {modal === "Shortcuts" && !inSettings && active && quickReview && (
+                <button className="os-link" onClick={() => { close(); setQuickReview(false); }}>
+                  Advanced review <ArrowRight size={15} />
+                </button>
               )}
-              {modal === "Shortcuts" &&
-                [
-                  ["Quick search", keyName + " K"],
-                  ["Grid · Loupe · Compare", "G · E · C"],
-                  ["Keep · Review · Cull", "P · R · X"],
-                  ["Rate frame", "1 – 5"],
-                  ["Zoom", "Z"],
-                  ["Stack bursts", "Space"],
-                  ["Side panels", "[   ]"],
-                  ["Filmstrip", "T"],
-                  ["Undo", keyName + " Z"],
-                  ["Back to shoots", "Esc"],
-                ].map(([a, b]) => (
-                  <label key={a}>
-                    {a}
-                    <kbd>{b}</kbd>
-                  </label>
-                ))}
               {modal === "Export" && (
                 <>
                   <h3>{target.name}</h3>
@@ -1293,44 +1450,40 @@ function App() {
                         "url(" + (hero || target.frames[0]).src + ")",
                     }}
                   >
-                    {target.name} · {stats.kept} keepers
+                    <span className="license-stamp"><Mark size={21} /> StillRoom Pro</span>
+                    <strong>{shootTitle(target)}</strong>
+                    <small>{stats.kept} {stats.kept === 1 ? "keeper" : "keepers"} · {stats.total} frames</small>
                   </div>
-                  <h3>
-                    {p.goals[0] === 4
-                      ? "Give every project a place to grow."
-                      : target.genre === "wedding"
-                        ? "Spend more time telling their story."
-                        : target.genre === "portrait"
-                          ? "Find the expressions worth keeping."
-                          : "Give every project a place to grow."}
-                  </h3>
-                  {[...new Set([...p.goals, 0, 1, 5])].slice(0, 3).map((n) => (
+                  <div className="license-price"><strong>$49</strong> once · No subscription</div>
+                  <h3>{origin === "Export" ? "Unlock more export formats" : "Included with Pro"}</h3>
+                  {[...new Set([...(origin === "Export" ? [1] : []), ...p.goals, 0, 1, 5])].slice(0, 3).map((n) => (
                     <div className="perk" key={n}>
                       <Glyph i={4 + n} size={18} />
-                      {benefits[n]}
+                      {n === 1 ? "Export a CSV or copy original files" : benefits[n]}
                     </div>
                   ))}
                   <button
                     className="os-link"
                     aria-expanded={comparePlans}
+                    aria-controls={comparePlans ? "plan-comparison" : undefined}
                     onClick={() => compare(!comparePlans)}
                   >
                     {comparePlans ? "Hide comparison" : "Compare all features"}
                   </button>
                   {comparePlans && (
-                    <table>
+                    <table id="plan-comparison" aria-label="Plan comparison">
+                      <thead><tr><th>Included</th><th>Free trial</th><th>Pro</th></tr></thead>
                       <tbody>
                         {[
-                          "Included|Free trial|Pro",
                           "Access|14 days|Lifetime",
                           "Shoots|Unlimited|Unlimited",
                           "Culling|Standard|Fast batch",
+                          "Gallery drafts|Yes|Yes",
                           "Exports|XMP|XMP, CSV, copies",
-                          "Studio|Previews|Complete toolkit",
                         ].map((row) => (
                           <tr key={row}>
                             {row.split("|").map((x, i) => (
-                              <td key={i}>{x}</td>
+                              i === 0 ? <th scope="row" key={i}>{x}</th> : <td key={i}>{x}</td>
                             ))}
                           </tr>
                         ))}
@@ -1338,8 +1491,7 @@ function App() {
                     </table>
                   )}
                   <p>
-                    One payment. No subscription. No automatic renewal. This
-                    preview won’t charge you.
+                    Preview checkout only. You won’t be charged.
                   </p>
                   <button
                     className="workspace-primary"
@@ -1350,10 +1502,7 @@ function App() {
                   </button>
                   <button
                     className="os-link"
-                    onClick={() => {
-                      show(origin);
-                      from("");
-                    }}
+                    onClick={returnFromOffer}
                   >
                     Continue free trial
                   </button>
@@ -1374,14 +1523,12 @@ function App() {
                     <small>Lifetime license · Mac + Windows</small>
                   </div>
                   <p>
-                    Lifetime access for your studio. This is a simulated
-                    checkout. No charge will occur and no payment details are
-                    needed.
+                    No charge or payment details required. This activates Pro in your preview workspace.
                   </p>
                   <button className="workspace-primary" onClick={upgraded}>
                     Confirm simulated purchase
                   </button>
-                  <button className="os-link" onClick={() => show("Pro")}>
+                  <button className="os-link" onClick={backToPlans}>
                     Back to Pro
                   </button>
                 </>
@@ -1405,7 +1552,10 @@ function App() {
                   </button>
                   <input
                     aria-label="License key"
+                    data-license
                     aria-invalid={error}
+                    aria-describedby={error ? "license-error" : undefined}
+                    spellCheck={false}
                     onKeyDown={(e) => {
                       if (e.key === "Enter")
                         key.trim() === "SR-DEMO-2026" ? upgraded() : fail(true);
@@ -1418,7 +1568,7 @@ function App() {
                     }}
                   />
                   {error && (
-                    <p role="alert">Enter the sample key shown above.</p>
+                    <p id="license-error" role="alert">Enter the sample key shown above.</p>
                   )}
                   <button
                     className="workspace-primary"
@@ -1428,6 +1578,11 @@ function App() {
                   >
                     Activate Pro
                   </button>
+                  {licenseFromPlans && (
+                    <button className="os-link" onClick={backToPlans}>
+                      Back to Pro
+                    </button>
+                  )}
                 </>
               )}
             </Sheet>
@@ -1439,11 +1594,20 @@ function App() {
           )}
         </div>
       </MotionConfig>
+      </JobContext.Provider>
     </PreviewContext.Provider>
   );
 }
-createRoot(document.getElementById("root")!).render(
+const root=createRoot(document.getElementById("root")!);
+openWorkspace().then(()=>root.render(
+  <>
+  <SaveWarning/>
   <PhotoSession>
     <App />
-  </PhotoSession>,
-);
+  </PhotoSession>
+  </>
+)).catch(()=>root.render(<main className="storage-failure">
+  <h1>Couldn’t open your local workspace</h1>
+  <p>Check browser storage permissions and close any other StillRoom tabs. Your saved records have not been replaced.</p>
+  <button onClick={()=>location.reload()}>Try again</button>
+</main>));

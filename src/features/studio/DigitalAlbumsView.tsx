@@ -1,3 +1,4 @@
+import { EmptyState } from "@/prototype/EmptyState";
 import { usePhotos, treatment } from "@/prototype/Photography";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -19,9 +20,9 @@ interface DigitalAlbumsViewProps {
 }
 
 const LAYOUT_LABELS: Record<AlbumSpread["layout"], string> = {
-  "full-bleed": "Opening Plate",
-  "split-2": "Diptych Spread",
-  "editorial-3": "Editorial Trio",
+  "full-bleed": "Single photo",
+  "split-2": "Two photos",
+  "editorial-3": "Three photos",
 };
 
 export function DigitalAlbumsView({
@@ -31,6 +32,7 @@ export function DigitalAlbumsView({
 }: DigitalAlbumsViewProps) {
   const album = albums[0];
   const photos = usePhotos();
+  const [previous, remember] = useState<{ spreads: AlbumSpread[]; index: number }>();
   const [spreadIndex, setSpreadIndex] = useState(0);
 
   const frameMap = useMemo(() => {
@@ -39,7 +41,7 @@ export function DigitalAlbumsView({
     return map;
   }, [allFrames]);
 
-  if (!album) return null;
+  if (!album) return <EmptyState title="No album yet" hint="Choose a shoot with keepers to start a spread." />;
 
   const activeSpread = album.spreads[spreadIndex] ?? album.spreads[0];
   function arrange(ids: string[]) {
@@ -50,6 +52,8 @@ export function DigitalAlbumsView({
     const layout = (["full-bleed", "split-2", "editorial-3"] as const)[
       frameIds.length - 1
     ];
+    if (frameIds.join() === activeSpread.frameIds.join()) return;
+    remember({spreads: album.spreads, index: spreadIndex});
     onUpdateAlbum(album.id, {
       spreads: album.spreads.map((sp) =>
         sp.id === activeSpread.id ? { ...sp, layout, frameIds } : sp,
@@ -69,14 +73,22 @@ export function DigitalAlbumsView({
 
   return (
     <div className="space-y-5">
-      {/* Compact Header Action Bar */}
+      <header className="tool-heading">
+        <h1>Digital <em>album</em></h1>
+        <span role="status">{new Set(album.spreads.flatMap(sp => sp.frameIds).filter(id => frameMap.has(id))).size} of {allFrames.length} photos placed</span>
+        {previous && <button className="tool-action" onClick={() => {
+          onUpdateAlbum(album.id, { spreads: previous.spreads });
+          setSpreadIndex(previous.index);
+          remember(undefined);
+        }}>Undo spread change</button>}
+      </header>
       <div className="soft-card rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-[16px] font-bold text-[#111214] dark:text-[#F5F5F4]">
             {album.title}
           </h2>
           <p className="text-[12.5px] text-[#555860] dark:text-zinc-400">
-            Layflat spread sequencer for {album.clientName}
+            {album.spreads.length} spreads · Local print preview
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -126,7 +138,7 @@ export function DigitalAlbumsView({
             <div className="mt-2 grid grid-cols-3 gap-2">
               {(["linen", "editorial", "glass"] as const).map((style) => (
                 <button
-                  key={style}
+                  key={style} aria-pressed={album.coverStyle === style}
                   type="button"
                   onClick={() => onUpdateAlbum(album.id, { coverStyle: style })}
                   className={`h-8 rounded-full text-[11.5px] font-semibold border capitalize ${
@@ -149,6 +161,7 @@ export function DigitalAlbumsView({
               <button
                 type="button"
                 onClick={() => {
+                  remember({spreads: album.spreads, index: spreadIndex});
                   const nextIdx = album.spreads.length + 1;
                   const samplePair = allFrames.slice(0, 2).map((f) => f.id);
                   onUpdateAlbum(album.id, {
@@ -174,7 +187,7 @@ export function DigitalAlbumsView({
             <div className="space-y-2">
               {album.spreads.map((sp, idx) => (
                 <button
-                  key={sp.id}
+                  key={sp.id} aria-pressed={spreadIndex === idx}
                   type="button"
                   onClick={() => setSpreadIndex(idx)}
                   className={`w-full text-left rounded-xl border px-3.5 py-2.5 transition-all ${
@@ -236,7 +249,7 @@ export function DigitalAlbumsView({
             </select>
             {allFrames.map((f) => (
               <button
-                key={f.id}
+                key={f.id} className="place-frame" aria-pressed={activeSpread.frameIds.includes(f.id)}
                 title={"Place first · " + f.filename}
                 onClick={() =>
                   arrange(
@@ -262,7 +275,7 @@ export function DigitalAlbumsView({
             ))}
           </div>
           <small>
-            Drag a keeper onto the spread or select it to place it first.
+            Select a photo to place it first. The last photo moves off the spread when it’s full.
           </small>
           <AnimatePresence mode="wait">
             <motion.div
@@ -294,7 +307,7 @@ export function DigitalAlbumsView({
               {spreadFrames.length === 1 ? (
                 <div className="grid grid-cols-2 gap-5 items-center">
                   {/* Left Chapter Plate */}
-                  <div className="aspect-[4/3] flex flex-col items-center justify-center p-5 text-center">
+                  <div className="album-caption aspect-[4/3] flex flex-col items-center justify-center p-5 text-center">
                     <span className="font-mono text-[10px] uppercase tracking-[0.2em] opacity-55">
                       {album.clientName}
                     </span>

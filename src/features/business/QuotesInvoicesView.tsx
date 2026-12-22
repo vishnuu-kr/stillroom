@@ -1,5 +1,7 @@
+import { EmptyState } from "@/prototype/EmptyState";
 import { usePreview } from "@/prototype/preview";
-import { useMemo, useState } from "react";
+import {JobContext} from "@/prototype/JobHub";
+import { useContext, useMemo, useState } from "react";
 import {
   CheckCircle,
   FileText,
@@ -20,13 +22,14 @@ export function QuotesInvoicesView({
   onUpdateQuotation,
 }: QuotesInvoicesViewProps) {
   const preview = usePreview();
+  const jobs=useContext(JobContext);
   const [selectedId, setSelectedId] = useState(quotations[0]?.id ?? "");
   const activeQuote = useMemo(
     () => quotations.find((q) => q.id === selectedId) ?? quotations[0],
     [quotations, selectedId],
   );
 
-  if (!activeQuote) return null;
+  if (!activeQuote) return <EmptyState title="No quotes yet" hint="Open a client in the pipeline to prepare a quote." />;
   const totals = computeQuotationTotals(activeQuote);
 
   const addLineItem = () => {
@@ -51,14 +54,18 @@ export function QuotesInvoicesView({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      {/* Quote List */}
-      <div className="lg:col-span-4 space-y-2.5">
+      <label className="record-picker">Choose a quote
+        <select value={activeQuote.id} onChange={e => setSelectedId(e.target.value)}>
+          {quotations.map(q => <option key={q.id} value={q.id}>{q.clientName} · {q.quoteNumber} · {q.status}</option>)}
+        </select>
+      </label>
+      <div className="record-list lg:col-span-4 space-y-2.5">
         {quotations.map((q) => {
           const qt = computeQuotationTotals(q);
           const active = q.id === activeQuote.id;
           return (
             <button
-              key={q.id}
+              key={q.id} aria-pressed={active}
               type="button"
               onClick={() => setSelectedId(q.id)}
               className={`w-full text-left soft-card rounded-2xl p-4 transition-all ${
@@ -94,6 +101,33 @@ export function QuotesInvoicesView({
       </div>
 
       {/* Quote Editor */}
+      {jobs ? (
+        <section className="quote-summary lg:col-span-8 soft-card rounded-[22px] p-6">
+          <div className="quote-line">
+            <div><small>{activeQuote.quoteNumber} · {activeQuote.status}</small>
+              <h2>{activeQuote.clientName}</h2></div>
+            <strong>{formatInr(totals.grandTotal)}</strong>
+          </div>
+          <h3>{activeQuote.title}</h3>
+          {activeQuote.items.map(item => (
+            <div className="quote-line" key={item.id}>
+              <span>{item.description}<small>{item.qty} × {formatInr(item.unitPriceInr)}</small></span>
+              <b>{formatInr(item.unitPriceInr * item.qty)}</b>
+            </div>
+          ))}
+          <dl>
+            <div><dt>Subtotal</dt><dd>{formatInr(totals.subtotal)}</dd></div>
+            {totals.discount > 0 && <div><dt>Discount</dt><dd>−{formatInr(totals.discount)}</dd></div>}
+            <div><dt>Tax ({activeQuote.taxPercent}%)</dt><dd>{formatInr(totals.taxAmount)}</dd></div>
+            <div><dt>Paid</dt><dd>{formatInr(activeQuote.paidInr)}</dd></div>
+            <div><dt>Balance</dt><dd>{formatInr(totals.balanceDue)}</dd></div>
+          </dl>
+          <div className="quote-actions">
+            <button className="tool-action" onClick={() => jobs.jump(activeQuote.leadId,"Quote details",activeQuote.id)}>Open job quote</button>
+            {activeQuote.status === "accepted" && <button className="tool-link" onClick={() => jobs.jump(activeQuote.leadId,"Payments",activeQuote.id)}>Payments</button>}
+          </div>
+        </section>
+      ) : (
       <div className="lg:col-span-8 soft-card rounded-[22px] p-6 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-black/[0.06] dark:border-white/[0.08] pb-4">
           <div>
@@ -290,7 +324,7 @@ export function QuotesInvoicesView({
             </span>
           </div>
         </div>
-      </div>
+      </div>)}
     </div>
   );
 }

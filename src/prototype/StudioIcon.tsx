@@ -24,6 +24,10 @@ const plates: Record<string, [string, string]> = {
     "M3 16h6v6H3ZM15 2h6v6h-6Z",
   ],
   galleries: ["M2 5h16v13H2ZM6 21h15V9", "m3 16 5-5 4 4 2-2 4 4M13 9h.3"],
+  manage: [
+    "M9 15l6-6M8 10l-3 3a4 4 0 0 0 6 6l3-3",
+    "M10 8l3-3a4 4 0 0 1 6 6l-3 3",
+  ],
   facematch: [
     "M3 8V3h5m8 0h5v5m0 8v5h-5M8 21H3v-5",
     "M8 10v1m8-1v1M9 15q3 3 6 0",

@@ -1,0 +1,276 @@
+.os .studio-home {
+  .job-icon {
+    stroke: #20222b;
+    stroke-width: 1.55;
+    width: 32px;
+    height: 32px;
+  }
+  .job-today .row {
+    margin: 24px 0 12px;
+  }
+  .job-queue,
+  .job-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(274px, 100%), 1fr));
+    gap: 12px;
+  }
+  .job-bar {
+    margin-top: 16px;
+  }
+  .job-bar > button,
+  .job-task,
+  .job-backup {
+    border-radius: 22px;
+    background: var(--surface, #fff);
+    box-shadow: 0 4px 18px #21211908;
+    padding: 17px;
+    min-width: 0;
+  }
+  .job-bar > button,
+  .job-task > button {
+    justify-content: start;
+    text-align: left;
+    gap: 13px;
+    width: 100%;
+    font-weight: 680;
+  }
+  .job-bar > button > svg:last-child,
+  .job-task > button > svg:last-child {
+    margin-left: auto;
+    color: var(--muted);
+    width: 16px;
+  }
+  .job-bar span,
+  .job-task span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .job-bar small,
+  .job-task small {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 520;
+    margin-top: 3px;
+  }
+  .job-task strong {
+    display: block;
+    font-size: 16px;
+    letter-spacing: -0.4px;
+    margin-top: 3px;
+  }
+  .job-task > div,
+  .job-buttons,
+  .job-backup > div,
+  .job-form h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .job-task > div {
+    margin-top: 12px;
+  }
+  .job-buttons button,
+  .job-task > div button,
+  .job-upload,
+  .job-warning button {
+    padding: 9px 14px;
+    background: var(--field, #f3f3f0);
+    border-radius: 26px;
+    font-size: 12px;
+    font-weight: 650;
+  }
+  .job-backup {
+    margin-top: 20px;
+    padding: 24px;
+  }
+  .job-backup p {
+    font-size: 14px;
+    line-height: 1.55;
+    margin: 12px 0;
+  }
+  .job-upload {
+    position: relative;
+    cursor: pointer;
+    padding: 14px 20px;
+    background: var(--tile);
+    margin: 0;
+  }
+  .job-upload:focus-within {
+    outline: 2px solid #e39a31;
+  }
+  .job-upload input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .job-backup dialog h3 {
+    margin-top: 16px;
+  }
+  &.settings-v2 .job-backup {
+    background: var(--paper);
+  }
+  &.business-v2 dialog:has(.job-form) {
+    width: min(540px, 95vw);
+    padding: 24px;
+    max-height: 92dvh;
+    overscroll-behavior: contain;
+  }
+  .job-form {
+    overflow-wrap: anywhere;
+  }
+  .job-form h3 {
+    font-size: 18px;
+    letter-spacing: -0.55px;
+    margin: 18px 0 8px;
+  }
+  .job-form .job-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+  }
+  .job-form label {
+    display: grid;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 650;
+    margin: 12px 0 0;
+    min-width: 0;
+  }
+  .job-form :is(input, textarea, select) {
+    background: var(--field, #f4f4f0);
+    border: 0;
+    min-width: 0;
+    width: 100%;
+    border-radius: 12px;
+    height: 42px;
+    padding: 10px 12px;
+    font: 500 14px var(--font-sans);
+    color: inherit;
+    margin: 0;
+  }
+  .job-form textarea {
+    height: 72px;
+    resize: vertical;
+  }
+  .job-form p {
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 10px 0;
+  }
+  .job-form .primary:disabled {
+    opacity: 0.46;
+    cursor: not-allowed;
+  }
+  .job-event {
+    border: 1px solid var(--line);
+    padding: 14px;
+    border-radius: 19px;
+    margin: 12px 0;
+  }
+  .job-event h3 {
+    margin: 0;
+  }
+  .job-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    isolation: isolate;
+    min-height: 144px;
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    gap: 6px;
+    padding: 18px;
+    color: white;
+    background: linear-gradient(transparent, #20150abf);
+  }
+  .job-hero img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    object-fit: cover;
+    margin: 0;
+    z-index: -2;
+  }
+  .job-hero:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent, #26160ad9);
+    z-index: -1;
+  }
+  .job-hero strong {
+    font: italic 460 34px/1 var(--font-serif);
+  }
+  .job-hero span {
+    font-size: 13px;
+  }
+  .job-buttons {
+    margin-top: 12px;
+  }
+  .job-warning {
+    padding: 14px;
+    background: #fff1d8;
+    color: #673910;
+    border-radius: 14px;
+    margin-top: 12px;
+    font-size: 13px;
+  }
+  .job-form .job-warning p {
+    color: #673910;
+  }
+  .job-warning button {
+    background: white;
+    color: #673910;
+    margin: 6px 0;
+  }
+  .job-total {
+    position: sticky;
+    bottom: -24px;
+    background: var(--surface, #fffefa);
+    padding: 12px 0;
+    z-index: 2;
+    text-align: center;
+    border-top: 1px solid var(--line);
+  }
+  .job-total button.primary {
+    margin-top: 10px;
+  }
+  @media (max-width: 540px) {
+    &.business-v2 dialog:has(.job-form) {
+      padding: 16px;
+    }
+    .job-form .job-pair {
+      grid-template-columns: 1fr;
+    }
+    .job-total {
+      bottom: -16px;
+    }
+    .job-backup {
+      padding: 16px;
+    }
+    .job-form :is(input, select, textarea) {
+      font-size: 16px;
+    }
+  }
+}
+
+.sr-link{margin:12px 0;padding:12px 16px;border:1px solid #8892ab40;border-radius:20px;font-size:14px;overflow-wrap:anywhere;min-width:0}
+.sr-link summary{display:flex;gap:10px;align-items:center;font-weight:650;cursor:pointer}
+.sr-link summary:after{content:"+";margin-left:auto;font-size:18px}
+.sr-link[open] summary:after{content:"−"}
+.sr-link svg{width:26px;height:26px;flex:none}
+.sr-link>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.sr-link>div>strong{flex:1 1 100%}
+.sr-link>div>select{flex:1 1 100%;min-width:0;max-width:100%;border:1px solid #8991a94d;background:#fff;color:#242836;border-radius:14px;padding:10px}
+.os details.sr-link>div>button{width:auto;min-height:44px;padding:10px 16px;color:white;background:#242533;border-radius:30px;font-weight:600;flex:1 0 auto}
+.os details.sr-link>div>button+button{background:#919abb26;color:inherit}
+.sr-link>div>button:disabled{opacity:.5}

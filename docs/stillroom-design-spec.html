@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StillRoom · Studio design specification</title>
+<style>
+@font-face{font-family:Jakarta;src:url('../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2');font-weight:200 800}
+@font-face{font-family:News;src:url('../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-italic.woff2');font-weight:200 800;font-style:italic}
+@font-face{font-family:Jet;src:url('../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2');font-weight:100 800}
+*{box-sizing:border-box}
+:root{--paper:#f6f2eb;--ink:#17191c;--muted:#5f5a52;--line:#dfd7cb;--brass:#926019;--panel:#fffdf7;--green:#08785e;--amber:#88580a;--red:#a44039}
+body{margin:0;background:#e5e1db;color:var(--ink);font:450 15px/1.52 Jakarta,Arial,sans-serif;letter-spacing:-.012em}
+main{max-width:1000px;margin:auto}
+section{display:flex;flex-direction:column;position:relative;padding:42px 56px 32px;background:var(--paper);margin:30px 0;min-height:1120px;box-shadow:0 4px 24px #47301a12}
+header,footer,.line,.logo,.rail{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header,footer,.tag,small,code,.mono{font:500 12px/1.5 Jet,Consolas,monospace;letter-spacing:.01em}
+header,footer,.tag{color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+header{padding-bottom:17px;border-bottom:1px solid var(--line);margin-bottom:28px}
+.logo{font:750 19px Jakarta,sans-serif;letter-spacing:-.05em;text-transform:none;color:var(--ink);gap:8px}
+footer{border-top:1px solid var(--line);padding-top:13px;margin-top:auto;font-size:11px}
+footer span:first-child{max-width:85%;text-transform:none;letter-spacing:0}
+article{padding-bottom:25px}
+h1,h2,h3,h4,p,figure{margin:0}
+h1,h2,h3,h4{letter-spacing:-.044em;line-height:1.1;text-wrap:balance}
+h1{font-size:64px;line-height:1.06;font-weight:680}
+h2{font-size:44px;font-weight:680;margin-bottom:14px}
+h3{font-size:21px;font-weight:690;margin:25px 0 10px}
+h4{font-size:17px;margin-bottom:7px}
+em{font:italic 420 1.11em/.95 News,Georgia,serif;letter-spacing:-.043em}
+p{color:var(--muted);text-wrap:pretty}
+p+p{margin-top:10px}
+.lead{font-size:18px;line-height:1.48;max-width:810px;margin:12px 0 23px;letter-spacing:-.02em}
+a{color:inherit;text-underline-offset:3px}
+a:focus-visible{outline:3px solid #23658d;outline-offset:3px}
+b,strong{font-weight:700;color:var(--ink)}
+small,.tag{display:block}
+.tag{font-size:11px;color:var(--brass);margin-bottom:7px}
+small{color:var(--muted)}
+code{font-size:.91em;overflow-wrap:anywhere}
+.two,.three,.four,.split,.cards,.swatches,.contents{display:grid;gap:18px;grid-template-columns:1fr 1fr}
+.split{grid-template-columns:1.2fr 1fr;align-items:center;gap:25px}
+.three,.cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.panel,.night,.note{padding:22px;border-radius:18px;background:var(--panel)}
+.note{margin-top:20px;background:#ece5d9;border-radius:12px;padding:15px 19px;font-size:14px}
+.night{background:#17181b;color:#fffdf7}
+.night p,.night small,.night .tag{color:#d2cdc4}
+.night b{color:#fffdf7}
+.cta,.alt,.chip{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-size:14px;font-weight:650;letter-spacing:-.015em;border-radius:50px;padding:0 22px;min-height:48px;background:var(--ink);color:#fffdf7}
+.alt{color:var(--ink);background:transparent;border:1px solid #887f72}
+.chip{min-height:30px;padding:0 12px;background:#e5f2e9;color:var(--green);font-size:13px}
+.night .cta{background:var(--paper);color:var(--ink)}
+.rail{justify-content:flex-start;flex-wrap:wrap;margin-top:16px;font-size:14px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5;text-align:left}
+th{font:550 11.5px Jet,monospace;letter-spacing:.045em;text-transform:uppercase;color:var(--brass);padding:10px 10px 10px 0}
+td{padding:12px 14px 12px 0;vertical-align:top;border-top:1px solid var(--line);color:var(--muted)}
+td:last-child,th:last-child{padding-right:0}
+td:first-child{font-weight:680;color:var(--ink);width:22%}
+td:nth-child(2):not(:last-child){width:36%}
+.tight td{padding-block:8px;font-size:13.5px}
+.tight th{padding-block:8px}
+.art{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;background:#e7dece}
+.art>img,.fill{display:block;width:100%;height:100%;object-fit:cover}
+.cover{height:340px;margin:20px 0 0}
+.cover img{object-position:54% 77%}
+.contents{gap:0 28px;margin-top:14px}
+.contents a{padding:8px 0;border-top:1px solid var(--line);text-decoration:none;font-weight:600;display:flex;align-items:center;gap:14px}
+.contents a:hover{color:var(--brass)}
+.contents small{color:var(--brass)}
+.board{display:grid;grid-template-columns:1fr 1fr;align-items:center;background:#fffdf7;border-radius:22px;overflow:hidden}
+.board .copy{padding:33px}
+.board h3{font-size:37px;margin:9px 0 12px}
+.board p{max-width:335px}
+.board .art{border-radius:0;height:358px}
+.print{background:#fffefa;padding:7px 7px 16px;position:absolute;box-shadow:0 10px 20px #291d1840;width:43%;height:64%;left:11%;top:16%;transform:rotate(-9deg)}
+.print+ .print{transform:rotate(7deg);left:43%;top:22%}
+.print img{object-position:50% 35%}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.pair figure{position:relative}
+.pair img{height:245px;object-position:50% 30%;border-radius:10px}
+.pair figcaption{font-size:13px;margin-top:9px}
+.selected{outline:2px solid #ffbc57;outline-offset:3px}
+.counts{display:flex;justify-content:space-between;gap:8px;margin:14px 0}
+.counts b{display:block;font-size:33px;line-height:1.2}
+.counts div{font-size:13px;color:var(--muted)}
+.plate{border:1px solid var(--line);padding:18px;border-radius:16px}
+.cards figure{margin-bottom:8px}
+.cards .art{height:183px;margin-bottom:13px}
+.cards p{font-size:14px}
+.cards figure .art{background:linear-gradient(135deg,#f5ebd9,#ded2bb)}
+.top{margin-top:18px}
+.sub{font-size:14px}
+.large{font-size:29px;font-weight:670;line-height:1.16;letter-spacing:-.044em;display:block;margin:8px 0}
+.index td:nth-child(2){width:41%}
+.index td:first-child{width:18%}
+.ink{color:var(--ink)}
+.crops{grid-template-columns:1.6fr 1fr}
+@page{size:1000px 1320px;margin:0}
+section{min-height:1319px}
+@media (min-width:801px),print{
+  #states td:first-child{width:16%}
+  #states td:nth-child(2){width:26%}
+  #states td:nth-child(3){width:27%}
+  #utilities td:nth-child(2){width:35%}
+  #utilities td:first-child{width:18%}
+  #utilities td{padding-block:6px;line-height:1.4}
+  #overview .cover{height:395px}
+}
+@media print{body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}section{margin:0;break-after:page;box-shadow:none}section:last-child{break-after:auto}a{text-decoration:none}}
+@media screen and (max-width:800px){section{padding:25px 20px;min-height:0;margin:12px 0}h1{font-size:44px}h2{font-size:34px}.lead{font-size:16px}.two,.three,.split,.board,.contents{grid-template-columns:1fr}.four,.cards,.swatches{grid-template-columns:1fr 1fr}.board .art{height:280px;order:-1}.board .copy{padding:22px}.board h3{font-size:31px}.pair img{height:200px}.panel,.night{padding:17px}header,footer{font-size:10px}table,tbody,td,tr{display:block}thead{display:none}td,td:first-child,td:nth-child(2):not(:last-child),.index td:first-child,.index td:nth-child(2){width:100%;border:none;padding:3px 0;overflow-wrap:anywhere}tr{border-top:1px solid var(--line);padding:8px 0}td:not(:first-child):before{display:block;content:attr(data-col);font:500 10px Jet,monospace;text-transform:uppercase;color:var(--brass);margin-bottom:3px}.cover{height:270px}}
+@media screen and (max-width:550px){.four,.cards,.swatches{grid-template-columns:1fr}.pair img{height:157px}.cards .art{max-width:340px}.rail{gap:10px}.print{max-width:155px}header{flex-wrap:wrap}footer span:first-child{overflow-wrap:anywhere}}
+.swatch{display:inline-block;width:34px;height:20px;vertical-align:middle;border:1px solid #8883;border-radius:5px;margin-right:8px}
+.tokens td:first-child{width:16%}.tokens td:nth-child(2):not(:last-child),.tokens td:nth-child(3){width:27%}
+.tokens td{padding:5px 4px 5px 0;font-size:13.5px}
+.scalelist{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6px 18px}
+.scalelist>div{padding:6px 0;border-top:1px solid var(--line)}
+.scalelist small{font-size:11px}
+.icongrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px}
+.icongrid>div{padding:9px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.icongrid svg{flex:none}
+.icongrid span{font-size:13.5px;font-weight:670}
+.icongrid small{font-size:11px}
+@media screen and (max-width:700px){.scalelist,.icongrid{grid-template-columns:1fr}.tokens td:nth-child(3){width:100%}}
+
+.dummy{position:absolute;left:20%;width:61%;top:22%;height:59%;background:#fffcf4;box-shadow:0 3px #e7d9c8,0 5px #fff8ea,4px 10px 16px #5037163d;transform:rotate(-9deg) skew(3deg);border-radius:4px}
+.dummy img{object-position:center 30%}
+.dummy div{position:absolute}
+.sleeve{overflow:hidden;background:#d2bf9f}
+.sleeve img{height:83%;width:52%;margin:4% auto;transform:rotate(7deg);border:4px solid white}
+.sleeve:after{content:'';position:absolute;inset:38% 0 0;background:#f8f3e4e0;clip-path:polygon(0 0,40% 0,46% 14%,54% 14%,60% 0,100% 0,100% 100%,0 100%)}
+.book{transform:rotate(9deg) skew(-7deg);display:flex;gap:13px;padding:10px;width:70%;left:15%;box-shadow:0 2px #cabfa7,0 4px #fffbf1,0 8px #5d5549,3px 14px 18px #5037163b}
+.book img{width:42%;max-height:87%;margin:auto}
+.book:after{content:'';position:absolute;inset:0 46%;background:linear-gradient(90deg,transparent,#61574032,transparent)}
+.sheetlines{inset:28% 12% 12%;background:repeating-linear-gradient(0deg,#cfbfab 0 1px,transparent 1px 15px)}
+.booked .sheetlines{background:repeating-linear-gradient(0deg,#cfbfab 0 1px,transparent 1px 20%),repeating-linear-gradient(90deg,#cfbfab 0 1px,transparent 1px 14.28%)}
+.booked{border-top:12px solid #363939}
+.tab{width:25%;height:16%;background:#ba8944;right:8%;top:-12%;border-radius:4px 4px 0 0}
+.stamp{height:22px;width:22px;top:40%;left:47%;border-radius:50%;background:#b97f2d;box-shadow:1px 1px 3px #523c2055}
+.tickets{width:45%;height:39%;left:14%;top:16%;transform:rotate(-10deg)}
+.ticket2{top:45%;left:39%;transform:rotate(9deg)}
+.clip{position:absolute;left:46%;top:42%;width:18px;height:44px;border:3px solid #b17b38;transform:rotate(32deg);border-radius:14px;box-shadow:1px 1px 2px #523c2044}
+.cards .print{width:34%;left:22%;height:67%}.cards .print+.print{left:45%}
+
+</style>
+</head>
+<body>
+<main>
+<section id="overview">
+<header><div class="logo"><svg width="27" height="27" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#17191c"/><path transform="rotate(0 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="#ffbc57"/><path transform="rotate(60 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(120 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(180 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(240 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(300 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/></svg>StillRoom</div><span>Design specification &nbsp; / &nbsp; Design choices</span></header>
+<article>
+<h1>A photographer’s <em>first decision</em></h1>
+<p class="lead">Start with a pair of portraits. Let the photographer change one pick, see the selection update and carry those frames into a gallery. On Home, show the next piece of work for that shoot.</p>
+<div class="art cover"><img src="../public/studio-skylight.webp" alt="Light entering through the studio window above a camera and contact sheets"></div>
+<h3>Three decisions for review</h3>
+<div class="three">
+<div><span class="tag">First arrival</span><b>Welcome once per page load</b><p class="sub">An immediate library bypass protects repeat use. A reload starts a fresh sample session.</p></div>
+<div><span class="tag">Home priority</span><b>Finish the active shoot first</b><p class="sub">Surface a known, actionable task. Keep scheduled work visible alongside it until dates support urgency rules.</p></div>
+<div><span class="tag">Art production</span><b>Use the existing skylight first</b><p class="sub">Test two crops with paper panels. Commission a warmer companion only if the narrow crop loses the studio setting.</p></div>
+</div>
+<h3>Guide to the specification</h3>
+<div class="contents"><a href="#welcome"><small>02</small>Arrival & replay</a>
+<a href="#verdict"><small>03</small>Sample comparison</a>
+<a href="#gallery"><small>04</small>Review, draft & album</a>
+<a href="#today"><small>05</small>Home & project</a>
+<a href="#operations"><small>06</small>Appointments, quotes & tasks</a>
+<a href="#pro"><small>07</small>Pro & return paths</a>
+<a href="#tokens"><small>08</small>Color & typography</a>
+<a href="#states"><small>09</small>Component states</a>
+<a href="#menu"><small>10</small>Navigation icon inventory</a>
+<a href="#utilities"><small>11</small>Utility & status inventory</a>
+<a href="#light"><small>12</small>Background art direction</a>
+<a href="#art"><small>13</small>Illustration compositions</a>
+<a href="#validation"><small>14</small>Acceptance walkthrough</a></div>
+</article>
+<footer><span>Default prototype · index.html → src/prototype/main.tsx · Design proposal</span><span>01 / 14</span></footer>
+</section>
+<section id="welcome">
+<header><div class="logo"><svg width="27" height="27" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#17191c"/><path transform="rotate(0 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="#ffbc57"/><path transform="rotate(60 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(120 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(180 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(240 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(300 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/></svg>StillRoom</div><span>Design specification &nbsp; / &nbsp; <a href="#overview">Arrival & replay</a></span></header>
+<article>
+<h2>Which frame would <em>you keep?</em></h2>
+<p class="lead">First arrival should show the same two photographs that open in the exercise. A photographer can start with one click or go straight to the shoot library.</p>
+<div class="board"><div class="copy"><span class="tag">StillRoom · Sample shoot</span><h3>Which frame would <em>you keep?</em></h3><p>Compare two portraits and change a suggested pick.</p><div class="rail"><span class="cta">Try a sample shoot →</span><span>Go to shoots</span></div></div><div class="art"><img src="../public/studio-skylight.webp" alt="Light entering through the studio window above a camera and contact sheets"><div class="print"><img class="fill" src="../public/burst/burst_02_blink.jpg" alt="Closed eyes"></div><div class="print"><img class="fill" src="../public/burst/burst_01_keeper.jpg" alt="Calm gaze"></div></div></div>
+<h3>Entry rules</h3>
+<table class="tight"><thead><tr><th>Moment</th><th>Proposed response</th><th>Reuse and change</th></tr></thead><tbody>
+<tr><td data-col="Moment">Fresh load</td><td data-col="Proposed response">Show the welcome board, focus the sample action and identify the bundled sample. Offer <b>Go to shoots</b> and Escape.</td><td data-col="Reuse and change">The app currently initializes on Culling with <code>intro = null</code>. Start with the existing Tour overlay above that page. Keep this decision in memory.</td></tr>
+<tr><td data-col="Moment">Start sample</td><td data-col="Proposed response">Open the first portrait pair. Focus the shoot title, then move through the frames and verdicts in reading order.</td><td data-col="Reuse and change">Use <code>startSample → trySample</code> and <code>guided</code>. Direct entry from Rolls uses <code>sample</code>. Both use the same shoot ID.</td></tr>
+<tr><td data-col="Moment">Leave or replay</td><td data-col="Proposed response">Exit to Culling and focus the sample launcher. Replay through Tour, Settings or Quick search. Retain decisions and sample position.</td><td data-col="Reuse and change">Use <code>backToShoots</code>, <code>tour</code> and <code>sampleId</code>. Replay can say <b>Resume sample</b>. Reserve <b>New sample</b> for an explicit fresh copy.</td></tr>
+<tr><td data-col="Moment">Reload</td><td data-col="Proposed response">Restart the sample session and welcome. Explain the reset near the sample exit. Keep genre, priorities and studio naming in Settings.</td><td data-col="Reuse and change">The entry uses <code>useStudioStore(true)</code>. The proposal needs no cross-session marker. Remembering a prior visit would require a storage decision.</td></tr>
+</tbody></table>
+<div class="note"><b>Composition.</b> Replace the three-print fan in <code>Prints</code> with the keeper and blink exposures. Desktop uses a 1∶1 split. Below 900 px stack the art above live copy. Keep the heading and both exits on solid paper. If the photo pair fails, offer <b>Go to shoots</b> first.</div>
+</article>
+<footer><span>prototype/Welcome.tsx · Rolls.tsx · main.tsx 193, 489–537, 581 · References 01–03, 06, 13–14</span><span>02 / 14</span></footer>
+</section>
+<section id="verdict">
+<header><div class="logo"><svg width="27" height="27" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#17191c"/><path transform="rotate(0 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="#ffbc57"/><path transform="rotate(60 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(120 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(180 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(240 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(300 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/></svg>StillRoom</div><span>Design specification &nbsp; / &nbsp; <a href="#overview">Sample comparison</a></span></header>
+<article>
+<h2>A pick you can <em>undo</em></h2>
+<p class="lead">Use the bundled Studio Portrait Burst at strictness 65. The counts below come from the current verdict resolver. Selecting a photograph and changing its verdict are separate actions.</p>
+<div class="split"><div class="night"><div class="pair"><figure><img class="fill" src="../public/burst/burst_01_keeper.jpg" alt="Calm gaze"><figcaption>0811 · Suggested Keep</figcaption></figure><figure><img class="fill selected" src="../public/burst/burst_02_blink.jpg" alt="Closed eyes"><figcaption>0812 · Your choice · Keep</figcaption></figure></div></div>
+<div><span class="tag">After choosing Keep on 0812</span><b class="large">Added to keepers</b><p>You kept 0812. The original suggestion was Cull.</p><div class="counts"><div><b style="color:#08785e">5</b>Kept</div><div><b style="color:#88580a">1</b>To review</div><div><b style="color:#a44039">4</b>Culled</div></div><div class="rail"><span class="cta">Open review room</span><span>Undo</span></div></div></div>
+<h3>Decision sequence</h3>
+<table class="tight"><thead><tr><th>State</th><th>What the photographer sees</th><th>Interaction contract</th></tr></thead><tbody>
+<tr><td data-col="State">Initial pair</td><td data-col="What the photographer sees"><b>Calm gaze</b> is selected. <b>Eyes closed</b> is suggested Cull. The contact sheet reads 4 kept · 1 to review · 5 culled.</td><td data-col="Interaction contract">Show filename and source of the current verdict. Use <code>resolveEffectiveVerdict</code>. Do not require a change to proceed.</td></tr>
+<tr><td data-col="State">Select 0812</td><td data-col="What the photographer sees">Move the outer honey keyline and “Selected” label. Keep the inner verdict mark visible. Totals stay 4 / 1 / 5.</td><td data-col="Interaction contract">Use pointer, Tab and Enter, or the right arrow. With no burst mate, show one centered photograph and the same controls.</td></tr>
+<tr><td data-col="State">Press P</td><td data-col="What the photographer sees">Move the thumbnail into Keep and announce “0812 kept. 5 kept, 1 to review, 4 culled.” Keep the pair steady.</td><td data-col="Interaction contract">Reuse <code>updateFrame</code> and the live selection summary. P keeps, R flags for review and X culls. Repeating Keep makes no additional history entry.</td></tr>
+<tr><td data-col="State">Undo or resume</td><td data-col="What the photographer sees">Undo reverts 0812 to Suggested Cull and 4 / 1 / 5. Press P once more to continue the walkthrough at 5 / 1 / 4.</td><td data-col="Interaction contract">Reuse <code>undoEdit</code>, Ctrl/⌘ Z and per-shoot history. Back exits to the library. Reopening uses the same sample. New sample gets its own ID.</td></tr>
+</tbody></table>
+<p class="sub top"><b>Next action.</b> Default to <b>Open review room</b> with pending work. Promote <b>Prepare gallery</b> once pending reaches zero and at least one keeper exists. With zero keepers show <b>Choose keepers</b>. Keep the existing destination selector under <b>Other options</b> for Project, review and eligible Delivery.</p>
+<div class="note"><b>Responsive order.</b> Pair → current file and verdicts → count and next action → grouped contact sheet. Use two columns above 900 px. At 580 px and below, remove keycaps first. Let verdicts wrap into a 2 × 2 group with Undo. Never hide the selected filename or crop out the eyes.</div>
+</article>
+<footer><span>prototype/Welcome.tsx 220, 437 · sample.css · lib/cullingEngine.ts · data/sampleShoots.ts · References 03, 09–11, 18</span><span>03 / 14</span></footer>
+</section>
+<section id="gallery">
+<header><div class="logo"><svg width="27" height="27" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#17191c"/><path transform="rotate(0 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="#ffbc57"/><path transform="rotate(60 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(120 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(180 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(240 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(300 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/></svg>StillRoom</div><span>Design specification &nbsp; / &nbsp; <a href="#overview">Review, draft & album</a></span></header>
+<article>
+<h2>From six keepers to <em>one draft</em></h2>
+<p class="lead">Open the review room with five keepers. Isolate the remaining review frame A7R5_0839.ARW and press P. The result is 6 kept, 0 pending and 4 culled. The ten originals stay intact.</p>
+<div class="two">
+<div class="night"><small>REVIEW COMPLETE · 10 FRAMES</small><b class="large">6 frames kept</b><p>4 culled · 10 originals untouched</p><div class="rail"><span class="cta">Prepare gallery →</span>Show all frames</div></div>
+<div class="panel"><span class="tag">After explicit draft creation</span><b class="large">Gallery draft created</b><p>6 photos in this session. Nothing was sent.</p><div class="rail"><span class="cta">Open gallery draft</span>Back to project</div></div></div>
+<h3>Two existing gallery paths</h3>
+<table class="tight"><thead><tr><th>Step</th><th>Screen and control</th><th>Data and guardrails</th></tr></thead><tbody>
+<tr><td data-col="Step">Review room</td><td data-col="Screen and control">Reuse <b>Open review room</b> and the Review count. Keep Grid, Loupe, Compare, Pin A, filters and filmstrip accessible.</td><td data-col="Data and guardrails">Count pending as review + unflagged. Isolate review first, then unflagged. A filtered empty result offers <b>Show all frames</b>. Check pending before declaring completion.</td></tr>
+<tr><td data-col="Step">Prepare</td><td data-col="Screen and control"><b>Prepare gallery</b> opens Delivery → Galleries for this shoot. Select a cover and try Panorama, Folio or Diptych. <b>Client preview</b> opens the editable proof.</td><td data-col="Data and guardrails">Existing <code>onPrepareGallery</code> navigates only. <code>CoverStudio</code> uses live keepers. With zero keepers, say “Keep a frame to start your gallery” and offer <b>Review frames</b>.</td></tr>
+<tr><td data-col="Step">Create</td><td data-col="Screen and control">Propose one <b>Create gallery draft</b> action beside the cover. Reuse Export → Client gallery → Create gallery draft. Summarize the shoot and its six frames before creating.</td><td data-col="Data and guardrails">Call the existing gallery creator once. Retain the returned gallery ID, frame IDs and chosen cover. The current creator uses the first pick. Store an explicit local-draft marker in the session. The existing creator sets <code>proofing</code> and Export writes <code>exported</code>. Neither proves publication.</td></tr>
+<tr><td data-col="Step">Open draft</td><td data-col="Screen and control">Open the exact created record using the gallery list’s preview action. If live keepers change, show the saved count and offer a new version.</td><td data-col="Data and guardrails">Scope the record by gallery ID and shoot ID. <code>GalleriesHub</code> currently defaults its form to the first shoot. Preselect the active one and block duplicates during submission.</td></tr>
+<tr><td data-col="Step">Client album</td><td data-col="Screen and control">For the project’s live <b>Client preview</b>, shortlist two photos, submit the selection and open the client album. Keep <b>All keepers</b> available.</td><td data-col="Data and guardrails">Approval in <code>portals[current]</code> drives the client book. Gallery-list previews update a separate record. Keep approval scoped to its source. Filter unavailable IDs and key layouts by the surviving set.</td></tr>
+</tbody></table>
+<div class="note"><b>Empty states.</b> If the shoot has zero frames, skip all frame indexing and offer <b>Choose a sample shoot</b>. If a cover disappears, use the first remaining keeper. If all keepers disappear, stop creation and offer review or Undo.</div>
+</article>
+<footer><span>main.tsx 249–296, 442–463, 625, 872 · Desk.tsx 462 · CullingWorkspace.tsx 297 · GalleriesHub.tsx · References 07–11, 19</span><span>04 / 14</span></footer>
+</section>
+<section id="today">
+<header><div class="logo"><svg width="27" height="27" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#17191c"/><path transform="rotate(0 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="#ffbc57"/><path transform="rotate(60 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(120 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(180 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(240 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(300 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/></svg>StillRoom</div><span>Design specification &nbsp; / &nbsp; <a href="#overview">Home & project</a></span></header>
+<article>
+<h2>What needs <em>my attention?</em></h2>
+<p class="lead">Home is the Today page in Desk. On a same-session return, replace the generic resume link with a direct action for the active shoot. Keep every other project a short search away.</p>
+<div class="board"><div class="copy"><span class="tag">Studio Portrait Burst</span><b class="large">Your draft is ready</b><p>6 photos · Local preview</p><div class="rail"><span class="cta">Open gallery draft →</span></div></div><div class="art" style="height:225px"><img class="fill" style="object-position:50% 31%" src="../public/burst/burst_01_keeper.jpg" alt="Calm gaze"></div></div>
+<h3>Choose the first matching row</h3>
+<table class="tight"><thead><tr><th>Condition</th><th>Primary action</th><th>Source and destination</th></tr></thead><tbody>
+<tr><td data-col="Condition">Pending frames</td><td data-col="Primary action"><b>Review 1 frame</b> or <b>Review N frames</b>. Name the current project once.</td><td data-col="Source and destination">Use its telemetry. Open the same shoot through <code>open(a)</code>, then isolate review or unflagged. A named filter action overrides the prior filter for this visit.</td></tr>
+<tr><td data-col="Condition">No keeper</td><td data-col="Primary action"><b>Choose keepers</b>. If the project itself is empty, <b>Choose a sample shoot</b>.</td><td data-col="Source and destination">Show all frames with cleared search and defect filters. Preserve existing verdicts. Use the sample picker for a blank library.</td></tr>
+<tr><td data-col="Condition">Approved selection</td><td data-col="Primary action"><b>Open client album · 2 photos</b> when the live proof has approved, surviving frames.</td><td data-col="Source and destination">Reuse <code>switchBook(true)</code> and Studio → Albums. A pending client response belongs in the waiting list. Approval is optional.</td></tr>
+<tr><td data-col="Condition">Existing local draft</td><td data-col="Primary action"><b>Open gallery draft</b> with its saved count. For several versions, show the most recently created local draft for this shoot and a version chooser.</td><td data-col="Source and destination">Use the proposed session marker and gallery ID. With a stale record, fall back to the live proof and explain that the draft is unavailable.</td></tr>
+<tr><td data-col="Condition">Ready to prepare</td><td data-col="Primary action"><b>Prepare gallery</b> with the keeper count. If a live shortlist is already in progress, offer <b>Review client selections</b>.</td><td data-col="Source and destination">Open Galleries for the same shoot or the corresponding live preview. The live preview uses the in-progress shortlist.</td></tr>
+<tr><td data-col="Condition">No active shoot</td><td data-col="Primary action"><b>Open booking</b> for an explicitly selected slot, otherwise <b>Choose a sample shoot</b>.</td><td data-col="Source and destination">Use <code>schedule(id)</code> or the library picker. Do not infer urgency from the order of the sample agenda.</td></tr>
+</tbody></table>
+<p class="sub top"><b>Commitments.</b> If reliable dates and a timezone become available, let an overdue operator-owned task outrank the shoot. Use earliest due time, then the active project as the tie-breaker. Today’s sample slot labels alone cannot establish that order.</p>
+<div class="note"><b>Below the primary.</b> Calendar alongside, then waiting items and recent projects. A waiting row says “Awaiting client selections” with a real deadline only if present. Keep search, project timeline, checklist and all six workspaces. The project heading follows the same rules. Manual checklist ticks never update a verdict or prove delivery.</div>
+</article>
+<footer><span>prototype/Desk.tsx 113–145, 234–324, 378–458 · main.tsx 381, 716 · References 09, 19–21</span><span>05 / 14</span></footer>
+</section>
+<section id="operations">
+<header><div class="logo"><svg width="27" height="27" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#17191c"/><path transform="rotate(0 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="#ffbc57"/><path transform="rotate(60 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(120 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(180 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(240 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(300 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/></svg>StillRoom</div><span>Design specification &nbsp; / &nbsp; <a href="#overview">Appointments, quotes & tasks</a></span></header>
+<article>
+<h2>Make the commitment <em>clear</em></h2>
+<p class="lead">Use the same sequence for studio records. Identify the subject, show the effect, let the operator confirm it, then return to the relevant record with a short result.</p>
+<div class="two">
+<div class="panel"><span class="tag">Calendar · Sample slot</span><b class="large">Sun, Dec 20 · 11:00</b><p>Wedding Coverage Discovery Call<br>45 minutes · Free consultation</p><div class="rail"><span class="cta">Reserve session</span>Cancel</div></div>
+<div class="panel"><span class="tag">Quote SR-2026-041 · INR</span><b class="large">₹3,12,110</b><p>Rhea &amp; Siddharth<br>Record acceptance in this session.</p><div class="rail"><span class="cta">Mark accepted</span>Cancel</div></div></div>
+<h3>Field rules and recovery</h3>
+<table class="tight"><thead><tr><th>Flow</th><th>Decision and feedback</th><th>Invalid or alternate state</th></tr></thead><tbody>
+<tr><td data-col="Flow">Calendar</td><td data-col="Decision and feedback">Use the existing agenda or month view, then <code>Planner</code> and slot ID. Show date, start, duration and retainer. Require a trimmed client name. Reserving slot-2 changes it to confirmed for the entered name.</td><td data-col="Invalid or alternate state">Use buttons with full date and selected state. Only listed available slots can be reserved. Blank name → “Enter the client’s name.” Recheck availability at commit. A day without sessions offers the next available slot.</td></tr>
+<tr><td data-col="Flow">Quotes</td><td data-col="Decision and feedback">Reuse <code>QuotesInvoicesView</code>, native numeric fields, INR and live totals. Show subject and total before <b>Mark accepted</b>. The reverse action reads <b>Return to sent</b>.</td><td data-col="Invalid or alternate state">Require a line description, whole quantity ≥ 1 and a finite rupee price ≥ 0. Preserve an unfinished edit locally and identify the offending field. Prevent invalid acceptance. Print / PDF gives a preview notice.</td></tr>
+<tr><td data-col="Flow">Project checklist</td><td data-col="Decision and feedback">Project → Tasks retains its three checkboxes by shoot. Announce the item and its new state. Repeat to undo. Link to <b>Tasks &amp; expenses</b> for the separate work board.</td><td data-col="Invalid or alternate state">Keep general assignments and expenses distinct from project checkboxes. Label the board’s actual scope. Ask for a short label and positive amount in INR before adding an expense.</td></tr>
+<tr><td data-col="Flow">Client proof</td><td data-col="Decision and feedback">Show the allowed count, selected set and effect before submission. Reuse F to toggle a favorite. Confirm submission as a sample selection.</td><td data-col="Invalid or alternate state">A zero selection leaves submit unavailable with a reason. At the limit, suggest removing one. For a local preview PIN use four digits or leave it blank.</td></tr>
+<tr><td data-col="Flow">Automation</td><td data-col="Decision and feedback">Use Workflows to show the selected rule, trigger and message. Show enabled state with text and a switch. Keep an editable sample message.</td><td data-col="Invalid or alternate state">Use preview language for sample triggers. Only describe a message as delivered when there is a delivery result. Keep Color lab reachable in the same section.</td></tr>
+</tbody></table>
+<div class="note"><b>Quote check.</b> The three lines total ₹2,74,500. Subtract ₹10,000 and apply the fixture’s 18% tax of ₹47,610. With ₹0 paid, the balance is ₹3,12,110. Recording acceptance does not record a payment.</div>
+</article>
+<footer><span>prototype/Rooms.tsx · Extras.tsx · Desk.tsx · QuotesInvoicesView.tsx · lib/studioMath.ts · References 10, 16, 18–20</span><span>06 / 14</span></footer>
+</section>
+<section id="pro">
+<header><div class="logo"><svg width="27" height="27" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#17191c"/><path transform="rotate(0 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="#ffbc57"/><path transform="rotate(60 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(120 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(180 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(240 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(300 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/></svg>StillRoom</div><span>Design specification &nbsp; / &nbsp; <a href="#overview">Pro & return paths</a></span></header>
+<article>
+<h2>An optional step <em>during export</em></h2>
+<p class="lead">From Home, open the same project. Choose Export, CSV selection and Pictures / Keepers. The operator sees the Pro label before choosing Explore Pro options.</p>
+<div class="board"><div class="art" style="height:345px"><img style="object-position:88% 84%" src="../public/studio-skylight.webp" alt="Light entering through the studio window above a camera and contact sheets"></div><div class="copy"><div class="line"><span class="tag">StillRoom Pro · Studio Portrait Burst</span><b aria-label="Close" style="font-size:21px">×</b></div><h3>Export your <em>six picks</em></h3><p>Preview a CSV of selected filenames. XMP previews and local gallery drafts are included in your trial.</p><div class="rail"><span class="cta">Get StillRoom Pro · $49 once</span></div><p class="sub top">Lifetime license · Mac + Windows<br>Simulated checkout. No charge or renewal.</p><div class="rail"><b>Continue free trial</b>Use a license key</div></div></div>
+<h3>Offer contract</h3>
+<table class="tight"><thead><tr><th>Entry or action</th><th>Presentation</th><th>Return target</th></tr></thead><tbody>
+<tr><td data-col="Entry or action">Trial export</td><td data-col="Presentation">XMP sidecars → <b>Preview export</b>. Client gallery → <b>Create gallery draft</b>. Show copy and CSV as Pro. With zero keepers, offer <b>Choose keepers</b> first.</td><td data-col="Return target">Preserve the active shoot. Show destination only for files. Use the exact destination name on the resulting preview. Never imply that a file was written.</td></tr>
+<tr><td data-col="Entry or action">Explore Pro</td><td data-col="Presentation">Show one relevant benefit, project, keeper count, price and included path. For Copy originals say “Preview a copy of your keepers.” Expand <b>Compare all features</b> on demand.</td><td data-col="Return target">Reuse <code>upgrade()</code> and <code>origin</code>. Close, Escape, backdrop and trial return restore the same Export or Export preview. Return focus to the initiating control.</td></tr>
+<tr><td data-col="Entry or action">Settings or search</td><td data-col="Presentation">Use the voluntary offer with general benefits. Keep the close button and key option accessible. Preserve the 14-day trial display as a demo value.</td><td data-col="Return target">Return to Settings or the invoking workspace. Quick search currently calls <code>show("Pro")</code> directly. Capture its source and clear old origin data on dismissal.</td></tr>
+<tr><td data-col="Entry or action">Checkout and key</td><td data-col="Presentation">Confirm via <b>Confirm simulated purchase</b>. An invalid key shows the existing inline error. The sample key enables the Pro preview in this session.</td><td data-col="Return target">Checkout → Back or Escape → Pro. Pro-origin key cancellation should also return to Pro. Successful activation restores Export when applicable. Other entries return to the prior workspace.</td></tr>
+</tbody></table>
+<div class="note"><b>Compact view.</b> Collapse photography to a short strip. Keep trial return and terms beside the price. Let the comparison scroll inside the sheet, with enough bottom padding for the last row and the keyboard.</div>
+</article>
+<footer><span>prototype/main.tsx 426–463, 891–905, 1156–1185, 1203–1433 · References 07, 12, 20</span><span>07 / 14</span></footer>
+</section>
+<section id="tokens">
+<header><div class="logo"><svg width="27" height="27" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#17191c"/><path transform="rotate(0 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="#ffbc57"/><path transform="rotate(60 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(120 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(180 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(240 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(300 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/></svg>StillRoom</div><span>Design specification &nbsp; / &nbsp; <a href="#overview">Color & typography</a></span></header>
+<article>
+<h2>Warm paper, <em>neutral review</em></h2>
+<p class="lead">Use Paper for planning, with Daylight available as an appearance choice. On the darkroom canvas, keep color off the photo itself. Values after each swatch give the lower contrast ratio against its two theme surfaces.</p>
+<table class="tokens"><thead><tr><th>Role</th><th>Light · ratio to 1</th><th>Dark · ratio to 1</th><th>Use</th></tr></thead><tbody>
+<tr><td data-col="Role">Paper</td><td data-col="Light · ratio to 1"><span class="swatch" style="background:#F6F2EB"></span><code>#F6F2EB</code></td><td data-col="Dark · ratio to 1"><span class="swatch" style="background:#17181B"></span><code>#17181B</code></td><td data-col="Use">Workspace and review ground</td></tr>
+<tr><td data-col="Role">Panel</td><td data-col="Light · ratio to 1"><span class="swatch" style="background:#FFFDF7"></span><code>#FFFDF7</code></td><td data-col="Dark · ratio to 1"><span class="swatch" style="background:#242529"></span><code>#242529</code></td><td data-col="Use">Sheet and data card</td></tr>
+<tr><td data-col="Role">Ink</td><td data-col="Light · ratio to 1"><span class="swatch" style="background:#17191C"></span><code>#17191C</code> · 15.78</td><td data-col="Dark · ratio to 1"><span class="swatch" style="background:#FFFDF7"></span><code>#FFFDF7</code> · 15.05</td><td data-col="Use">Body, title and primary fill</td></tr>
+<tr><td data-col="Role">Muted</td><td data-col="Light · ratio to 1"><span class="swatch" style="background:#5F5A52"></span><code>#5F5A52</code> · 6.13</td><td data-col="Dark · ratio to 1"><span class="swatch" style="background:#CBC6BE"></span><code>#CBC6BE</code> · 9.01</td><td data-col="Use">Supporting text and metadata</td></tr>
+<tr><td data-col="Role">Divider</td><td data-col="Light · ratio to 1"><span class="swatch" style="background:#DFD7CB"></span><code>#DFD7CB</code> · 1.28</td><td data-col="Dark · ratio to 1"><span class="swatch" style="background:#404146"></span><code>#404146</code> · 1.50</td><td data-col="Use">Decorative separators only</td></tr>
+<tr><td data-col="Role">Brass</td><td data-col="Light · ratio to 1"><span class="swatch" style="background:#926019"></span><code>#926019</code> · 4.81</td><td data-col="Dark · ratio to 1"><span class="swatch" style="background:#E9BD78"></span><code>#E9BD78</code> · 8.76</td><td data-col="Use">Small print annotation</td></tr>
+<tr><td data-col="Role">Honey</td><td data-col="Light · ratio to 1"><span class="swatch" style="background:#FFBC57"></span><code>#FFBC57</code> · 1.50</td><td data-col="Dark · ratio to 1"><span class="swatch" style="background:#FFBC57"></span><code>#FFBC57</code> · 9.17</td><td data-col="Use">Brand detail, dark selection</td></tr>
+<tr><td data-col="Role">Keep</td><td data-col="Light · ratio to 1"><span class="swatch" style="background:#08785E"></span><code>#08785E</code> · 4.88</td><td data-col="Dark · ratio to 1"><span class="swatch" style="background:#94E7C0"></span><code>#94E7C0</code> · 10.54</td><td data-col="Use">Check + Keep</td></tr>
+<tr><td data-col="Role">Review</td><td data-col="Light · ratio to 1"><span class="swatch" style="background:#88580A"></span><code>#88580A</code> · 5.46</td><td data-col="Dark · ratio to 1"><span class="swatch" style="background:#FFD48A"></span><code>#FFD48A</code> · 10.96</td><td data-col="Use">Dashed ring + Review</td></tr>
+<tr><td data-col="Role">Cull</td><td data-col="Light · ratio to 1"><span class="swatch" style="background:#A44039"></span><code>#A44039</code> · 5.58</td><td data-col="Dark · ratio to 1"><span class="swatch" style="background:#FFAFA5"></span><code>#FFAFA5</code> · 8.70</td><td data-col="Use">Cross + Cull</td></tr>
+<tr><td data-col="Role">Focus</td><td data-col="Light · ratio to 1"><span class="swatch" style="background:#226586"></span><code>#226586</code> · 5.75</td><td data-col="Dark · ratio to 1"><span class="swatch" style="background:#9CDCFF"></span><code>#9CDCFF</code> · 10.28</td><td data-col="Use">Outer focus ring</td></tr>
+<tr><td data-col="Role">Control line</td><td data-col="Light · ratio to 1"><span class="swatch" style="background:#807568"></span><code>#807568</code> · 4.04</td><td data-col="Dark · ratio to 1"><span class="swatch" style="background:#ADA799"></span><code>#ADA799</code> · 6.39</td><td data-col="Use">Required control edge</td></tr>
+</tbody></table>
+<p class="sub top">Calculated from relative sRGB luminance on opaque fills. Aim for at least 4.5∶1 for regular text and 3∶1 for important boundaries. Honey on paper is decoration only. Use opaque dark label plates over images. Keep a paper or ink gap between the focus ring and a selected outline.</p>
+<h3>Type specimens</h3>
+<div class="scalelist">
+<div><small>Display · Jakarta 700 · 42/48 · −.04em</small><div style="font:700 42px/48px Jakarta;letter-spacing:-.04em">Your studio</div></div>
+<div><small>Display accent · Newsreader italic 420 · 46/48</small><div style="font:italic 420 46px/48px News;letter-spacing:-.035em">this afternoon</div></div>
+<div><small>Narrow display · Jakarta 700 · 30/36 · −.035em</small><div style="font:700 30px/36px Jakarta;letter-spacing:-.035em">Which frame?</div></div>
+<div><small>Section · Jakarta 650 · 22/28 · −.025em</small><div style="font:650 22px/28px Jakarta;letter-spacing:-.025em">Client selections</div></div>
+<div><small>Body · Jakarta 450 · 16/24 · normal</small><div style="font:450 16px/24px Jakarta">Six photos are ready to preview.</div></div>
+<div><small>Control · Jakarta 650 · 14/20 · −.01em</small><div style="font:650 14px/20px Jakarta">Open review room</div></div>
+<div><small>Technical · JetBrains Mono 500 · 13/18</small><div style="font:500 13px/18px Jet">A7R5_0812.ARW · 11:00</div></div>
+<div><small>Count · Jakarta 700 · 32/36 · tabular</small><div style="font:700 32px/36px Jakarta;font-variant-numeric:tabular-nums">06 / 10</div></div>
+</div>
+<div class="note"><b>Spacing.</b> Use 4, 8, 12, 16, 24, 32 and 48 px. Allow 24–32 px between sections, 8–12 px between related controls. Use 16 px compact margins and 32–56 px desktop margins. Give paper cards a 1 px divider or a single warm shadow at 0 8px 22px with 7% ink.</div>
+</article>
+<footer><span>prototype/style.css · studio.css · sample.css · main.tsx font imports · Proposed role values</span><span>08 / 14</span></footer>
+</section>
+<section id="states">
+<header><div class="logo"><svg width="27" height="27" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#17191c"/><path transform="rotate(0 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="#ffbc57"/><path transform="rotate(60 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(120 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(180 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(240 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(300 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/></svg>StillRoom</div><span>Design specification &nbsp; / &nbsp; <a href="#overview">Component states</a></span></header>
+<article>
+<h2>What each control <em>communicates</em></h2>
+<p class="lead">Use one filled action per decision area. Keep the others visible through text or an outline. Let the object and the outcome determine the label.</p>
+<div class="panel"><div class="rail" style="margin:0"><span class="cta">Open review room</span><span class="alt">Show all frames</span><b>Go to shoots</b><span class="chip">✓ Keep</span><span style="color:#a44039;font-weight:680">Remove expense</span></div></div>
+<h3>Component state matrix</h3>
+<table class="tight"><thead><tr><th>Component</th><th>Enabled · hover · focus</th><th>Pressed · selected</th><th>Busy · disabled · error</th></tr></thead><tbody>
+<tr><td data-col="Component">Primary</td><td data-col="Enabled · hover · focus">48–52 px tall, pill on a focused view. Ink fill. Hover raises contrast. Focus adds a separate ring.</td><td data-col="Pressed · selected">Press darkens the fill for 100 ms. A command has no persistent selected state.</td><td data-col="Busy · disabled · error">Use a task verb during real waits. Prevent double submits. State the prerequisite or recovery beside the button.</td></tr>
+<tr><td data-col="Component">Secondary / quiet</td><td data-col="Enabled · hover · focus">44 px touch target. Outline 12–16 px radius or plain action. Hover adds paper tint or underline.</td><td data-col="Pressed · selected">Tint while pressed. Return to rest on release. Retain position when short labels change.</td><td data-col="Busy · disabled · error">Mute disabled actions and name the missing prerequisite. Use plain text when there is no action.</td></tr>
+<tr><td data-col="Component">Verdict / filter</td><td data-col="Enabled · hover · focus">Icon + word with a key hint on desktop. Hover brightens the edge. Each button has visible focus.</td><td data-col="Pressed · selected">Apply a check or ring and pressed state. Photo selection uses an outer line and label separate from the verdict.</td><td data-col="Busy · disabled · error">Instant local update. Announce counts. Undo unavailable at history start. Filter miss offers Show all frames.</td></tr>
+<tr><td data-col="Component">Navigation</td><td data-col="Enabled · hover · focus">Icon and stable label. Hover on neutral plate. Tab moves in visual order.</td><td data-col="Pressed · selected">Current page uses a solid plate and emphasized detail. Use <code>aria-current</code> or pressed subtab state.</td><td data-col="Busy · disabled · error">When a section has no data, leave it reachable and explain how to add or choose an item.</td></tr>
+<tr><td data-col="Component">Input / picker</td><td data-col="Enabled · hover · focus">Visible label, unit, example and 44 px touch height. Hover strengthens outline. Focus wraps the field.</td><td data-col="Pressed · selected">Caret, native selection or checked radio. Keep selected date visible even while another field has focus.</td><td data-col="Busy · disabled · error">Keep draft text while editing. Inline error, <code>aria-invalid</code> and a linked message. Focus the first invalid field on submit.</td></tr>
+<tr><td data-col="Component">Sheet / dialog</td><td data-col="Enabled · hover · focus">Label by its title. Focus first meaningful field or safe action. Give Close an accessible name.</td><td data-col="Pressed · selected">Contain Tab and Shift+Tab. Escape backs up one layer. Restore focus after close or route change.</td><td data-col="Busy · disabled · error">Inline errors survive until corrected. Protect in-flight commits. Use a visible result plus a polite announcement.</td></tr>
+<tr><td data-col="Component">Destructive</td><td data-col="Enabled · hover · focus">Name the item and effect. Reserve red-filled confirmation for irreversible loss. Hover strengthens border.</td><td data-col="Pressed · selected">Offer a safe Cancel. Cull is a reversible verdict. Never make file removal a side effect of X.</td><td data-col="Busy · disabled · error">Guard against repeats. Failure leaves the item and presents a retry. Offer Undo for local removals where supported.</td></tr>
+</tbody></table>
+<div class="note"><b>Shared behavior.</b> Focus uses a 3 px ring with a 3 px contrasting gap. Press feedback lasts 100 ms, hover 140 ms and print settling up to 220 ms. Reduced motion removes displacement, tilt and parallax. Keep status text visible. A real wait can show progress only when measured.</div>
+</article>
+<footer><span>prototype/polish.css · sample.css · main.tsx Sheet and MotionConfig · References 07–12, 18, 20–21</span><span>09 / 14</span></footer>
+</section>
+<section id="menu">
+<header><div class="logo"><svg width="27" height="27" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#17191c"/><path transform="rotate(0 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="#ffbc57"/><path transform="rotate(60 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(120 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(180 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(240 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(300 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/></svg>StillRoom</div><span>Design specification &nbsp; / &nbsp; <a href="#overview">Navigation icon inventory</a></span></header>
+<article>
+<h2>StillRoom <em>contact icons</em></h2>
+<p class="lead">Use one naming scheme, “StillRoom / role”. Each pair shows an existing plate at 16 px and a proposed 20 px active treatment. Keep the two-part drawing legible in a single ink.</p>
+<div class="icongrid"><div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v9q0 2-2 2H5q-2 0-2-2Z"/><path d="M9 21v-7q3-2 6 0v7"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v9q0 2-2 2H5q-2 0-2-2Z"/><path d="M9 21v-7q3-2 6 0v7" stroke="#926019" stroke-width="2.4"/></svg><span>Home<small>home</small></span></div>
+<div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H4q-1 0-1 1v4m13-5h4q1 0 1 1v4M3 16v4q0 1 1 1h4m13-5v4q0 1-1 1h-4"/><path d="m7 12 3.5 3.5L17 8.5"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H4q-1 0-1 1v4m13-5h4q1 0 1 1v4M3 16v4q0 1 1 1h4m13-5v4q0 1-1 1h-4"/><path d="m7 12 3.5 3.5L17 8.5" stroke="#926019" stroke-width="2.4"/></svg><span>Culling<small>culling</small></span></div>
+<div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v12q0 2-2 2H5q-2 0-2-2ZM6 3h12"/><path d="m4 17 5-5 5 5 3-3 4 4M16 10h.2"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v12q0 2-2 2H5q-2 0-2-2ZM6 3h12"/><path d="m4 17 5-5 5 5 3-3 4 4M16 10h.2" stroke="#926019" stroke-width="2.4"/></svg><span>Delivery<small>delivery</small></span></div>
+<div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12q3 0 3 3v12q0 3-3 3H6q-3 0-3-3V6q0-3 3-3Z"/><path d="M12 6q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6Z"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12q3 0 3 3v12q0 3-3 3H6q-3 0-3-3V6q0-3 3-3Z"/><path d="M12 6q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6Z" stroke="#926019" stroke-width="2.4"/></svg><span>Studio<small>studio</small></span></div>
+<div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h15v16H5q-2 0-2-2V7q0-2 2-2ZM8 5V2h7v3M3 10h17"/><path d="M8 14h7m-7 3h4"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h15v16H5q-2 0-2-2V7q0-2 2-2ZM8 5V2h7v3M3 10h17"/><path d="M8 14h7m-7 3h4" stroke="#926019" stroke-width="2.4"/></svg><span>Business<small>business</small></span></div>
+<div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8v8m12-8v8M6 12h9q3 0 3-3M3 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0ZM15 19a3 3 0 1 0 6 0 3 3 0 1 0-6 0Z"/><path d="M3 16h6v6H3ZM15 2h6v6h-6Z"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8v8m12-8v8M6 12h9q3 0 3-3M3 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0ZM15 19a3 3 0 1 0 6 0 3 3 0 1 0-6 0Z"/><path d="M3 16h6v6H3ZM15 2h6v6h-6Z" stroke="#926019" stroke-width="2.4"/></svg><span>Automations<small>automations</small></span></div>
+<div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h16v13H2ZM6 21h15V9"/><path d="m3 16 5-5 4 4 2-2 4 4M13 9h.3"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h16v13H2ZM6 21h15V9"/><path d="m3 16 5-5 4 4 2-2 4 4M13 9h.3" stroke="#926019" stroke-width="2.4"/></svg><span>Galleries<small>galleries</small></span></div>
+<div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5M8 21H3v-5"/><path d="M8 10v1m8-1v1M9 15q3 3 6 0"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5M8 21H3v-5"/><path d="M8 10v1m8-1v1M9 15q3 3 6 0" stroke="#926019" stroke-width="2.4"/></svg><span>Guest matching<small>facematch</small></span></div>
+<div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4ZM15 6v2m0 3v2m0 3v2"/><path d="M9 9v6m-3-3h6"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4ZM15 6v2m0 3v2m0 3v2"/><path d="M9 9v6m-3-3h6" stroke="#926019" stroke-width="2.4"/></svg><span>Event booth<small>event</small></span></div>
+<div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l1 13H3ZM8 10V6a4 4 0 0 1 8 0v4"/><path d="M9 14q3 4 6 0"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l1 13H3ZM8 10V6a4 4 0 0 1 8 0v4"/><path d="M9 14q3 4 6 0" stroke="#926019" stroke-width="2.4"/></svg><span>Print store<small>store</small></span></div>
+<div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h9m5 0h4M3 18h9m5 0h4M3 12h3m5 0h10"/><path d="M12 4h5v4h-5ZM6 10h5v4H6Zm6 6h5v4h-5Z"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h9m5 0h4M3 18h9m5 0h4M3 12h3m5 0h10"/><path d="M12 4h5v4h-5ZM6 10h5v4H6Zm6 6h5v4h-5Z" stroke="#926019" stroke-width="2.4"/></svg><span>Watermark & FTP<small>lab</small></span></div>
+<div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4q6-1 10 2 4-3 10-2v15q-6-1-10 2-4-3-10-2ZM12 6v15"/><path d="M5 8h4v5H5Z"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4q6-1 10 2 4-3 10-2v15q-6-1-10 2-4-3-10-2ZM12 6v15"/><path d="M5 8h4v5H5Z" stroke="#926019" stroke-width="2.4"/></svg><span>Albums<small>albums</small></span></div>
+<div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v16H3ZM3 10h18M8 3v4m8-4v4"/><path d="M7 14h4v3H7Z"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v16H3ZM3 10h18M8 3v4m8-4v4"/><path d="M7 14h4v3H7Z" stroke="#926019" stroke-width="2.4"/></svg><span>Calendar<small>booking</small></span></div>
+<div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-6 10 6v11H2Zm0 0 10 7 10-7"/><path d="m3 19 6-5m6 0 6 5"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-6 10 6v11H2Zm0 0 10 7 10-7"/><path d="m3 19 6-5m6 0 6 5" stroke="#926019" stroke-width="2.4"/></svg><span>Invitations<small>invitations</small></span></div>
+<div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5H4v16h16V5h-4M8 3h8v4H8Z"/><path d="m8 14 3 3 5-6"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5H4v16h16V5h-4M8 3h8v4H8Z"/><path d="m8 14 3 3 5-6" stroke="#926019" stroke-width="2.4"/></svg><span>Shot lists<small>shotlist</small></span></div>
+<div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3Z"/><path d="M3 9h18m-11 0v11M6 6.5h.1"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3Z"/><path d="M3 9h18m-11 0v11M6 6.5h.1" stroke="#926019" stroke-width="2.4"/></svg><span>Portfolio<small>portfolio</small></span></div>
+<div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16v18H4ZM2 8h4m-4 8h4"/><path d="M10 10a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0ZM8 17q4-6 9 0"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16v18H4ZM2 8h4m-4 8h4"/><path d="M10 10a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0ZM8 17q4-6 9 0" stroke="#926019" stroke-width="2.4"/></svg><span>Clients<small>pipeline</small></span></div>
+<div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2Z"/><path d="M9 8h6m-6 4h6m-6 4h2"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2Z"/><path d="M9 8h6m-6 4h6m-6 4h2" stroke="#926019" stroke-width="2.4"/></svg><span>Quotes<small>quotes</small></span></div>
+<div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h10M4 9h6M3 20q4-6 5-2t6 1h7"/><path d="m10 13 9-10 3 3-10 9-3 1Z"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h10M4 9h6M3 20q4-6 5-2t6 1h7"/><path d="m10 13 9-10 3 3-10 9-3 1Z" stroke="#926019" stroke-width="2.4"/></svg><span>Contracts<small>contracts</small></span></div>
+<div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19q0-6 6-6t6 6M6 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0Z"/><path d="M16 5q5 3 0 6m1 3q4 1 4 5"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19q0-6 6-6t6 6M6 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0Z"/><path d="M16 5q5 3 0 6m1 3q4 1 4 5" stroke="#926019" stroke-width="2.4"/></svg><span>Crew & finance<small>crew</small></span></div>
+<div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6h10m-10 6h10m-10 6h10"/><path d="M3 5l2 2 3-4M3 12h3m-3 6h3"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6h10m-10 6h10m-10 6h10"/><path d="M3 5l2 2 3-4M3 12h3m-3 6h3" stroke="#926019" stroke-width="2.4"/></svg><span>Tasks & expenses<small>tasks</small></span></div>
+<div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8v8m12-8v8M6 12h9q3 0 3-3M3 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0ZM15 19a3 3 0 1 0 6 0 3 3 0 1 0-6 0Z"/><path d="M3 16h6v6H3ZM15 2h6v6h-6Z"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8v8m12-8v8M6 12h9q3 0 3-3M3 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0ZM15 19a3 3 0 1 0 6 0 3 3 0 1 0-6 0Z"/><path d="M3 16h6v6H3ZM15 2h6v6h-6Z" stroke="#926019" stroke-width="2.4"/></svg><span>Workflows<small>workflows</small></span></div>
+<div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h6v14a3 3 0 0 1-6 0ZM9 12l7-7 4 4L9 20"/><path d="M15 15h6v6H6m0-4v1"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h6v14a3 3 0 0 1-6 0ZM9 12l7-7 4 4L9 20"/><path d="M15 15h6v6H6m0-4v1" stroke="#926019" stroke-width="2.4"/></svg><span>Color lab<small>color</small></span></div>
+<div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5ZM14 3v5h5"/><path d="m10 12-2 2 2 2m4-4 2 2-2 2"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5ZM14 3v5h5"/><path d="m10 12-2 2 2 2m4-4 2 2-2 2" stroke="#926019" stroke-width="2.4"/></svg><span>XMP sidecars<small>xmp</small></span></div>
+<div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15V3h12"/><path d="M8 8h13v13H8Z"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15V3h12"/><path d="M8 8h13v13H8Z" stroke="#926019" stroke-width="2.4"/></svg><span>Copy originals<small>copy</small></span></div>
+<div><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3ZM3 10h18"/><path d="M10 10v10m-7-5h18"/></svg><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3ZM3 10h18"/><path d="M10 10v10m-7-5h18" stroke="#926019" stroke-width="2.4"/></svg><span>CSV selection<small>csv</small></span></div></div>
+<h3>Production rules</h3>
+<div class="two"><div><h4>Grid and selection</h4><p class="sub">Use a 24-unit view box, 2-unit optical inset, 1.75-unit stroke and round joins. Fit strokes at 16 and 20 px. Use 20 for primary navigation and 16 for tabs and export rows. Keep a 44 × 44 px touch area. Add a pressed plate and text weight so active items read in grayscale.</p></div>
+<div><h4>Resolve collisions</h4><p class="sub">Workflows currently passes an empty tab key and inherits Automations. Give it an explicit path with a trigger and branch. Differentiate Business from Calendar using a folded statement versus a date square. Client gallery export shares Galleries. Use the aperture as the master mark.</p></div></div>
+<p class="sub top"><b>Project tabs.</b> Keep Overview, Media, Cull, Edit, Video and Deliver text-led. Where a symbol is needed, use grid, image, culling, sliders, clapperboard and delivery respectively. Reuse the folder for sample import, the stack for bursts and the calendar for booking. Use the aperture mark from Identity throughout the workspace.</p>
+<div class="note"><b>Registry.</b> Keep route keys separate from the icon IDs. Move the two current path sets and imported equivalents into a named vector family after optical review. Missing keys should be caught in the inventory check. Keep the navigation label present if artwork fails to load.</div>
+</article>
+<footer><span>prototype/StudioIcon.tsx · Identity.tsx · Desk.tsx sections and subnav · main.tsx Export · 6 workspaces, 17 tools, 3 file formats</span><span>10 / 14</span></footer>
+</section>
+<section id="utilities">
+<header><div class="logo"><svg width="27" height="27" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#17191c"/><path transform="rotate(0 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="#ffbc57"/><path transform="rotate(60 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(120 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(180 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(240 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(300 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/></svg>StillRoom</div><span>Design specification &nbsp; / &nbsp; <a href="#overview">Utility & status inventory</a></span></header>
+<article>
+<h2>One symbol for <em>each intent</em></h2>
+<p class="lead">These source names are migration clues from Lucide and Phosphor imports reachable from the entry. A name in the source may belong to a conditional view. The proposed role decides which drawing to use.</p>
+<table class="tight index"><thead><tr><th>Group · px</th><th>StillRoom roles in order</th><th>Source drawing or equivalent</th></tr></thead><tbody>
+<tr><td data-col="Group · px">Direction · 16</td><td data-col="StillRoom roles in order">back, forward, open, previous, next, swap</td><td data-col="Source drawing or equivalent">ArrowLeft, ArrowRight, ArrowUpRight, CaretLeft / ChevronLeft, CaretRight / ChevronRight, ArrowsLeftRight</td></tr>
+<tr><td data-col="Group · px">Commands · 16/20</td><td data-col="StillRoom roles in order">search, shortcuts, keys, settings, filters, side panel</td><td data-col="Source drawing or equivalent">Search / MagnifyingGlass, Command, Keyboard, SlidersHorizontal, Sliders, SidebarSimple</td></tr>
+<tr><td data-col="Group · px">Basic actions · 16</td><td data-col="StillRoom roles in order">add, remove, close, undo, reset, edit, delete</td><td data-col="Source drawing or equivalent">Plus, Minus, X, Undo2, ArrowCounterClockwise / RotateCcw, PencilLine, Trash / Trash2</td></tr>
+<tr><td data-col="Group · px">Verdicts · 20</td><td data-col="StillRoom roles in order">keep, review, cull, clear, rate, complete, warn</td><td data-col="Source drawing or equivalent">Check, CircleDashed, X, Square, Star, CheckCircle / CheckCircle2, Warning</td></tr>
+<tr><td data-col="Group · px">Viewing · 16/20</td><td data-col="StillRoom roles in order">grid, loupe, compare, zoom, focus, stack, show, hide</td><td data-col="Source drawing or equivalent">SquaresFour, Image, Columns, MagnifyingGlassPlus, Scan, Layers / Stack, Eye, EyeSlash</td></tr>
+<tr><td data-col="Group · px">Camera & video · 20</td><td data-col="StillRoom roles in order">capture, video, play, pause, sound, mute</td><td data-col="Source drawing or equivalent">Camera, Clapperboard, Play, Pause, SpeakerHigh / Volume2, SpeakerSlash / VolumeX</td></tr>
+<tr><td data-col="Group · px">Files · 16/20</td><td data-col="StillRoom roles in order">add folder, local disk, upload, download, document, print</td><td data-col="Source drawing or equivalent">FolderPlus, HardDrive, CloudArrowUp, DownloadSimple, FileText, Printer. Use the three file plates on the previous page for export formats.</td></tr>
+<tr><td data-col="Group · px">Client · 16/20</td><td data-col="StillRoom roles in order">person, team, verified, match, favorite, comment, mail</td><td data-col="Source drawing or equivalent">UserRound, Users, UserCheck, ScanFace / ScanSmiley, Heart, ChatCircleText / MessageSquare, Mail</td></tr>
+<tr><td data-col="Group · px">Access · 16</td><td data-col="StillRoom roles in order">public, locked, shield, protected, code</td><td data-col="Source drawing or equivalent">Globe, Lock / LockSimple, Shield, ShieldCheck, QrCode. Keep the sample QR artwork distinct from the command icon.</td></tr>
+<tr><td data-col="Group · px">Booking · 16/20</td><td data-col="StillRoom roles in order">calendar, invite, time, place, list, checked, gear</td><td data-col="Source drawing or equivalent">CalendarBlank / CalendarDays, CalendarHeart, Clock / Clock3, MapPin, List, CheckSquare, Backpack</td></tr>
+<tr><td data-col="Group · px">Layouts · 16</td><td data-col="StillRoom roles in order">album, cover, spread, desktop, mobile, gallery</td><td data-col="Source drawing or equivalent">BookOpen, LayoutPanelLeft, PanelsTopLeft, Desktop, DeviceMobile, Images</td></tr>
+<tr><td data-col="Group · px">Business · 16/20</td><td data-col="StillRoom roles in order">business, signature, store, order</td><td data-col="Source drawing or equivalent">Briefcase, Signature, Store, ShoppingBag</td></tr>
+<tr><td data-col="Group · px">Preferences · 16</td><td data-col="StillRoom roles in order">home, daylight, darkroom, palette, enhancement</td><td data-col="Source drawing or equivalent">House / Home, Sun, Moon, Palette, Sparkle / Sparkles. Reserve the last for a specific tool.</td></tr>
+<tr><td data-col="Group · px">Workflows · 16/20</td><td data-col="StillRoom roles in order">workflow, branch, trigger, activity</td><td data-col="Source drawing or equivalent">Workflow, GitBranch, Lightning / Zap, Pulse</td></tr>
+</tbody></table>
+<div class="note"><b>Accessible names.</b> Use “Close export”, “Cull frame 0812”, “Show filters” and “Mute shutter” as appropriate. Hide decorative paths from assistive technology. Preserve separate names for Close and Cull even when both use an X. Tiny status marks always have adjacent words. Pair the review ring with a label, and use a labeled spinner only for active work.</div>
+<p class="top sub"><b>Legacy Glyph indices.</b> Map 0–3 to Home, folder, photo and grid. Map 4–9 to Culling, favorite proof, face match, album, calendar and layers. Map 10–15 to compare, person, order, landscape, trigger and filmstrip. Resolve by the action at each call site, especially positional Home shortcuts.</p>
+</article>
+<footer><span>Identity.tsx 0–15 · TopNavChrome · prototype and feature imports · 16 px inline, 20 px focal, 44 px touch target</span><span>11 / 14</span></footer>
+</section>
+<section id="light">
+<header><div class="logo"><svg width="27" height="27" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#17191c"/><path transform="rotate(0 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="#ffbc57"/><path transform="rotate(60 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(120 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(180 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(240 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(300 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/></svg>StillRoom</div><span>Design specification &nbsp; / &nbsp; <a href="#overview">Background art direction</a></span></header>
+<article>
+<h2>The light in <em>the room</em></h2>
+<p class="lead">The existing 1280 × 854 skylight image already has linen, angled shadows, pale oak and photographic tools. Test it first. Its blue window and seaside view are the strongest competitors for attention.</p>
+<div class="two crops">
+<div><div class="art" style="aspect-ratio:16/9"><img style="object-position:75% 84%" src="../public/studio-skylight.webp" alt="Light entering through the studio window above a camera and contact sheets"></div><h4 class="top">Wide · 16∶9 hero</h4><p class="sub">Anchor near 76% across and 84% down. Hold the left 38% for the opaque copy panel. Keep the camera and contact sheet visible at lower right.</p></div>
+<div><div class="art" style="aspect-ratio:4/5;max-width:244px;margin:auto"><img style="object-position:95% 80%" src="../public/studio-skylight.webp" alt="Light entering through the studio window above a camera and contact sheets"></div><h4 class="top">Narrow · 4∶5 study</h4><p class="sub">Anchor at 95% / 80% for this crop. The window grid crosses the center. Put the title below the image or on a solid inset.</p></div></div>
+<h3>Where the scene belongs</h3>
+<table class="tight"><thead><tr><th>Surface</th><th>Placement</th><th>Fallback and proof</th></tr></thead><tbody>
+<tr><td data-col="Surface">Welcome</td><td data-col="Placement">Use the right half as the print stage. Keep eyes above the fold. Narrow screens can shorten the art band to 180–240 px.</td><td data-col="Fallback and proof">Fallback to paper #F6F2EB or dark panel #242529. Keep the real sample pair when available. If both files fail, show a plain invitation to the library.</td></tr>
+<tr><td data-col="Surface">Home</td><td data-col="Placement">Use a shallow strip with a lower-right crop on an empty Home. With a shoot selected, show its real cover alongside the task.</td><td data-col="Fallback and proof">Use the task title and action on a solid panel. Avoid repeating the scene behind recent rows, forms or studio records.</td></tr>
+<tr><td data-col="Surface">Pro and review</td><td data-col="Placement">Use one project print beside Pro copy or a small offcut of the table. Keep comparison, editing and proof photos on neutral grounds.</td><td data-col="Fallback and proof">With art removed, title, terms, price and exits retain their positions. Ink on panel is above 15∶1 in either proposed theme.</td></tr>
+</tbody></table>
+<div class="note"><span class="tag">Companion asset brief · if required</span>Photograph a working studio table in late afternoon. Let linen cast a long soft diagonal shadow across matte cotton paper and pale oak. Hold a contact print near the lower-right margin in a 2400 × 1350 wide frame. For a 1440 × 1800 companion, move detail into the outer thirds and keep the central half quiet. Use fine grain and a trace of honey light. Exclude people, lettering, logos, watermarks and interface elements. Deliver an editable master and optimized local WebP crops. Record origin and usage rights.</div>
+</article>
+<footer><span>public/studio-skylight.webp · Original image shown in two crops · References 06, 09, 13, 22–23</span><span>12 / 14</span></footer>
+</section>
+<section id="art">
+<header><div class="logo"><svg width="27" height="27" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#17191c"/><path transform="rotate(0 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="#ffbc57"/><path transform="rotate(60 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(120 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(180 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(240 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(300 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/></svg>StillRoom</div><span>Design specification &nbsp; / &nbsp; <a href="#overview">Illustration compositions</a></span></header>
+<article>
+<h2>A family of <em>studio objects</em></h2>
+<p class="lead">These layout studies define silhouette, crop and material for future artwork. Use one object group per scene. The sample portraits come from the bundled burst.</p>
+<div class="cards"><figure><div class="art" aria-hidden="true"><div class="print"><img class="fill" src="../public/burst/burst_02_blink.jpg" alt="Closed eyes"></div><div class="print"><img class="fill" src="../public/burst/burst_01_keeper.jpg" alt="Calm gaze"></div></div><figcaption><span class="tag">Culling</span><h4>Contact prints</h4><p>Two exposures from one burst. Offset the top print just enough to reveal both expressions. Use at first arrival.</p></figcaption></figure>
+<figure><div class="art" aria-hidden="true"><div class="dummy sleeve"><img class="fill" src="../public/burst/burst_04_glance.jpg" alt="Off-axis glance"></div></div><figcaption><span class="tag">Delivery</span><h4>Proof sleeve</h4><p>A portrait peeks from a translucent pocket. Let the thumb notch indicate an opening. Use for a draft or the first gallery.</p></figcaption></figure>
+<figure><div class="art" aria-hidden="true"><div class="dummy book"><img class="fill" src="../public/burst/burst_01_keeper.jpg" alt="Calm gaze"><img class="fill" src="../public/burst/burst_04_glance.jpg" alt="Off-axis glance"></div></div><figcaption><span class="tag">Studio · Albums</span><h4>Album dummy</h4><p>Turn the spine toward the light. Keep faces clear of the gutter. Use before the first spread.</p></figcaption></figure>
+<figure><div class="art" aria-hidden="true"><div class="dummy booked"><div class="sheetlines"></div><div class="stamp"></div></div></div><figcaption><span class="tag">Studio · Calendar</span><h4>Booking card</h4><p>Pin one brass marker to a blank calendar grid. Use with an empty day. Dates and availability stay in live text.</p></figcaption></figure>
+<figure><div class="art" aria-hidden="true"><div class="dummy"><div class="tab"></div><div class="sheetlines"></div></div></div><figcaption><span class="tag">Business</span><h4>Quote folder</h4><p>Show a single tab beyond a cream cover. Use for the first quote. Replace the illustration with client data once populated.</p></figcaption></figure>
+<figure><div class="art" aria-hidden="true"><div class="dummy tickets"><div class="sheetlines"></div></div><div class="dummy tickets ticket2"><div class="sheetlines"></div></div><div class="clip"></div></div><figcaption><span class="tag">Automations</span><h4>Linked tickets</h4><p>Link two job slips with a brass clip. The pair represents trigger and action. Use before a rule has been selected.</p></figcaption></figure></div>
+<h3>Production brief</h3>
+<div class="two"><p class="sub"><b>Light and view.</b> Use a common three-quarter view from above, soft light from upper left, short lower-right shadows, matte paper edges and one small brass detail. Keep the object group within 65–75% of the frame and its critical silhouette inside the central 70%.</p><p class="sub"><b>Delivery.</b> Plan 1600 × 1200 masters, 800 × 600 and 400 × 300 derivatives plus a square detail crop. Let the outer edges fade to paper or use transparency with a dark-compatible shadow. Keep type, counts, UI, logos and product branding out of artwork.</p></div>
+<div class="note"><b>First production review.</b> Compare the contact print, sleeve and folder at 160 px and 320 px. All three should read as related objects without labels. Verify the same direction of light, clipped paper detail and proportion of empty space, then extend the other three. Use the actual project photograph in populated states.</div>
+</article>
+<footer><span>public/burst · Composition studies in this guide only · References 02, 04–06, 09–11, 23</span><span>13 / 14</span></footer>
+</section>
+<section id="validation">
+<header><div class="logo"><svg width="27" height="27" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#17191c"/><path transform="rotate(0 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="#ffbc57"/><path transform="rotate(60 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(120 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(180 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(240 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/><path transform="rotate(300 20 20)" d="M19 6.8Q25 6 30.5 12L23 12 15.5 19Z" fill="white"/></svg>StillRoom</div><span>Design specification &nbsp; / &nbsp; <a href="#overview">Acceptance walkthrough</a></span></header>
+<article>
+<h2>Walk one shoot <em>all the way through</em></h2>
+<p class="lead">This walkthrough specifies expected behavior for a future build. Source inspection and fixture calculations inform the values. The proposed screens have yet to undergo interactive testing.</p>
+<table class="tight"><thead><tr><th>Checkpoint</th><th>Do this</th><th>Expected result</th></tr></thead><tbody>
+<tr><td data-col="Checkpoint">01 · Entry</td><td data-col="Do this">Open a fresh page, use Escape, then Tour. Repeat using Quick search → Replay onboarding. Press Enter on the primary.</td><td data-col="Expected result">Bypass focuses the library launcher. Replay opens the same welcome and then the sample. No setup question or offer intervenes.</td></tr>
+<tr><td data-col="Checkpoint">02 · Decide</td><td data-col="Do this">Select 0812, press P, undo and repeat P. Exit and reopen. Try a separate New sample.</td><td data-col="Expected result">Counts go 4/1/5 → 5/1/4 → 4/1/5 → 5/1/4 in kept/pending/culled order. Same shoot and manual verdict survive a return. A new copy leaves the first intact.</td></tr>
+<tr><td data-col="Checkpoint">03 · Review</td><td data-col="Do this">Continue on the original shoot. Try G/E/C, arrows, Pin A and a search with zero results. Clear filters. Isolate the pending frame 0839 and keep it.</td><td data-col="Expected result">A search miss has a recovery. The final count is 6/0/4. Undo reopens pending work. Restore the sixth keeper. Gallery preparation now leads.</td></tr>
+<tr><td data-col="Checkpoint">04 · Gallery</td><td data-col="Do this">Prepare the gallery, set a cover and create the local draft once. Return Home and open it again. Switch to a different project and back.</td><td data-col="Expected result">Six keeper IDs, one gallery ID and the correct shoot. A return never creates a second record. Check the cover against the selected keeper. No publish claim.</td></tr>
+<tr><td data-col="Checkpoint">05 · Selection</td><td data-col="Do this">On the live project preview, toggle two favorites. Close, reopen and submit. Open the album, switch sources and return.</td><td data-col="Expected result">Two client selects and six keepers have separate layouts. The live approval cannot accidentally approve the stored snapshot.</td></tr>
+<tr><td data-col="Checkpoint">06 · Recovery</td><td data-col="Do this">In a fresh copy, cull every keeper. Test a single frame, empty shoot, missing photo and invalid PIN. Return to review.</td><td data-col="Expected result">A reason and recovery replace the create action. Undo restores a keeper. Empty screens have reachable controls. PIN error stays local.</td></tr>
+<tr><td data-col="Checkpoint">07 · Business</td><td data-col="Do this">Choose slot-2, test whitespace then a valid client. Test a negative quote price, restore it, accept the first quote and reopen.</td><td data-col="Expected result">Reservation is session-only. Error is tied to its field. Correct quote total is ₹3,12,110. The acceptance leaves balance due intact.</td></tr>
+<tr><td data-col="Checkpoint">08 · Offer</td><td data-col="Do this">Export → CSV selection → Pictures / Keepers → Explore Pro. Test close, Escape and trial return separately. Try Checkout back and a bad key.</td><td data-col="Expected result">Preserve project, format, destination and focus. Trial XMP and gallery work without Pro. Only explicit simulated purchase or sample activation enables the preview.</td></tr>
+</tbody></table>
+<div class="note"><b>Cross-check each path.</b> Test 1440 × 900, 1024 × 680, 435 × 804 and 390 × 844. Repeat with keyboard, touch, 200% zoom, reduced motion, grayscale, light and dark surfaces, bright and failed images. Confirm no clipped controls, obscured field, invisible focus, misleading status or forced motion. Verify resets after reload.</div>
+<p class="sub top"><b>Artwork check.</b> Block the background image, then replace its test region with white. Compare both against the original at each width. All three use the same opaque surface under copy. Verify 4.5∶1 text contrast, 3∶1 control edges, and 44 px touch targets on the rendered screen.</p>
+<p class="sub top"><b>Build verification after implementation.</b> Run <code>npm run lint</code>, <code>npm test</code> and <code>npm run build</code>. Update the existing <code>prototype-preview/verify.py</code> entry assumption for welcome and bypass. Preserve its storage, network and print guards.</p>
+</article>
+<footer><span>Validation plan · prototype-preview/verify.py · README.md · docs/stillroom-reference-audit.md</span><span>14 / 14</span></footer>
+</section>
+</main>
+</body>
+</html>

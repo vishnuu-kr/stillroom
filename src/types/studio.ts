@@ -124,6 +124,12 @@ export interface PortfolioConfig {
 }
 
 export interface BookingSlot {
+  setup?:number;category?:string;expires?:string;confirmedAt?:string;
+  quoteId?: string;
+  eventId?: string;
+  venue?: string;
+  buffer?: number;
+  override?: string;
   id: string;
   title: string;
   sessionType: 'Mini-Session' | 'Pre-Wedding Consult' | 'Portrait Studio' | 'Event Walkthrough';
@@ -138,6 +144,7 @@ export interface BookingSlot {
 export type LeadStage = 'inquiry' | 'quoted' | 'booked' | 'delivered';
 
 export interface CrmLead {
+  contact?: import("../prototype/jobModel").Contact;
   id: string;
   clientName: string;
   email: string;
@@ -158,6 +165,13 @@ export interface QuoteLineItem {
 }
 
 export interface Quotation {
+  schedule?:import("../prototype/jobModel").Milestone[];
+  ingest?:import("../prototype/jobModel").Ingest[];
+  outputs?:import("../prototype/jobModel").Output[];
+  versions?:import("../prototype/jobModel").Revision[];
+  request?:string;
+  events?: import("../prototype/jobModel").FunctionPlan[];
+  journal?: import("../prototype/jobModel").Journal;
   id: string;
   leadId: string;
   quoteNumber: string;
@@ -198,7 +212,8 @@ export interface WorkflowRule {
   id: string;
   name: string;
   trigger: string;
-  channel: 'Email' | 'WhatsApp' | 'Email + WhatsApp';
+  channel: 'Email' | 'WhatsApp' | 'Email + WhatsApp' | 'Create task';
+  condition?: string;
   templatePreview: string;
   enabled: boolean;
   runsCount: number;

@@ -1,0 +1,606 @@
+.os .studio-home.studio-calendar {
+  nav button:first-child {
+    background: none;
+    color: white;
+    box-shadow: none;
+  }
+  nav button:nth-child(4) {
+    background: white;
+    color: #1d2934;
+    box-shadow: 0 2px 8px #1233;
+  }
+  .hero {
+    height: 193px;
+  }
+  .hero .mascot {
+    width: 1.35em;
+    right: -1.88em;
+    bottom: -0.92em;
+    z-index: 3;
+    transform: rotate(3deg);
+  }
+  .hero .spark {
+    right: -0.85em;
+    top: 0.36em;
+  }
+  #planner {
+    display: grid;
+    grid-template-columns: 1.17fr 1fr;
+    gap: 24px;
+    background: white;
+    box-shadow:
+      0 7px 30px #2c291613,
+      0 1px 5px #14141409;
+    border-radius: 29px;
+    padding: 10px;
+  }
+  #month {
+    padding: 17px 13px 13px 23px;
+    min-width: 0;
+  }
+  .line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .line h2 {
+    font-size: 24px;
+    letter-spacing: -1.1px;
+  }
+  .line h2 span {
+    color: #60616a;
+    font-weight: 500;
+  }
+  #controls {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+  }
+  #controls button {
+    border: 1px solid #e6e6e3;
+    border-radius: 22px;
+    height: 35px;
+    width: 35px;
+  }
+  #controls svg {
+    width: 17px;
+  }
+  #controls button:first-child {
+    width: auto;
+    padding: 0 15px;
+    font-weight: 650;
+    font-size: 13px;
+    margin-right: 6px;
+  }
+  #controls button:nth-child(2) svg {
+    transform: rotate(180deg);
+  }
+  #days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    text-align: center;
+    row-gap: 6px;
+    margin-top: 23px;
+  }
+  #days small {
+    font-size: 12px;
+    color: #767576;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+  #days button {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    justify-self: center;
+    font-weight: 600;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+  #days button:hover,
+  #controls button:hover {
+    background: #f4f4ef;
+  }
+  #days [aria-pressed="true"],
+  #days [aria-pressed="true"]:hover {
+    background: #19191b;
+    color: white;
+  }
+  #days .other {
+    color: #646573;
+  }
+  .dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: #41b383;
+    border-radius: 8px;
+  }
+  #days .dot {
+    position: absolute;
+    bottom: 4px;
+    height: 5px;
+    width: 5px;
+  }
+  .Reserved {
+    background: #efa739;
+  }
+  .Available {
+    background: #629ee3;
+  }
+  #legend {
+    display: flex;
+    gap: 22px;
+    justify-content: center;
+    font-size: 12px;
+    color: #636366;
+    border-top: 1px solid #efefed;
+    margin-top: 17px;
+    padding-top: 16px;
+  }
+  #feature {
+    border-radius: 21px;
+    overflow: hidden;
+    position: relative;
+    isolation: isolate;
+    background: #333a34;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    min-height: 380px;
+    padding: 27px;
+    gap: 8px;
+  }
+  #feature > img,
+  #feature:before {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+  }
+  #feature:before {
+    content: "";
+    background: linear-gradient(
+      #1112,
+      transparent 30%,
+      #170e0680 59%,
+      #160d05db
+    );
+    z-index: -1;
+  }
+  .tag {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 650;
+    padding: 7px 11px;
+    background: #fffef8;
+    color: #212322;
+    border-radius: 30px;
+    width: fit-content;
+  }
+  #feature .tag {
+    position: absolute;
+    top: 19px;
+    left: 20px;
+  }
+  #feature h3 {
+    font: italic 440 clamp(36px, 3.5vw, 54px)/1 var(--font-serif);
+    letter-spacing: -0.055em;
+    margin: 2px 0 0;
+    overflow-wrap: anywhere;
+  }
+  #feature small {
+    letter-spacing: 0.11em;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  #feature .primary {
+    margin-top: 13px;
+    color: #171718;
+    background: white;
+    width: 100%;
+    height: 48px;
+    flex: none;
+  }
+  #shortcuts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 23px 0 25px;
+    border-bottom: 1px solid #deded8;
+  }
+  #shortcuts button {
+    font-weight: 650;
+    letter-spacing: -0.3px;
+    gap: 11px;
+    height: 42px;
+    background: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  #shortcuts button + button {
+    border-left: 1px solid #deded9;
+  }
+  #shortcuts svg {
+    width: 34px;
+    height: 34px;
+    stroke-width: 1.4;
+  }
+  #list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .entry {
+    width: 100%;
+    text-align: left;
+    background: white;
+    padding: 13px;
+    gap: 14px;
+    justify-content: start;
+    box-shadow: 0 2px 7px #23241706;
+    border-radius: 20px;
+  }
+  .entry time {
+    border-radius: 14px;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    font-weight: 750;
+    width: 62px;
+    height: 66px;
+    background: #fff0dd;
+    color: #844319;
+    font-size: 23px;
+    flex: none;
+  }
+  .entry time small {
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+  }
+  .entry:nth-child(2) time {
+    background: #eaf4ff;
+    color: #29537b;
+  }
+  .entry:nth-child(3) time {
+    background: #eeeafa;
+    color: #534385;
+  }
+  .entry b {
+    display: block;
+    font-size: 15px;
+    letter-spacing: -0.5px;
+    overflow-wrap: anywhere;
+  }
+  .entry span small {
+    display: block;
+    font-size: 12px;
+    color: #686866;
+    margin-top: 5px;
+  }
+  .entry svg {
+    margin-left: auto;
+    width: 16px;
+  }
+  dialog {
+    max-height: 92svh;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  dialog .primary {
+    margin: 15px 0 0;
+    width: 100%;
+  }
+  dialog .entry {
+    margin: 10px 0;
+  }
+  dialog label {
+    display: block;
+    font-weight: 650;
+    margin-top: 15px;
+  }
+  dialog input,
+  dialog select {
+    width: 100%;
+    background: #f4f4f0;
+    border: 0;
+    padding: 12px;
+    font: inherit;
+    margin-top: 7px;
+    border-radius: 12px;
+  }
+  dialog .line {
+    padding: 14px 0;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+    width: 100%;
+  }
+  dialog .line span {
+    overflow-wrap: anywhere;
+  }
+  dialog input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: black;
+  }
+  dialog img.banner {
+    height: 165px;
+    object-fit: cover;
+    margin: 0 0 12px;
+  }
+  dialog h3 {
+    font-size: 24px;
+    letter-spacing: -0.9px;
+    margin: 10px 0;
+    overflow-wrap: anywhere;
+  }
+  dialog .sub {
+    margin: auto;
+    padding: 12px 0 0;
+    font-size: 13px;
+  }
+  @media (max-width: 970px) {
+    #planner {
+      gap: 6px;
+    }
+    #month {
+      padding: 14px 10px;
+    }
+    #feature {
+      padding: 20px;
+    }
+    #controls {
+      gap: 3px;
+    }
+    #legend {
+      gap: 12px;
+    }
+    #list {
+      grid-template-columns: 1fr;
+    }
+    .line h2 {
+      font-size: 20px;
+    }
+    #shortcuts button {
+      gap: 6px;
+    }
+  }
+  @media (max-width: 730px) {
+    .hero {
+      height: 134px;
+    }
+    .hero h1 {
+      font-size: 8.25vw;
+    }
+    .hero .mascot {
+      width: 17vw;
+      right: 6%;
+      bottom: -7px;
+      max-width: 75px;
+    }
+    .hero .spark {
+      display: none;
+    }
+    #planner {
+      display: block;
+      padding: 7px;
+      border-radius: 23px;
+    }
+    #month {
+      padding: 12px 8px;
+    }
+    #days {
+      margin-top: 13px;
+      row-gap: 2px;
+    }
+    #days button {
+      width: 35px;
+      height: 35px;
+      font-size: 13px;
+    }
+    #days .dot {
+      bottom: 2px;
+      width: 4px;
+      height: 4px;
+    }
+    #legend {
+      margin: 10px 0 0;
+      padding-top: 10px;
+      font-size: 11px;
+      gap: 18px;
+    }
+    #feature {
+      min-height: 232px;
+      border-radius: 18px;
+      gap: 4px;
+      padding: 16px;
+      font-size: 12px;
+    }
+    #feature .tag {
+      top: 12px;
+      left: 12px;
+      font-size: 12px;
+    }
+    #feature small {
+      font-size: 12px;
+    }
+    #feature .primary {
+      height: 41px;
+      margin-top: 8px;
+    }
+    #shortcuts {
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 15px 0;
+    }
+    #shortcuts button {
+      font-size: 13px;
+      background: white;
+      border-radius: 15px;
+      height: 48px;
+    }
+    #shortcuts button + button {
+      border: 0;
+    }
+    #shortcuts svg {
+      width: 27px;
+    }
+    #controls button {
+      width: 30px;
+      height: 30px;
+    }
+    #controls button:first-child {
+      font-size: 12px;
+      padding: 0 10px;
+    }
+    .line h2 {
+      font-size: 18px;
+    }
+    main {
+      padding-bottom: 80px;
+    }
+  }
+  @media (max-width: 370px) {
+    .line h2 {
+      font-size: 16px;
+    }
+    #controls button:first-child {
+      margin-right: 0;
+      padding: 0 7px;
+    }
+    #legend {
+      gap: 8px;
+    }
+    #days button {
+      width: 31px;
+      height: 31px;
+    }
+  }
+  .tag:before {
+    display: none;
+  }
+  #feature h3 {
+    margin-bottom: 2px;
+  }
+  .line h2 span {
+    margin-left: 3px;
+  }
+  #month,
+  #feature,
+  #planner {
+    min-width: 0;
+  }
+  #feature .primary {
+    padding: 0 12px;
+  }
+  @media (max-width: 370px) {
+    .tools {
+      gap: 4px;
+    }
+    .tools button {
+      width: 29px;
+      height: 29px;
+    }
+    .logo {
+      font-size: 18px;
+    }
+    .logo svg {
+      width: 24px;
+    }
+    #shortcuts button {
+      gap: 5px;
+      font-size: 12px;
+    }
+    #shortcuts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  #days button {
+    padding: 0;
+    min-width: 0;
+  }
+  #days small {
+    min-width: 0;
+  }
+  #planner {
+    width: 100%;
+  }
+  @media (max-width: 370px) {
+    #month {
+      padding-left: 3px;
+      padding-right: 3px;
+    }
+    #days small {
+      font-size: 12px;
+    }
+    #days button {
+      font-size: 12px;
+    }
+  }
+  #feature select {
+    position: absolute;
+    top: 17px;
+    right: 15px;
+    background: white;
+    border-radius: 20px;
+    padding: 7px;
+    color: #19191b;
+    font: inherit;
+    font-size: 12px;
+  }
+  #feature {padding-top:66px}
+  #feature > div:not(.tag) {
+    overflow-wrap: anywhere;
+  }
+  #days button {
+    background: transparent;
+  }
+  #days .dot {
+    pointer-events: none;
+  }
+  dialog input,
+  dialog select {
+    color: #19191b;
+  }
+  dialog .line b {
+    flex: none;
+  }
+  dialog .head {
+    margin-bottom: 14px;
+  }
+  dialog .head h2 {
+    font-size: 18px;
+  }
+  dialog .primary {
+    width: 100%;
+    margin-top: 15px;
+  }
+  dialog .line {
+    gap: 10px;
+  }
+  dialog .entry {
+    border: 1px solid #eee;
+  }
+  #feature .primary {
+    font-size: 14px;
+  }
+  @media (max-width: 400px) {
+    dialog .line {
+      font-size: 12px;
+    }
+    #feature select {
+      top: 12px;
+      right: 12px;
+      font-size: 12px;
+    }
+  }
+}

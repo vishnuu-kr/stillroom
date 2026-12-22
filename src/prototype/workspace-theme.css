@@ -1,0 +1,281 @@
+/* Theme only the editing surfaces. Client artwork and photographs retain their colors. */
+.os.look1 :is(.studio-home, .cull-v2) {
+  background-color: #f6f2eb;
+  --line: #e7dfd4;
+}
+[data-theme="dark"] .os :is(.studio-home, .cull-v2):not(.settings-v2) {
+  color-scheme: dark;
+  --muted: #bec0ca;
+  --line: #ffffff20;
+  --surface: #24262d;
+  --field: #343741;
+  background: #16181e;
+  color: #f6f6f3;
+  .sky {
+    filter: brightness(0.62);
+    mask-image: linear-gradient(black 62%, transparent);
+  }
+  .home-grid article,
+  .resume-shoot {
+    background:
+      radial-gradient(ellipse at left, #493623, transparent 58%), var(--surface);
+  }
+  .home-grid aside,
+  dialog,
+  .shoot-tile,
+  .entry,
+  .set,
+  #workbench,
+  #planner,
+  #designer,
+  #process .step,
+  #looks button {
+    background: var(--surface);
+    color: #f6f6f3;
+    border-color: var(--line);
+  }
+  .head button,
+  .circle,
+  .meta > svg,
+  .bar label,
+  #layouts,
+  #tabs,
+  dialog :is(select, textarea, input:not([type="range"], [type="checkbox"])) {
+    background: var(--field);
+    color: #f6f6f3;
+  }
+  .slot-date,
+  .row button,
+  .links button,
+  .info p,
+  .progress small,
+  .meta small,
+  .config small,
+  .summary,
+  .set small,
+  #tune,
+  #layouts button,
+  #tabs button,
+  .client small,
+  .entry span small,
+  .text small,
+  .line h2 span,
+  #days small,
+  #legend,
+  .track span,
+  dialog p,
+  .hint {
+    color: var(--muted);
+  }
+  .slot-date strong,
+  .progress b,
+  .track .now {
+    color: white;
+  }
+  .slot:first-of-type .slot-date strong,
+  .info > span,
+  .meta small span {
+    color: #ffc487;
+  }
+  .meta small span.ready,
+  .sheet-content .pass,
+  .choice[aria-pressed="true"] {
+    color: #7fe6b9;
+  }
+  .rule.active,
+  .client[aria-pressed="true"],
+  .letter {
+    background: #403958;
+    border-color: #706592;
+  }
+  .letter p {
+    color: #e6e1fc;
+  }
+  #days .other {
+    color: #9295a2;
+  }
+  #days button:hover,
+  #controls button:hover {
+    background: var(--field);
+  }
+  .primary,
+  #add,
+  #tabs button[aria-pressed="true"],
+  #layouts button[aria-pressed="true"],
+  #days button[aria-pressed="true"] {
+    background: #faf9f5;
+    color: #19191b;
+  }
+  #shortcuts button,
+  #tools button {
+    background: transparent;
+    color: #f6f6f3;
+  }
+  @media (max-width: 730px) {
+    #shortcuts button,
+    #tools button {
+      background: var(--surface);
+    }
+  }
+  .chip,
+  .white {
+    color: #19191b;
+  }
+  .quick-actions svg,
+  #tools svg,
+  #shortcuts svg,
+  .tile svg {
+    stroke: #1e2024;
+  }
+}
+
+/* Detail views use the same studio navigation with a compact crop of the meadow. */
+.os:has(.desk.classic) {
+  --workspace-base: var(--paper);
+  background:
+    linear-gradient(
+      to bottom,
+      #062b502b 0px,
+      transparent 52px,
+      var(--workspace-base) 168px
+    ),
+    url("/home/meadow.png") center top / 100% 190px no-repeat,
+    var(--workspace-base);
+}
+[data-theme="dark"] .os:has(.desk.classic) {
+  --workspace-base: #16181e;
+  background:
+    linear-gradient(#07182e85, #16181e 172px),
+    url("/home/meadow.png") center top / 100% 190px no-repeat,
+    var(--workspace-base);
+}
+.os .desk.classic {
+  .legacy-brand svg,
+  .legacy-nav svg {
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+  .legacy-brand svg {
+    width: 28px;
+    height: 28px;
+    stroke-width: 2.2;
+  }
+  .legacy-brand {
+    font: 800 21px var(--font-sans);
+    letter-spacing: -1.3px;
+    background: none;
+    box-shadow: none;
+    color: #fff;
+    border: 0;
+  }
+  .legacy-topbar .legacy-nav,
+  .legacy-actions > button {
+    background: #163e6785;
+    color: white;
+    border: 1px solid #ffffff45;
+    backdrop-filter: blur(16px);
+  }
+  .legacy-topbar .legacy-nav button {
+    color: white;
+  }
+  .legacy-topbar .legacy-nav button[aria-current="page"] {
+    color: #1d2934;
+    background: white;
+  }
+  .legacy-nav .cursor-pill {
+    background: white;
+  }
+  .legacy-actions .legacy-user span {
+    background: #ffe3b7;
+    color: #533318;
+  }
+  .subrow {
+    width: fit-content;
+    max-width: 94%;
+    margin-inline: auto;
+    background: var(--panel);
+    border-radius: 23px;
+    padding: 4px;
+    box-shadow: 0 4px 16px #19191112;
+  }
+  .subrow button[aria-pressed="true"] {
+    color: var(--paper);
+    background: var(--ink);
+  }
+  .subrow .cursor-pill {
+    background: var(--ink);
+  }
+  .subrow button[aria-pressed="true"] svg path:last-child {
+    stroke: currentColor;
+  }
+  @media (min-width: 1150px) {
+    .legacy-topbar {
+      height: 56px;
+    }
+    .legacy-topbar .legacy-nav button {
+      height: 40px;
+      padding-inline: 13px;
+      font-size: 13px;
+    }
+  }
+}
+.os dialog.os-sheet {
+  font-family: var(--font-sans);
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 28px;
+  border: 0;
+  section {
+    background: var(--panel);
+    padding: 25px;
+  }
+  .os-overline {
+    font: 650 12px var(--font-sans);
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+  h2 {
+    font: 700 23px var(--font-sans);
+    letter-spacing: -0.045em;
+  }
+  .workspace-primary {
+    border-radius: 40px;
+    min-height: 46px;
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 650;
+  }
+  kbd {
+    border-radius: 9px;
+    padding: 5px 9px;
+  }
+}
+
+.os .studio-home .studio-export {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 24px;
+  background: var(--surface, #fff);
+  border-radius: 24px;
+  margin-top: 24px;
+  box-shadow: 0 3px 14px #31251008;
+}
+.os .studio-home .studio-export p {
+  margin: 6px 0 0;
+}
+.os .studio-home .studio-export .primary {
+  margin: 0;
+}
+.os .studio-home .studio-export .primary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { EmptyState } from "./EmptyState";
+import { useWorkspaceState } from "./workspace";
+import { useRef, useState } from "react";
 import {
   ArrowRight,
   Heart,
@@ -13,19 +15,24 @@ import type { StaffMember } from "@/types/studio";
 
 export function EventBooth() {
   const preview = usePreview()!;
-  const [title, setTitle] = useState(preview.project);
+  const [title, setTitle] = useWorkspaceState(preview.project+".booth.title", preview.project);
+  const guest = useRef<HTMLElement>(null);
   const [stage, setStage] = useState(0),
-    [cover, setCover] = useState(0),
-    [hearts, like] = useState<number[]>([]);
-  const [wishes, setWishes] = useState([
+    [cover, setCover] = useWorkspaceState(preview.project+".booth.cover", 0),
+    [hearts, like] = useWorkspaceState<number[]>(preview.project+".booth.hearts", []);
+  const [wishes, setWishes] = useWorkspaceState(preview.project+".booth.wishes", [
       "To many more sunsets together! — Rhea",
     ]),
     [text, write] = useState("");
   return (
+    <>
+    <header className="tool-heading">
+      <h1>Event <em>booth</em></h1>
+      <span role="status">Guest preview · Step {stage + 1} of 4</span>
+    </header>
     <div className="booth">
       <section className="soft-card">
-        <div className="os-overline">Event designer</div>
-        <h2>Guest experience</h2>
+        <h2>Event setup</h2>
         <label>
           Event title
           <input
@@ -37,7 +44,7 @@ export function EventBooth() {
         <h4>Cover photo</h4>
         <div className="covers">
           {Array.from({ length: Math.min(4, preview.photos.length) }, (_, i) =>
-            Math.floor((i * preview.photos.length) / 4),
+            Math.floor((i * preview.photos.length) / Math.min(4, preview.photos.length)),
           ).map((n) => (
             <button
               key={n}
@@ -60,7 +67,11 @@ export function EventBooth() {
             <button
               key={v}
               aria-pressed={i === stage}
-              onClick={() => setStage(i)}
+              onClick={() => {
+                setStage(i);
+                guest.current?.focus({preventScroll: true});
+                guest.current?.scrollIntoView({block: "nearest"});
+              }}
             >
               0{i + 1}　{v}
               <small>
@@ -72,21 +83,26 @@ export function EventBooth() {
         <p>Sample event · No camera access, uploads or live links.</p>
       </section>
       <section
-        className="event-view"
+        ref={guest} tabIndex={-1} aria-label="Guest preview" className="event-view"
         style={{
           backgroundImage:
             "linear-gradient(#12172140,#10131c99),url(" +
-            preview.photos[cover] +
+            (preview.photos[cover] || preview.photos[0]) +
             ")",
         }}
       >
         <div key={stage}>
+          <div className="guest-step">
+            {stage > 0 && <button onClick={() => setStage(stage - 1)}>Back</button>}
+            <span aria-live="polite">{stage + 1} of 4</span>
+            {stage > 1 && <button onClick={() => setStage(0)}>Start over</button>}
+          </div>
           <small>{preview.brand}</small>
           <h2>{title || "Our event"}</h2>
           {stage === 0 ? (
             <>
               <SampleCode />
-              <p>Find your photos from the celebration.</p>
+              <p>Sample QR code · Use the button to try the guest view.</p>
               <button onClick={() => setStage(1)}>
                 Try guest view <ArrowRight />
               </button>
@@ -162,7 +178,7 @@ export function EventBooth() {
               >
                 <input
                   maxLength={90}
-                  placeholder="Write a wish…"
+                  aria-label="Guest wish" placeholder="Write a wish…"
                   value={text}
                   onChange={(e) => write(e.target.value)}
                 />
@@ -175,34 +191,39 @@ export function EventBooth() {
         </div>
       </section>
     </div>
+    </>
   );
 }
 
 export function WorkBoard({ staff }: { staff: StaffMember[] }) {
-  const [tasks, update] = useState([
+  const [tasks, update] = useWorkspaceState("board.tasks", [
     "Review ceremony keepers",
     "Prepare album proof",
     "Check print dimensions",
     "Confirm portrait booking",
   ]);
-  const [done, toggle] = useState([0]),
+  const [owners, assign] = useWorkspaceState<Record<number, string>>("board.owners", {});
+  const [openOnly, filter] = useState(false);
+  const [done, toggle] = useWorkspaceState("board.done", [0]),
     [task, setTask] = useState(""),
     [cost, amount] = useState(""),
     [item, setItem] = useState("");
-  const [expenses, change] = useState<[string, number][]>([
-    ["Studio rental", 12000],
-    ["Second photographer", 8400],
-    ["Album test print", 1250],
-  ]);
+  const [expenses, change] = usePreview()!.expenseLog;
+  const [removed, setRemoved] = useState<{ row: [string, number]; index: number }>();
   return (
     <div className="os-board">
       <section className="soft-card">
         <div className="os-overline">
-          December · {done.length} of {tasks.length} complete
+          {done.length} of {tasks.length} complete
         </div>
         <h2>Production tasks</h2>
-        <progress max={tasks.length} value={done.length} />
-        {tasks.map((v, i) => (
+        <progress aria-label="Production tasks complete" max={tasks.length} value={done.length} />
+        {tasks.length === done.length && <EmptyState kind="review" title="All tasks complete" />}
+        <div className="tool-filter" role="group" aria-label="Task status">
+          <button aria-pressed={!openOnly} onClick={() => filter(false)}>All {tasks.length}</button>
+          <button aria-pressed={openOnly} onClick={() => filter(true)}>Remaining {tasks.length - done.length}</button>
+        </div>
+        {tasks.map((v, i) => (!openOnly || !done.includes(i)) && (
           <div key={i}>
             <label>
               <input
@@ -220,10 +241,12 @@ export function WorkBoard({ staff }: { staff: StaffMember[] }) {
             </label>
             <select
               aria-label={"Assign " + v}
-              defaultValue={staff[i % staff.length]?.name}
+              value={owners[i] ?? staff[i % staff.length]?.id ?? ""}
+              onChange={e => assign({...owners, [i]: e.target.value})}
             >
+              <option value="">Unassigned</option>
               {staff.map((p) => (
-                <option key={p.id}>{p.name}</option>
+                <option value={p.id} key={p.id}>{p.name}</option>
               ))}
             </select>
           </div>
@@ -232,12 +255,14 @@ export function WorkBoard({ staff }: { staff: StaffMember[] }) {
           onSubmit={(e) => {
             e.preventDefault();
             if (task.trim()) {
-              update([...tasks, task]);
+              assign({...owners, [tasks.length]: ""});
+              update([...tasks, task.trim()]);
               setTask("");
             }
           }}
         >
           <input
+            aria-label="New task"
             placeholder="New task"
             value={task}
             onChange={(e) => setTask(e.target.value)}
@@ -249,15 +274,30 @@ export function WorkBoard({ staff }: { staff: StaffMember[] }) {
         </form>
       </section>
       <section className="soft-card">
-        <div className="os-overline">December · Expense log</div>
+        <div className="os-overline">Expense log</div>
         <h2>{formatInr(expenses.reduce((s, v) => s + v[1], 0))} spent</h2>
+        {removed && (
+          <section className="sr-undo" role="status">
+            <span>Removed {removed.row[0]}</span>
+            <button type="button" onClick={() => {
+              const next = [...expenses];
+              next.splice(removed.index, 0, removed.row);
+              change(next);
+              setRemoved(undefined);
+            }}>Undo</button>
+          </section>
+        )}
+        {!expenses.length && <EmptyState title="No expenses yet" hint="Enter a description and amount below." />}
         {expenses.map(([label, n], i) => (
           <div key={i}>
             <span>{label}</span>
             <b>{formatInr(n)}</b>
             <button
               aria-label={"Remove " + label}
-              onClick={() => change(expenses.filter((_, idx) => idx !== i))}
+              onClick={() => {
+                setRemoved({ row: [label, n], index: i });
+                change(expenses.filter((_, idx) => idx !== i));
+              }}
             >
               <Trash2 />
             </button>
@@ -274,6 +314,7 @@ export function WorkBoard({ staff }: { staff: StaffMember[] }) {
           }}
         >
           <input
+            aria-label="Expense description"
             placeholder="Expense"
             value={item}
             onChange={(e) => setItem(e.target.value)}
@@ -281,6 +322,7 @@ export function WorkBoard({ staff }: { staff: StaffMember[] }) {
           <input
             type="number"
             min="1"
+            aria-label="Amount in rupees"
             placeholder="₹"
             value={cost}
             onChange={(e) => amount(e.target.value)}

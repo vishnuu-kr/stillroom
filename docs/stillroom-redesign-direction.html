@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stillroom visual direction</title>
+<style>
+  @font-face {
+    font-family: Jakarta;
+    src: url("../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2");
+    font-weight: 200 800;
+  }
+  @font-face {
+    font-family: Newsreader;
+    src: url("../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-italic.woff2");
+    font-weight: 200 800;
+    font-style: italic;
+  }
+  * { box-sizing: border-box }
+  :root { --cream: #fff0da; --night: #211620; --paper: #f5efe6 }
+  body { margin: 0; background: var(--paper); color: var(--night); font: 500 16px/1.55 Jakarta, sans-serif }
+  header, main { width: min(1260px, calc(100% - 48px)); margin-inline: auto }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 28px 0 }
+  header strong { font-size: 23px; letter-spacing: -.055em }
+  a { color: inherit; text-underline-offset: 4px }
+  a:focus-visible { outline: 3px solid #5286a7; outline-offset: 4px }
+  h1, h2, p, figure { margin: 0 }
+  h1, h2 { font-weight: 730; line-height: 1; letter-spacing: -.063em }
+  em { font: italic 440 1.12em/.85 Newsreader, Georgia, serif }
+  h1 { font-size: clamp(43px, 5.1vw, 74px); text-wrap: balance }
+  h2 { font-size: clamp(33px, 4.2vw, 64px) }
+  figcaption { max-width: 72ch; margin: 14px 0 36px; color: #62534d; font-size: 14px }
+  .scene { position: relative; isolation: isolate; overflow: hidden; min-height: 610px; border-radius: 34px; display: grid; grid-template-columns: 44% 56%; align-items: end; color: var(--cream); background: #1b121c }
+  .scene::before, .scene::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none }
+  .scene::before { background: radial-gradient(ellipse at 74% 29%, #dc8e91 0%, #9e5265 22%, #4a2638 53%, #1b121c 85%) }
+  .scene::after { background: linear-gradient(90deg,#1b121c 1%,#1b121ce0 25%,#1b121c24 63%,transparent), repeating-conic-gradient(from 225deg at 88% -60%,#edb39c23 0 3deg,#1a121930 4deg 9deg); mix-blend-mode: multiply }
+  .invitation { padding: 65px 28px 64px clamp(26px,5vw,76px); grid-column: 1; grid-row: 1; z-index: 1 }
+  .label { font-size: 12px; text-transform: uppercase; letter-spacing: .15em; font-weight: 720; margin-bottom: 19px }
+  .invitation p:not(.label) { max-width: 29ch; margin-top: 23px; color: #ffdfcc }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px 22px; margin-top: 25px; align-items: center }
+  .primary { display: inline-flex; gap: 14px; align-items: center; min-height: 54px; padding: 0 23px; border: 1px solid #fff8eb; border-radius: 90px; background: var(--cream); color: var(--night); font-size: 15px; font-weight: 740; box-shadow: 0 4px 0 #a37667, 0 13px 22px #150c154a }
+  .quiet { font-size: 14px; font-weight: 680; text-decoration: underline; text-underline-offset: 4px }
+  .art { position: relative; grid-row: 1; grid-column: 2; align-self: stretch; min-height: 540px }
+  .print { position: absolute; margin: 0; width: 51%; height: 68%; padding: 11px 11px 38px; background: #fff6e4; border-radius: 2px; box-shadow: -6px 14px 15px #29122280,-28px 38px 62px #20132069 }
+  .print img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block }
+  .back { left: 1%; top: 15%; transform: rotate(-11deg); background: #d8ab98 }
+  .front { left: 36%; top: 12%; transform: rotate(8deg) }
+  .mark { position: absolute; right: 13px; bottom: 2px; color: #7f2338; font: italic 600 32px/1.2 Newsreader, Georgia, serif }
+  .bench { position: absolute; left: 8%; right: -15%; height: 23%; bottom: -10%; transform: rotate(-12deg); border-radius: 16px; background: linear-gradient(168deg,#b1686a,#452234 80%); box-shadow: 0 -8px 25px #7b3c4a7a }
+  .work { margin-top: 45px; padding: 32px; border-radius: 30px; background: #e8d8cc }
+  .work .label { color: #793a4d }
+  .job { min-height: 360px; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border-radius: 23px; color: var(--cream); background: #241924 }
+  .job-copy { padding: 35px; align-self: center }
+  .job-copy p { margin-top: 15px }
+  .job-copy .label { color: #f4bdac }
+  .job img { display: block; width: 100%; height: 100%; max-height: 390px; object-fit: cover; object-position: center 32% }
+  .agenda { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px }
+  .agenda div { padding: 15px 19px; background: #fff5e7; border-radius: 14px }
+  .agenda span { display: block; color: #685951; font-size: 13px }
+  .study { margin: 46px 0 24px }
+  .samples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 20px }
+  .samples div { min-height: 145px; padding: 22px; border-radius: 19px; display: flex; flex-direction: column; justify-content: end }
+  .samples strong { font-size: 20px }
+  .icons { margin-top: 21px; display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 8px }
+  .icons div { background: #2a1c27; color: var(--cream); border-radius: 13px; padding: 17px 8px; display: grid; justify-items: center; gap: 8px; font-size: 12px }
+  .icons svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round }
+  .icons .detail { stroke: #dc9e7f }
+  footer { margin: 40px 0 46px; font-size: 14px }
+  @media(max-width: 820px) {
+    .scene { grid-template-columns: 1fr; min-height: auto }
+    .art { grid-row: 1; grid-column: 1; min-height: clamp(310px,57vw,450px); overflow: hidden }
+    .invitation { grid-row: 2; padding: 22px 25px 37px }
+    .scene::before { background: radial-gradient(ellipse at 72% 14%, #df9195 0%, #a65c70 24%, #542b41 48%, #1b121c 78%) }
+    .scene::after { opacity: .54 }
+    .print { width: 44%; height: 76%; padding: 7px 7px 25px }
+    .back { left: 11% }
+    .front { left: 44% }
+    .mark { font-size: 26px }
+    .job { grid-template-columns: 1fr }
+    .job img { height: clamp(180px,48vw,320px); grid-row: 1 }
+    .job-copy { padding: 22px }
+  }
+  @media(max-width: 540px) {
+    body { font-size: 15px }
+    header, main { width: calc(100% - 28px) }
+    header { padding: 18px 0 }
+    .scene { border-radius: 25px }
+    .work { padding: 11px; border-radius: 25px }
+    .agenda, .samples { grid-template-columns: 1fr }
+    .icons { grid-template-columns: repeat(3,minmax(0,1fr)) }
+    .samples div { min-height: 105px }
+  }
+</style>
+<header><strong>Stillroom</strong><a href="stillroom-redesign-report.md">Design report</a></header>
+<main>
+  <figure>
+    <div class="scene">
+      <div class="art" aria-hidden="true">
+        <div class="bench"></div>
+        <figure class="print back"><img src="../public/burst/burst_02_blink.jpg" alt=""></figure>
+        <figure class="print front"><img src="../public/burst/burst_01_keeper.jpg" alt=""><span class="mark">✓</span></figure>
+      </div>
+      <div class="invitation">
+        <p class="label">Sample shoot</p>
+        <h1>Which frame would <em>you keep?</em></h1>
+        <p>Compare two portraits from the same burst and make the pick yours.</p>
+        <div class="controls"><span class="primary">Compare the frames <span aria-hidden="true">→</span></span><span class="quiet">Go to shoots</span></div>
+      </div>
+    </div>
+    <figcaption>Welcome study with bundled sample portraits. Light, print scale, overlapping edges and a foreground paper sweep put the first decision inside the scene. The controls are visual specimens.</figcaption>
+  </figure>
+  <figure class="work">
+    <div class="job">
+      <div class="job-copy">
+        <p class="label">Studio Portrait Burst</p>
+        <h2>1 frame <em>to review</em></h2>
+        <p>Four keepers are already selected.</p>
+        <div class="controls"><span class="primary">Review the last frame <span aria-hidden="true">→</span></span></div>
+      </div>
+      <img src="../public/burst/burst_01_keeper.jpg" alt="The current sample shoot’s portrait">
+    </div>
+    <div class="agenda">
+      <div><strong>Upcoming appointment</strong><span>Golden Hour Portrait Mini-Session</span></div>
+      <div><strong>Client proofing</strong><span>Open the gallery and check for selections</span></div>
+    </div>
+  </figure>
+  <figcaption>Home study. A project photograph and the next real task take the first read. The rest of the studio is visible in quieter rows.</figcaption>
+  <section class="study">
+    <h2>Surfaces and <em>light</em></h2>
+    <div class="samples">
+      <div style="background:#1b121c;color:#fff0da"><strong>Plum-black</strong><span>#1B121C · Cinematic ground</span></div>
+      <div style="background:#793a4d;color:#fff0da"><strong>Oxblood paper</strong><span>#793A4D · Lit sweep</span></div>
+      <div style="background:#fef2dc;color:#211620"><strong>Warm cream</strong><span>#FFF0DA · Primary action</span></div>
+    </div>
+  </section>
+  <section class="study">
+    <h2>One icon <em>family</em></h2>
+    <div class="icons">
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 20V6l9-3v17M15 6h3v14M10 12h1"/><path class="detail" d="M7 21h11l3-3"/></svg><strong>Home</strong></div>
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7 14 3l5 3v12l-13 3-3-3zM9 13l2 2 5-5"/><path class="detail" d="M18 6h3v14l-12 2"/></svg><strong>Culling</strong></div>
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v11l-2 2H3zM3 8l7 6h4l7-6M7 8V3h8l3 3v2"/><path class="detail" d="M15 3v3h3"/></svg><strong>Delivery</strong></div>
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5q6-2 10 2 5-4 10-2v14q-6-2-10 2-4-4-10-2zM12 7v14"/><path class="detail" d="M5 8h4v6H5z"/></svg><strong>Studio</strong></div>
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v14H6l-2-2V4zM15 2v5h5M8 11h8M8 15h8"/><path class="detail" d="M11 18h5"/></svg><strong>Business</strong></div>
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h7v6H2zM15 14h7v6h-7zM9 7h7q3 0 3 3v4"/><path class="detail" d="M5 7h1m12 10h1"/></svg><strong>Automations</strong></div>
+    </div>
+    <p style="margin-top:14px;color:#62534d;font-size:14px">Workspace icon sketches use one line weight and a warm detail. The shapes also guide the larger editorial objects.</p>
+  </section>
+  <footer><a href="stillroom-redesign-report.md">Read the full 23-reference redesign report</a></footer>
+</main>
+</html>

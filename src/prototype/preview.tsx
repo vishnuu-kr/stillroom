@@ -1,12 +1,24 @@
 import { createContext, useContext } from "react";
+type Expense = [string, number];
 export const PreviewContext = createContext<null | {
   tab: string;
+  expenseLog: [Expense[], React.Dispatch<React.SetStateAction<Expense[]>>];
   brand: string;
   project: string;
   photos: string[];
   notice: (message: string) => void;
 }>(null);
 export const usePreview = () => useContext(PreviewContext);
+// A hidden Activity may mount or remount while another tool is on screen.
+export function ToolPreview({ tab, children }: { tab: string; children: React.ReactNode }) {
+  const preview = usePreview()!;
+  return (
+    <PreviewContext.Provider value={{ ...preview, tab: tab === "manage" ? "galleries" : tab }}>
+      {children}
+    </PreviewContext.Provider>
+  );
+}
+
 export function SampleCode() {
   return (
     <svg

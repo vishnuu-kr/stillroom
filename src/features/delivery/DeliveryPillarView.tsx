@@ -109,11 +109,7 @@ export function DeliveryPillarView({
         />
       </div>
 
-      {preview && (
-        <div hidden={subTab !== "event"}>
-          <EventBooth />
-        </div>
-      )}
+      {preview && subTab === "event" && <EventBooth />}
       {subTab === "galleries" && (
         <GalleriesHub
           galleries={galleries}
@@ -142,7 +138,7 @@ export function DeliveryPillarView({
             setQrModal({
               open: true,
               title,
-              subtitle: "Scan and snap a selfie to unlock your personal photos",
+              subtitle: "Sample QR preview for guest matching",
               url,
             })
           }

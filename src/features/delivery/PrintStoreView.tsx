@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { usePreview } from "@/prototype/preview";
 import { computePrintMargin, formatInr } from "@/lib/studioMath";
 import type { PrintProduct } from "@/types/studio";
@@ -13,6 +14,15 @@ export function PrintStoreView({
   onToggleActive,
   onUpdatePrice,
 }: PrintStoreViewProps) {
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [last, remember] = useState<PrintProduct | null>(null);
+  function discard(id: string) {
+    setDrafts(prev => {
+      const next = {...prev};
+      delete next[id];
+      return next;
+    });
+  }
   const preview = usePreview();
   const bestMarginId = products.reduce(
     (best, p) => {
@@ -63,11 +73,14 @@ export function PrintStoreView({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {products.map((product, index) => {
+          const draft = drafts[product.id];
+          const valid = draft !== "" && Number.isSafeInteger(Number(draft)) && Number(draft) >= 0;
+          const price = valid ? Number(draft) : product.priceInr;
           const { profitInr, marginPercent } = computePrintMargin(
             product.costInr,
-            product.priceInr,
+            price,
           );
-          const isTopMargin = product.id === bestMarginId;
+          const isTopMargin = draft === undefined && product.id === bestMarginId && profitInr > 0;
           return (
             <div
               key={product.id}
@@ -132,7 +145,7 @@ export function PrintStoreView({
                 </button>
               </div>
 
-              <div className="mt-5 grid grid-cols-3 gap-3 rounded-2xl studio-well p-3.5">
+              <div className="mt-5 grid grid-cols-[1fr_1.25fr_1fr] items-center gap-2 rounded-2xl studio-well p-3 sm:gap-3 sm:p-3.5">
                 <div>
                   <p className="text-[10.5px] font-medium text-[#787C86]">
                     Lab Cost
@@ -148,24 +161,39 @@ export function PrintStoreView({
                   <input
                     type="number"
                     min={0}
-                    step={100}
+                    step={1}
                     aria-label={product.name + " client price"}
-                    value={product.priceInr}
-                    onChange={(e) =>
-                      onUpdatePrice(product.id, Number(e.target.value) || 0)
-                    }
-                    className="mt-0.5 w-24 rounded-lg border border-black/[0.1] dark:border-white/[0.15] bg-white dark:bg-[#131519] px-2 py-0.5 font-mono text-[13px] font-bold"
+                    value={draft ?? product.priceInr}
+                    aria-invalid={draft !== undefined && !valid}
+                    onChange={e => setDrafts({...drafts, [product.id]: e.target.value})}
+                    onKeyDown={e => {if (e.key === "Escape") discard(product.id);}}
+                    className="mt-1 w-full min-w-0 rounded-lg border border-black/[0.1] dark:border-white/[0.15] bg-white dark:bg-[#131519] px-1.5 py-2 font-mono text-[13px] font-bold"
                   />
                 </div>
                 <div>
                   <p className="text-[10.5px] font-medium text-[#787C86]">
-                    Net Margin
+                    Price less cost
                   </p>
-                  <p className="mt-0.5 font-mono text-[13px] font-bold text-emerald-700 dark:text-emerald-400">
-                    {formatInr(profitInr)} ({marginPercent}%)
+                  <p className={profitInr < 0 ? "tool-warning" : "font-semibold"}>
+                    {formatInr(profitInr)} {price > 0 && "(" + marginPercent + "%)"}
                   </p>
                 </div>
               </div>
+              {draft !== undefined ? (
+                <div className="price-actions">
+                  <span role="status">{!valid ? "Enter a whole rupee amount of zero or more." : price < product.costInr ? "Below lab cost" : "Unsaved price"}</span>
+                  <button onClick={() => discard(product.id)}>Cancel</button>
+                  <button className="tool-action" disabled={!valid} onClick={() => {
+                    remember(product);
+                    onUpdatePrice(product.id, price);
+                    discard(product.id);
+                  }}>Save price</button>
+                </div>
+              ) : last?.id === product.id && (
+                <div className="price-actions" role="status">Price updated
+                  <button onClick={() => {onUpdatePrice(last.id, last.priceInr); remember(null);}}>Undo</button>
+                </div>
+              )}
             </div>
           );
         })}

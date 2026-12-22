@@ -1,0 +1,7 @@
+.storage-warning,.storage-failure{padding:18px 22px;background:#fff2dc;color:#422c1a;font:15px/1.45 system-ui;border-radius:22px;box-shadow:0 8px 35px #31201328}
+.storage-warning{position:fixed;inset:12px 0 auto;margin:auto;width:min(94vw,560px);z-index:2147483647}
+.storage-failure{max-width:520px;margin:15vh auto}
+.storage-warning button,.storage-failure button,.os .local-status button{border-radius:30px;background:#20222b;color:#fff;padding:11px 18px;display:block;font-weight:600;margin-top:8px}
+.os .local-status{margin:16px 0;padding:16px 20px;border-radius:22px;border:1px solid #9395aa40;font-size:14px;line-height:1.5}
+.os .local-status strong:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#479371;margin-right:9px}
+.os .local-status p{margin:7px 0;opacity:.85}
